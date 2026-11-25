@@ -544,6 +544,21 @@ public class DevelopmentCardActionsTest {
         assertEquals(0, actions.countVictoryPoints(cards));
     }
 
+    // TC35
+    @Test
+    public void countVictoryPoints_mixedCards_countsOnlyVictoryPoints() {
+        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
+        DevelopmentCard playedKnight = new DevelopmentCard(DevelopmentCardType.KNIGHT, 3);
+        playedKnight.play(4);
+        List<DevelopmentCard> cards = List.of(
+            new DevelopmentCard(DevelopmentCardType.VICTORY_POINT, 3),
+            playedKnight,
+            new DevelopmentCard(DevelopmentCardType.VICTORY_POINT, 3),
+            new DevelopmentCard(DevelopmentCardType.YEAR_OF_PLENTY, 3));
+
+        assertEquals(2, actions.countVictoryPoints(cards));
+    }
+
     private static void moveFromBank(Bank bank, ResourceHand hand, ResourceType type, int amount) {
         bank.giveResource(type, amount);
         hand.add(type, amount);
