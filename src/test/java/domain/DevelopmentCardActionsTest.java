@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -557,6 +558,18 @@ public class DevelopmentCardActionsTest {
             new DevelopmentCard(DevelopmentCardType.YEAR_OF_PLENTY, 3));
 
         assertEquals(2, actions.countVictoryPoints(cards));
+    }
+
+    // TC36
+    @Test
+    public void countVictoryPoints_allFiveVictoryPointCards_returnsFive() {
+        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
+        List<DevelopmentCard> cards = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            cards.add(new DevelopmentCard(DevelopmentCardType.VICTORY_POINT, 3));
+        }
+
+        assertEquals(5, actions.countVictoryPoints(cards));
     }
 
     private static void moveFromBank(Bank bank, ResourceHand hand, ResourceType type, int amount) {
