@@ -85,4 +85,13 @@ public class HexCoordinateTest {
             assertTrue(cubeDistance(coord) <= 1);
         }
     }
+
+    // TC9
+    @Test
+    public void ring_radiusTwo_returnsNineteenUniqueCoordinates() {
+        List<HexCoordinate> coords = HexCoordinate.ring(2);
+
+        assertEquals(19, coords.size());
+        assertEquals(19, new HashSet<>(coords).size());
+    }
 }
