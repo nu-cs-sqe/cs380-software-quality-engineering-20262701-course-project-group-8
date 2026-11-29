@@ -598,4 +598,14 @@ public class BoardTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> board.getAdjacentVertices(existing).clear());
     }
+
+    // TC40
+    @Test
+    public void constructor_differentShuffles_shareTheSameTopology() {
+        Board first = new Board(new Random(1));
+        Board second = new Board(new Random(2));
+
+        assertEquals(new HashSet<>(first.getVertices()), new HashSet<>(second.getVertices()));
+        assertEquals(new HashSet<>(first.getEdges()), new HashSet<>(second.getEdges()));
+    }
 }
