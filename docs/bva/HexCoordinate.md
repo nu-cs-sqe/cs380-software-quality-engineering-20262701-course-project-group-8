@@ -63,7 +63,7 @@ public final class HexCoordinate {
 ### Method under test: `HexCoordinate(int q, int r)` / `getQ()` / `getR()`
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
-| Test Case 1 | `q = 0`, `r = 0` | Object created; `getQ()` is 0, `getR()` is 0 | :x: |
+| Test Case 1 | `q = 0`, `r = 0` | Object created; `getQ()` is 0, `getR()` is 0 | :white_check_mark: |
 | Test Case 2 | `q = -2`, `r = 2` | Object created; `getQ()` is -2, `getR()` is 2 | :x: |
 | Test Case 3 | `q = 2`, `r = -1` | Object created; `getQ()` is 2, `getR()` is -1 | :x: |
 
