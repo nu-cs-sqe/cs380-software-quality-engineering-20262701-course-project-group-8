@@ -1,11 +1,19 @@
 package domain;
 
 import java.util.List;
+import java.util.HashSet;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class HexCoordinateTest {
+
+    // Helper function to calculate cube distance
+    private static int cubeDistance(HexCoordinate coord) {
+        return Math.max(
+                Math.max(Math.abs(coord.getQ()), Math.abs(coord.getR())),
+                Math.abs(coord.getS()));
+    }
 
     // TC1
     @Test
@@ -64,5 +72,17 @@ public class HexCoordinateTest {
 
         assertEquals(1, coords.size());
         assertEquals(new HexCoordinate(0, 0), coords.get(0));
+    }
+
+    // TC8
+    @Test
+    public void ring_radiusOne_returnsSevenUniqueCoordinatesWithinDistance() {
+        List<HexCoordinate> coords = HexCoordinate.ring(1);
+
+        assertEquals(7, coords.size());
+        assertEquals(7, new HashSet<>(coords).size());
+        for (HexCoordinate coord : coords) {
+            assertTrue(cubeDistance(coord) <= 1);
+        }
     }
 }
