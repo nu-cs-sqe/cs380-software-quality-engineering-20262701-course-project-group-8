@@ -22,7 +22,7 @@ public final class Edge {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 1 | First endpoint is null | `NullPointerException` |:white_check_mark:|
-| Test Case 2 | Second endpoint is null | `NullPointerException` |:x:|
+| Test Case 2 | Second endpoint is null | `NullPointerException` |:white_check_mark:|
 | Test Case 3 | Both endpoints are the same vertex | `IllegalArgumentException` |:x:|
 | Test Case 4 | Distinct endpoints, higher vertex passed first | Endpoints stored in coordinate order |:x:|
 
