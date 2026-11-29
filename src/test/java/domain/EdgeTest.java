@@ -1,0 +1,23 @@
+package domain;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class EdgeTest {
+
+    private Vertex vertex(int q1, int r1, int q2, int r2, int q3, int r3) {
+        return new Vertex(
+                new HexCoordinate(q1, r1),
+                new HexCoordinate(q2, r2),
+                new HexCoordinate(q3, r3));
+    }
+
+    // TC1
+    @Test
+    public void constructor_nullFirstEndpoint_throwsNullPointerException() {
+        Vertex end = vertex(0, 0, 1, 0, 0, 1);
+
+        assertThrows(NullPointerException.class, () -> new Edge(null, end));
+    }
+}
