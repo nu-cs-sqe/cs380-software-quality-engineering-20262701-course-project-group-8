@@ -14,4 +14,13 @@ public class HexCoordinateTest {
         assertEquals(0, coord.getQ());
         assertEquals(0, coord.getR());
     }
+
+    // TC2
+    @Test
+    public void constructor_negativeQPositiveR_storesQAndR() {
+        HexCoordinate coord = new HexCoordinate(-2, 2);
+
+        assertEquals(-2, coord.getQ());
+        assertEquals(2, coord.getR());
+    }
 }
