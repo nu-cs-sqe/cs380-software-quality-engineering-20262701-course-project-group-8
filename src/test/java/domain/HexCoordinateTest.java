@@ -114,4 +114,14 @@ public class HexCoordinateTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> coords.add(new HexCoordinate(3, 0)));
     }
+
+    // TC12
+    @Test
+    public void equals_sameQR_returnsTrueAndEqualHashCodes() {
+        HexCoordinate a = new HexCoordinate(1, -1);
+        HexCoordinate b = new HexCoordinate(1, -1);
+
+        assertEquals(a, b);
+        assertEquals(a.hashCode(), b.hashCode());
+    }
 }

@@ -86,7 +86,7 @@ public final class HexCoordinate {
 ### Method under test: `equals(Object obj)` / `hashCode()`
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
-| Test Case 12 | two coordinates both `(1, -1)` | `equals` true; equal `hashCode` | :x: |
+| Test Case 12 | two coordinates both `(1, -1)` | `equals` true; equal `hashCode` | :white_check_mark: |
 | Test Case 13 | `(1, -1)` vs `(0, 1)` | `equals` false | :x: |
 | Test Case 14 | coordinate vs `null` | `equals` false | :x: |
 | Test Case 15 | coordinate vs a non-`HexCoordinate` object | `equals` false | :x: |
