@@ -46,4 +46,18 @@ public class VertexTest {
                         new HexCoordinate(1, 0),
                         new HexCoordinate(1, 0)));
     }
+
+     // TC6
+    @Test
+    public void constructor_distinctCells_storesSortedCells() {
+        Vertex vertex = new Vertex(
+                new HexCoordinate(1, 0),
+                new HexCoordinate(0, 0),
+                new HexCoordinate(0, 1));
+
+        assertEquals(3, vertex.getCells().size());
+        assertEquals(new HexCoordinate(0, 0), vertex.getCells().get(0));
+        assertEquals(new HexCoordinate(0, 1), vertex.getCells().get(1));
+        assertEquals(new HexCoordinate(1, 0), vertex.getCells().get(2));
+    }
 }
