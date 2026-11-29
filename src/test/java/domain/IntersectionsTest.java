@@ -106,10 +106,10 @@ public class IntersectionsTest {
 
         EasyMock.replay(center);
 
-        Hex hexLeft = new Hex(TerrainType.FIELDS, 3);
-        Hex hexRight = new Hex(TerrainType.FORESTS, 4);
-        Hex hexUp = new Hex(TerrainType.HILLS, 5);
-        Hex hexDown = new Hex(TerrainType.MOUNTAINS, 6);
+        Hex hexLeft = new Hex(TerrainType.FIELDS, 3, new HexCoordinate(0, 0));
+        Hex hexRight = new Hex(TerrainType.FORESTS, 4, new HexCoordinate(1, 0));
+        Hex hexUp = new Hex(TerrainType.HILLS, 5, new HexCoordinate(0, 1));
+        Hex hexDown = new Hex(TerrainType.MOUNTAINS, 6, new HexCoordinate(1, -1));
 
         intersections.addHex(new Location(0, 1), hexLeft);
         intersections.addHex(new Location(2, 1), hexRight);
@@ -133,7 +133,7 @@ public class IntersectionsTest {
     @Test
     public void addHex_locationIsValidHexIsValid_addsHex() {
         Location location = EasyMock.createMock(Location.class);
-        Hex hex = new Hex(TerrainType.DESERTS, 0);
+        Hex hex = new Hex(TerrainType.DESERTS, 0, new HexCoordinate(0, 0));
         assertDoesNotThrow(() -> intersections.addHex(location, hex));
     }
 
@@ -168,7 +168,7 @@ public class IntersectionsTest {
     @Test
     public void getHex_locationIsValid_returnsHex() {
         Location location = EasyMock.createMock(Location.class);
-        Hex hex = new Hex(TerrainType.DESERTS, 0);
+        Hex hex = new Hex(TerrainType.DESERTS, 0, new HexCoordinate(0, 0));
 
         intersections.addHex(location, hex);
 
