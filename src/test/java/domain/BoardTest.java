@@ -154,7 +154,7 @@ public class BoardTest {
         Board board = new Board(randomMock);
         assertThrows(UnsupportedOperationException.class,
                 () -> board.getHexes().add(
-                        new Hex(TerrainType.FORESTS, 2)
+                        new Hex(TerrainType.FORESTS, 2, new HexCoordinate(0, 0))
                 ));
         verify(randomMock);
     }
@@ -295,7 +295,7 @@ public class BoardTest {
     public void moveRobber_externalHex_throwsIllegalArgumentException() {
         Random randomMock = createRandomMock();
         Board board = new Board(randomMock);
-        Hex externalHex = new Hex(TerrainType.FORESTS, 8);
+        Hex externalHex = new Hex(TerrainType.FORESTS, 8, new HexCoordinate(0, 0));
 
         assertThrows(IllegalArgumentException.class,
                 () -> board.moveRobber(externalHex));
