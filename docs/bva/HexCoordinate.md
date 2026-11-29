@@ -90,5 +90,5 @@ public final class HexCoordinate {
 | Test Case 13 | `(1, -1)` vs `(0, 1)` | `equals` false | :white_check_mark: |
 | Test Case 14 | coordinate vs `null` | `equals` false | :white_check_mark: |
 | Test Case 15 | coordinate vs a non-`HexCoordinate` object | `equals` false | :white_check_mark: |
-| Test Case 16 | same instance compared to itself | `equals` true | :x: |
+| Test Case 16 | same instance compared to itself | `equals` true | :white_check_mark: |
 

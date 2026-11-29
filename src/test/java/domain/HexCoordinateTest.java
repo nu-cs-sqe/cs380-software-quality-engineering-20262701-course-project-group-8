@@ -150,4 +150,12 @@ public class HexCoordinateTest {
 
         assertFalse(coord.equals("1,-1"));
     }
+
+    // TC16
+    @Test
+    public void equals_sameInstance_returnsTrue() {
+        HexCoordinate coord = new HexCoordinate(1, -1);
+
+        assertEquals(coord, coord);
+    }
 }
