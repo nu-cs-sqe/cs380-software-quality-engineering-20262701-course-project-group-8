@@ -34,7 +34,7 @@ public final class Vertex implements Comparable<Vertex> {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 7 | Same three cells, different construction order | Equal, same hash code, `compareTo` is 0 |:white_check_mark:|
-| Test Case 8 | Different third cell | Not equal; `compareTo` is nonzero and antisymmetric |:x:|
+| Test Case 8 | Different third cell | Not equal; `compareTo` is nonzero and antisymmetric |:white_check_mark:|
 | Test Case 9 | Compared with null, a string, and itself | Not equal to null or a string; equal to itself |:x:|
 
 ### Method under test: `getCells()`

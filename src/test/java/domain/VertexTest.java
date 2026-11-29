@@ -77,4 +77,21 @@ public class VertexTest {
         assertEquals(first.hashCode(), second.hashCode());
         assertEquals(0, first.compareTo(second));
     }
+
+    // TC8
+    @Test
+    public void equals_differentCells_returnsFalse() {
+        Vertex first = new Vertex(
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(1, -1));
+        Vertex second = new Vertex(
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(0, 1));
+
+        assertNotEquals(first, second);
+        assertTrue(first.compareTo(second) != 0);
+        assertEquals(second.compareTo(first), -first.compareTo(second));
+    }
 }
