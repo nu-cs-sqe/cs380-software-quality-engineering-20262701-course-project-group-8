@@ -187,6 +187,11 @@ public class Board {
         return Collections.unmodifiableList(edges);
     }
 
+    public List<Hex> getHexesAt(Vertex vertex) {
+        requireBoardVertex(vertex);
+        return hexesByVertex.get(vertex);
+    }
+
     public List<Vertex> getVerticesAt(Hex hex) {
         requireBoardHex(hex);
         return verticesByHex.get(hex);

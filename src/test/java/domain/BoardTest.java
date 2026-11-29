@@ -537,4 +537,23 @@ public class BoardTest {
             }
         }
     }
+
+    // TC37
+    @Test
+    public void getHexesAt_eachVertex_touchesOneToThreeBoardHexes() {
+        Board board = new Board(createRandomMock());
+
+        for (Vertex vertex : board.getVertices()) {
+            List<Hex> touching = board.getHexesAt(vertex);
+            List<Vertex> adjacent = board.getAdjacentVertices(vertex);
+
+            assertTrue(touching.size() >= 1 && touching.size() <= 3);
+            assertTrue(adjacent.size() == 2 || adjacent.size() == 3);
+
+            for (Hex hex : touching) {
+                assertTrue(vertex.getCells().contains(hex.getCoordinate()));
+                assertTrue(board.getVerticesAt(hex).contains(vertex));
+            }
+        }
+    }
 }
