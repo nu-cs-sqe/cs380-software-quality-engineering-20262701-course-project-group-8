@@ -2,12 +2,16 @@ package domain;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class Board {
 
     private static final int DESERT_NUMBER_DISC = 0;
+    private static final int BOARD_RADIUS = 2;
+    private static final List<HexCoordinate> AXIAL_LAYOUT = HexCoordinate.ring(BOARD_RADIUS);
 
     private static final List<TerrainType> TERRAIN = List.of(
         TerrainType.FORESTS,
@@ -42,6 +46,7 @@ public class Board {
     );
 
     private final List<Hex> hexes;
+    private final Map<HexCoordinate, Hex> hexesByCoordinate;
     private final Random random;
 
     public Board() {
@@ -51,6 +56,7 @@ public class Board {
     public Board(Random random) {
         this.random = random;
         this.hexes = new ArrayList<>();
+        this.hexesByCoordinate = new LinkedHashMap<>();
 
         initializeBoard();
     }
@@ -64,7 +70,9 @@ public class Board {
 
         int numberIndex = 0;
 
-        for (TerrainType terrain : terrains) {
+        for (int i = 0; i < AXIAL_LAYOUT.size(); i++) {
+            TerrainType terrain = terrains.get(i);
+            HexCoordinate coordinate = AXIAL_LAYOUT.get(i);
             int numberDisc;
 
             if (terrain == TerrainType.DESERTS) {
@@ -74,8 +82,9 @@ public class Board {
                 numberIndex++;
             }
 
-            Hex hex = new Hex(terrain, numberDisc);
+            Hex hex = new Hex(terrain, numberDisc, coordinate);
             hexes.add(hex);
+            hexesByCoordinate.put(coordinate, hex);
         }
     }
 
@@ -85,6 +94,10 @@ public class Board {
 
     public Hex getHex(int index) {
         return hexes.get(index);
+    }
+
+    public Hex getHex(HexCoordinate coordinate) {
+        return hexesByCoordinate.get(coordinate);
     }
 
     public int getNumberOfHexes() {

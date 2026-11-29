@@ -9,17 +9,18 @@ public class HexTest {
     // TC1
     @Test
     public void constructor_nullTerrain_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> new Hex(null, 0));
+        assertThrows(NullPointerException.class, () -> new Hex(null, 0, new HexCoordinate(0, 0)));
     }
 
     // TC2
     @Test
     public void constructor_desertZero_createsHex() {
-        Hex hex = new Hex(TerrainType.DESERTS, 0);
-
+        HexCoordinate coordinate = new HexCoordinate(1, -1);
+        Hex hex = new Hex(TerrainType.DESERTS, 0, coordinate);
         assertNotNull(hex);
         assertEquals(TerrainType.DESERTS, hex.getTerrainType());
         assertEquals(0, hex.getNumberDisc());
+        assertEquals(coordinate, hex.getCoordinate());
         assertTrue(hex.hasRobber());
     }
 
