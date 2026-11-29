@@ -26,4 +26,14 @@ public class VertexTest {
         assertThrows(NullPointerException.class,
                 () -> new Vertex(new HexCoordinate(0, 0), new HexCoordinate(1, 0), null));
     }
+
+    // TC4
+    @Test
+    public void constructor_duplicateFirstAndSecond_throwsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Vertex(
+                        new HexCoordinate(0, 0),
+                        new HexCoordinate(0, 0),
+                        new HexCoordinate(1, 0)));
+    }
 }
