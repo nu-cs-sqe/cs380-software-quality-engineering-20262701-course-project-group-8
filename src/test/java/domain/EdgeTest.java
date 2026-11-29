@@ -28,4 +28,12 @@ public class EdgeTest {
 
         assertThrows(NullPointerException.class, () -> new Edge(start, null));
     }
+
+    // TC3
+    @Test
+    public void constructor_sameEndpoint_throwsIllegalArgumentException() {
+        Vertex vertex = vertex(0, 0, 1, 0, 0, 1);
+
+        assertThrows(IllegalArgumentException.class, () -> new Edge(vertex, vertex));
+    }
 }
