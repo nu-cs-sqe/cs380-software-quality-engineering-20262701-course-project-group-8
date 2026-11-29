@@ -26,7 +26,7 @@ public final class Vertex implements Comparable<Vertex> {
 | Test Case 2 | Second cell is null | `NullPointerException` |:white_check_mark:|
 | Test Case 3 | Third cell is null | `NullPointerException` |:white_check_mark:|
 | Test Case 4 | First and second cells are the same coordinate | `IllegalArgumentException` |:white_check_mark:|
-| Test Case 5 | Second and third cells are the same coordinate | `IllegalArgumentException` |:x:|
+| Test Case 5 | Second and third cells are the same coordinate | `IllegalArgumentException` |:white_check_mark:|
 | Test Case 6 | Three distinct cells, passed out of order | Cells stored sorted by `q`, then `r` |:x:|
 
 ### Method under test: `equals` / `hashCode` / `compareTo`

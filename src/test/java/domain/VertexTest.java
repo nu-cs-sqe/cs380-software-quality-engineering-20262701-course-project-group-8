@@ -36,4 +36,14 @@ public class VertexTest {
                         new HexCoordinate(0, 0),
                         new HexCoordinate(1, 0)));
     }
+
+    // TC5
+    @Test
+    public void constructor_duplicateSecondAndThird_throwsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Vertex(
+                        new HexCoordinate(0, 0),
+                        new HexCoordinate(1, 0),
+                        new HexCoordinate(1, 0)));
+    }
 }
