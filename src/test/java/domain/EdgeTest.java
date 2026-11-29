@@ -83,4 +83,14 @@ public class EdgeTest {
         assertFalse(edge.equals("edge"));
         assertEquals(edge, edge);
     }
+
+    // TC8
+    @Test
+    public void getEndpoints_returnedList_isUnmodifiable() {
+        Edge edge = new Edge(
+                vertex(0, 0, 1, 0, 0, 1),
+                vertex(0, 0, 1, 0, 1, -1));
+
+        assertThrows(UnsupportedOperationException.class, () -> edge.getEndpoints().clear());
+    }
 }

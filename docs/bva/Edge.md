@@ -38,4 +38,4 @@ public final class Edge {
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 8 | Caller clears the returned list | `UnsupportedOperationException` |:x:|
+| Test Case 8 | Caller clears the returned list | `UnsupportedOperationException` |:white_check_mark:|
