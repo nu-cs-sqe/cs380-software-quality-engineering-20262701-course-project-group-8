@@ -36,4 +36,15 @@ public class EdgeTest {
 
         assertThrows(IllegalArgumentException.class, () -> new Edge(vertex, vertex));
     }
+
+    // TC4
+    @Test
+    public void constructor_distinctEndpoints_storesThemInCoordinateOrder() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+        Edge edge = new Edge(higher, lower);
+
+        assertEquals(lower, edge.getEndpoints().get(0));
+        assertEquals(higher, edge.getEndpoints().get(1));
+    }
 }
