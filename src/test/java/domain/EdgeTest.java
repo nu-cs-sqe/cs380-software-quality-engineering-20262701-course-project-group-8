@@ -60,4 +60,14 @@ public class EdgeTest {
         assertEquals(first, second);
         assertEquals(first.hashCode(), second.hashCode());
     }
+
+     // TC6
+    @Test
+    public void equals_differentEndpoints_returnsFalse() {
+        Vertex first = vertex(0, 0, 1, 0, 0, 1);
+        Vertex second = vertex(0, 0, 1, 0, 1, -1);
+        Vertex third = vertex(2, 0, 3, 0, 2, 1);
+
+        assertNotEquals(new Edge(first, second), new Edge(first, third));
+    }
 }
