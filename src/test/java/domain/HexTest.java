@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class HexTest {
 
+    private static final HexCoordinate COORDINATE = new HexCoordinate(0, 0);
+
     // TC1
     @Test
     public void constructor_nullTerrain_throwsNullPointerException() {
@@ -27,25 +29,25 @@ public class HexTest {
     // TC3
     @Test
     public void constructor_desertNegativeNumber_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> new Hex(TerrainType.DESERTS, -1));
+        assertThrows(IllegalArgumentException.class, () -> new Hex(TerrainType.DESERTS, -1, COORDINATE));
     }
 
     // TC4
     @Test
     public void constructor_desertOne_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> new Hex(TerrainType.DESERTS, 1));
+        assertThrows(IllegalArgumentException.class, () -> new Hex(TerrainType.DESERTS, 1, COORDINATE));
     }
 
     // TC5
     @Test
     public void constructor_nonDesertOne_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> new Hex(TerrainType.FORESTS, 1));
+        assertThrows(IllegalArgumentException.class, () -> new Hex(TerrainType.FORESTS, 1, COORDINATE));
     }
 
     // TC6
     @Test
     public void constructor_nonDesertTwo_createsHex() {
-        Hex hex = new Hex(TerrainType.FORESTS, 2);
+        Hex hex = new Hex(TerrainType.FORESTS, 2, COORDINATE);
 
         assertNotNull(hex);
         assertEquals(TerrainType.FORESTS, hex.getTerrainType());
@@ -55,7 +57,7 @@ public class HexTest {
     // TC7
     @Test
     public void constructor_nonDesertSix_createsHex() {
-        Hex hex = new Hex(TerrainType.FORESTS, 6);
+        Hex hex = new Hex(TerrainType.FORESTS, 6, COORDINATE);
 
         assertNotNull(hex);
         assertEquals(TerrainType.FORESTS, hex.getTerrainType());
@@ -65,13 +67,13 @@ public class HexTest {
     // TC8
     @Test
     public void constructor_nonDesertSeven_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> new Hex(TerrainType.FORESTS, 7));
+        assertThrows(IllegalArgumentException.class, () -> new Hex(TerrainType.FORESTS, 7, COORDINATE));
     }
 
     // TC9
     @Test
     public void constructor_nonDesertEight_createsHex() {
-        Hex hex = new Hex(TerrainType.FORESTS, 8);
+        Hex hex = new Hex(TerrainType.FORESTS, 8, COORDINATE);
 
         assertNotNull(hex);
         assertEquals(TerrainType.FORESTS, hex.getTerrainType());
@@ -81,7 +83,7 @@ public class HexTest {
     // TC10
     @Test
     public void constructor_nonDesertTwelve_createsHex() {
-        Hex hex = new Hex(TerrainType.FORESTS, 12);
+        Hex hex = new Hex(TerrainType.FORESTS, 12, COORDINATE);
 
         assertNotNull(hex);
         assertEquals(TerrainType.FORESTS, hex.getTerrainType());
@@ -91,13 +93,13 @@ public class HexTest {
     // TC11
     @Test
     public void constructor_nonDesertThirteen_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> new Hex(TerrainType.FORESTS, 13));
+        assertThrows(IllegalArgumentException.class, () -> new Hex(TerrainType.FORESTS, 13, COORDINATE));
     }
 
     // TC12
     @Test
     public void getTerrainType_returnsAssignedTerrain_Desert() {
-        Hex desertHex = new Hex(TerrainType.DESERTS, 0);
+        Hex desertHex = new Hex(TerrainType.DESERTS, 0, COORDINATE);
 
         assertEquals(TerrainType.DESERTS, desertHex.getTerrainType());
     }
@@ -105,7 +107,7 @@ public class HexTest {
     // TC13
     @Test
     public void getTerrainType_returnsAssignedTerrain_Forest() {
-        Hex forestHex = new Hex(TerrainType.FORESTS, 2);
+        Hex forestHex = new Hex(TerrainType.FORESTS, 2, COORDINATE);
 
         assertEquals(TerrainType.FORESTS, forestHex.getTerrainType());
     }
@@ -113,7 +115,7 @@ public class HexTest {
     // TC14
     @Test
     public void getNumberDisc_returnsAssignedToken() {
-        Hex desertHex = new Hex(TerrainType.DESERTS, 0);
+        Hex desertHex = new Hex(TerrainType.DESERTS, 0, COORDINATE);
 
         assertEquals(0, desertHex.getNumberDisc());
     }
@@ -121,7 +123,7 @@ public class HexTest {
     // TC15
     @Test
     public void getNumberDisc_returnsAssignedToken_Forest_2() {
-        Hex forestHex = new Hex(TerrainType.FORESTS, 2);
+        Hex forestHex = new Hex(TerrainType.FORESTS, 2, COORDINATE);
 
         assertEquals(2, forestHex.getNumberDisc());
     }
@@ -129,7 +131,7 @@ public class HexTest {
     // TC16
     @Test
     public void getNumberDisc_returnsAssignedToken_Forest_12() {
-        Hex forestHex = new Hex(TerrainType.FORESTS, 12);
+        Hex forestHex = new Hex(TerrainType.FORESTS, 12, COORDINATE);
 
         assertEquals(12, forestHex.getNumberDisc());
     }
@@ -137,7 +139,7 @@ public class HexTest {
     // TC17
     @Test
     public void desertHex_startsWithRobber() {
-        Hex hex = new Hex(TerrainType.DESERTS, 0);
+        Hex hex = new Hex(TerrainType.DESERTS, 0, COORDINATE);
 
         assertTrue(hex.hasRobber());
     }
@@ -145,7 +147,7 @@ public class HexTest {
     // TC18
     @Test
     public void setRobber_false_updatesStatus() {
-        Hex hex = new Hex(TerrainType.DESERTS, 0);
+        Hex hex = new Hex(TerrainType.DESERTS, 0, COORDINATE);
 
         hex.setRobber(false);
 
@@ -155,7 +157,7 @@ public class HexTest {
     // TC19
     @Test
     public void setRobber_true_updatesStatus() {
-        Hex hex = new Hex(TerrainType.FORESTS, 6);
+        Hex hex = new Hex(TerrainType.FORESTS, 6, COORDINATE);
 
         hex.setRobber(true);
 
@@ -165,7 +167,7 @@ public class HexTest {
     // TC20
     @Test
     public void producesResource_desertRollZero_returnsFalse() {
-        Hex hex = new Hex(TerrainType.DESERTS, 0);
+        Hex hex = new Hex(TerrainType.DESERTS, 0, COORDINATE);
 
         assertFalse(hex.producesResource(0));
     }
@@ -173,7 +175,7 @@ public class HexTest {
     // TC21
     @Test
     public void producesResource_nonDesertMatchingRoll_returnsTrue() {
-        Hex hex = new Hex(TerrainType.FORESTS, 2);
+        Hex hex = new Hex(TerrainType.FORESTS, 2, COORDINATE);
 
         assertTrue(hex.producesResource(2));
     }
@@ -181,7 +183,7 @@ public class HexTest {
     // TC22
     @Test
     public void producesResource_nonDesertZeroRoll_returnsFalse() {
-        Hex hex = new Hex(TerrainType.FORESTS, 2);
+        Hex hex = new Hex(TerrainType.FORESTS, 2, COORDINATE);
 
         assertFalse(hex.producesResource(0));
     }
@@ -189,7 +191,7 @@ public class HexTest {
     // TC23
     @Test
     public void producesResource_nonDesertSixRoll_returnsFalse() {
-        Hex hex = new Hex(TerrainType.FORESTS, 8);
+        Hex hex = new Hex(TerrainType.FORESTS, 8, COORDINATE);
 
         assertFalse(hex.producesResource(6));
     }
@@ -197,7 +199,7 @@ public class HexTest {
     // TC24
     @Test
     public void producesResource_nonDesertSevenRoll_returnsFalse() {
-        Hex hex = new Hex(TerrainType.FORESTS, 8);
+        Hex hex = new Hex(TerrainType.FORESTS, 8, COORDINATE);
 
         assertFalse(hex.producesResource(7));
     }
@@ -205,7 +207,7 @@ public class HexTest {
     // TC25
     @Test
     public void producesResource_nonDesertEightRoll_returnsTrue() {
-        Hex hex = new Hex(TerrainType.FORESTS, 8);
+        Hex hex = new Hex(TerrainType.FORESTS, 8, COORDINATE);
 
         assertTrue(hex.producesResource(8));
     }
@@ -213,7 +215,7 @@ public class HexTest {
     // TC26
     @Test
     public void producesResource_robberPresent_returnsFalse() {
-        Hex hex = new Hex(TerrainType.FORESTS, 12);
+        Hex hex = new Hex(TerrainType.FORESTS, 12, COORDINATE);
         hex.setRobber(true);
 
         assertFalse(hex.producesResource(12));
@@ -222,7 +224,7 @@ public class HexTest {
     // TC27
     @Test
     public void producesResource_robberAbsentMatchingRoll_returnsTrue() {
-        Hex hex = new Hex(TerrainType.FORESTS, 12);
+        Hex hex = new Hex(TerrainType.FORESTS, 12, COORDINATE);
         hex.setRobber(false);
 
         assertTrue(hex.producesResource(12));
