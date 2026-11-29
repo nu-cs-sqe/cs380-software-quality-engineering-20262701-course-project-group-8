@@ -105,4 +105,13 @@ public class HexCoordinateTest {
             assertTrue(cubeDistance(coord) <= 2);
         }
     }
+
+    // TC11
+    @Test
+    public void ring_returnedList_isUnmodifiable() {
+        List<HexCoordinate> coords = HexCoordinate.ring(2);
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> coords.add(new HexCoordinate(3, 0)));
+    }
 }
