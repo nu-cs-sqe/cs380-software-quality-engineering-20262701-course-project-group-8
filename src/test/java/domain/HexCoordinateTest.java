@@ -142,4 +142,12 @@ public class HexCoordinateTest {
         assertNotEquals(null, coord);
         assertFalse(coord.equals(null));
     }
+
+    // TC15
+    @Test
+    public void equals_differentType_returnsFalse() {
+        HexCoordinate coord = new HexCoordinate(1, -1);
+
+        assertFalse(coord.equals("1,-1"));
+    }
 }
