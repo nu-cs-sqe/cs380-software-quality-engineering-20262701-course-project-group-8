@@ -94,4 +94,15 @@ public class HexCoordinateTest {
         assertEquals(19, coords.size());
         assertEquals(19, new HashSet<>(coords).size());
     }
+
+    // TC10
+    @Test
+    public void ring_radiusTwo_includesCenterAndStaysWithinRadius() {
+        List<HexCoordinate> coords = HexCoordinate.ring(2);
+
+        assertTrue(coords.contains(new HexCoordinate(0, 0)));
+        for (HexCoordinate coord : coords) {
+            assertTrue(cubeDistance(coord) <= 2);
+        }
+    }
 }

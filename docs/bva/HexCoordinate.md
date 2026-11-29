@@ -80,7 +80,7 @@ public final class HexCoordinate {
 | Test Case 7 | `radius = 0` | list size 1 containing `(0, 0)` | :white_check_mark: |
 | Test Case 8 | `radius = 1` | list size 7; all unique; cube distance ≤ 1 | :white_check_mark: |
 | Test Case 9 | `radius = 2` | list size 19; all unique | :white_check_mark: |
-| Test Case 10 | `radius = 2` | contains `(0, 0)`; every coordinate has cube distance ≤ 2 | :x: |
+| Test Case 10 | `radius = 2` | contains `(0, 0)`; every coordinate has cube distance ≤ 2 | :white_check_mark: |
 | Test Case 11 | `radius = 2`; caller invokes `list.add(...)` | `UnsupportedOperationException` | :x: |
 
 ### Method under test: `equals(Object obj)` / `hashCode()`
