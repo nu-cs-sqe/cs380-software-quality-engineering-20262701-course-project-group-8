@@ -47,4 +47,17 @@ public class EdgeTest {
         assertEquals(lower, edge.getEndpoints().get(0));
         assertEquals(higher, edge.getEndpoints().get(1));
     }
+
+    // TC5
+    @Test
+    public void equals_swappedEndpoints_returnsTrueAndEqualHashCodes() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+
+        Edge first = new Edge(lower, higher);
+        Edge second = new Edge(higher, lower);
+
+        assertEquals(first, second);
+        assertEquals(first.hashCode(), second.hashCode());
+    }
 }

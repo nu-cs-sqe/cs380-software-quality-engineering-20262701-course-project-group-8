@@ -25,4 +25,25 @@ public final class Edge {
             this.second = first;
         }
     }
+
+    public List<Vertex> getEndpoints() {
+        return List.of(first, second);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Edge)) {
+            return false;
+        }
+        Edge other = (Edge) obj;
+        return first.equals(other.first) && second.equals(other.second);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(first, second);
+    }
 }

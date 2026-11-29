@@ -30,7 +30,7 @@ public final class Edge {
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 5 | Same endpoints, swapped construction order | Equal, same hash code |:x:|
+| Test Case 5 | Same endpoints, swapped construction order | Equal, same hash code |:white_check_mark:|
 | Test Case 6 | One endpoint differs | Not equal |:x:|
 | Test Case 7 | Compared with null, a string, and itself | Not equal to null or a string; equal to itself |:x:|
 
