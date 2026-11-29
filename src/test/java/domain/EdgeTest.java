@@ -70,4 +70,17 @@ public class EdgeTest {
 
         assertNotEquals(new Edge(first, second), new Edge(first, third));
     }
+
+    // TC7
+    @Test
+    public void equals_nullAndDifferentType_returnsFalse() {
+        Edge edge = new Edge(
+                vertex(0, 0, 1, 0, 0, 1),
+                vertex(0, 0, 1, 0, 1, -1));
+
+        assertNotEquals(null, edge);
+        assertFalse(edge.equals(null));
+        assertFalse(edge.equals("edge"));
+        assertEquals(edge, edge);
+    }
 }
