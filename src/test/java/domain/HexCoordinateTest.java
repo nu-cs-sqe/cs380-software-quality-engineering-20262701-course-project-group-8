@@ -124,4 +124,13 @@ public class HexCoordinateTest {
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
     }
+
+    // TC13
+    @Test
+    public void equals_differentQR_returnsFalse() {
+        HexCoordinate a = new HexCoordinate(1, -1);
+        HexCoordinate b = new HexCoordinate(0, 1);
+
+        assertNotEquals(a, b);
+    }
 }
