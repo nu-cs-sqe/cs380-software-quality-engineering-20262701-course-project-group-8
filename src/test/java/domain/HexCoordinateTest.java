@@ -49,4 +49,10 @@ public class HexCoordinateTest {
             assertEquals(0, coord.getQ() + coord.getR() + coord.getS());
         }
     }
+
+    // TC6
+    @Test
+    public void ring_negativeRadius_throwsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> HexCoordinate.ring(-1));
+    }
 }

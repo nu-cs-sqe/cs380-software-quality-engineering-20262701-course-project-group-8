@@ -76,7 +76,7 @@ public final class HexCoordinate {
 ### Method under test: `ring(int radius)`
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
-| Test Case 6 | `radius = -1` | `IllegalArgumentException` | :x: |
+| Test Case 6 | `radius = -1` | `IllegalArgumentException` | :white_check_mark: |
 | Test Case 7 | `radius = 0` | list size 1 containing `(0, 0)` | :x: |
 | Test Case 8 | `radius = 1` | list size 7; all unique; cube distance ≤ 1 | :x: |
 | Test Case 9 | `radius = 2` | list size 19; all unique | :x: |
