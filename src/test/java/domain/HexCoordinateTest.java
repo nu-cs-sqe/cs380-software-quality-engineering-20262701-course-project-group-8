@@ -41,4 +41,12 @@ public class HexCoordinateTest {
         assertEquals(0, coord.getS());
         assertEquals(0, coord.getQ() + coord.getR() + coord.getS());
     }
+
+    // TC5
+    @Test
+    public void getS_everyCoordinateInRingTwo_satisfiesCubeConstraint() {
+        for (HexCoordinate coord : HexCoordinate.ring(2)) {
+            assertEquals(0, coord.getQ() + coord.getR() + coord.getS());
+        }
+    }
 }
