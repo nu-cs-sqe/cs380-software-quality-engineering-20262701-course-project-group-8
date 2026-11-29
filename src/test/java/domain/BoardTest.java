@@ -500,4 +500,22 @@ public class BoardTest {
         assertEquals(72, board.getEdges().size());
         assertEquals(72, new HashSet<>(board.getEdges()).size());
     }
+
+    // TC35
+    @Test
+    public void getNeighbors_centerAndCorner_returnsHexAdjacency() {
+        Board board = new Board(createRandomMock());
+        Hex center = board.getHex(new HexCoordinate(0, 0));
+        Hex corner = board.getHex(new HexCoordinate(2, -2));
+
+        assertEquals(6, board.getNeighbors(center).size());
+        assertEquals(3, board.getNeighbors(corner).size());
+
+        for (Hex hex : board.getHexes()) {
+            for (Hex neighbor : board.getNeighbors(hex)) {
+                assertTrue(board.getNeighbors(neighbor).contains(hex));
+                assertNotEquals(hex, neighbor);
+            }
+        }
+    }
 }

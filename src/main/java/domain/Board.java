@@ -187,6 +187,13 @@ public class Board {
         return Collections.unmodifiableList(edges);
     }
 
+    public List<Hex> getNeighbors(Hex hex) {
+        if (hex == null || !hexes.contains(hex)) {
+            throw new IllegalArgumentException("Error: Hex does not belong to this board");
+        }
+        return neighborsByHex.get(hex);
+    }
+
     private List<Hex> findNeighbors(Hex hex) {
         List<Hex> neighbors = new ArrayList<>();
         HexCoordinate origin = hex.getCoordinate();
