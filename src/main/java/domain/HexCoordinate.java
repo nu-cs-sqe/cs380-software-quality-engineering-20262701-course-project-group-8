@@ -17,4 +17,8 @@ public final class HexCoordinate {
     public int getR() {
         return r;
     }
+
+    public int getS() {
+        return -q - r;
+    }
 }

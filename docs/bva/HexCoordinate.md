@@ -70,7 +70,7 @@ public final class HexCoordinate {
 ### Method under test: `getS()`
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
-| Test Case 4 | coordinate `(1, -1)` | `getS()` is 0; `q + r + s == 0` | :x: |
+| Test Case 4 | coordinate `(1, -1)` | `getS()` is 0; `q + r + s == 0` | :white_check_mark: |
 | Test Case 5 | every coordinate from `ring(2)` | each satisfies `q + r + s == 0` | :x: |
 
 ### Method under test: `ring(int radius)`

@@ -32,4 +32,13 @@ public class HexCoordinateTest {
         assertEquals(2, coord.getQ());
         assertEquals(-1, coord.getR());
     }
+
+    // TC4
+    @Test
+    public void getS_oneNegativeOne_returnsZeroAndSatisfiesCubeConstraint() {
+        HexCoordinate coord = new HexCoordinate(1, -1);
+
+        assertEquals(0, coord.getS());
+        assertEquals(0, coord.getQ() + coord.getR() + coord.getS());
+    }
 }
