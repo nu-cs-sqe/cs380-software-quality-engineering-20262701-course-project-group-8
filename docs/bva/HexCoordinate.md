@@ -11,7 +11,6 @@ public final class HexCoordinate {
     public static List<HexCoordinate> ring(int radius)
     public boolean equals(Object obj)
     public int hashCode()
-    public String toString()
 }
 ```
 
@@ -20,7 +19,6 @@ public final class HexCoordinate {
 - `getS()` returns the derived cube component `-q - r`.
 - `ring(int radius)` returns every axial coordinate whose cube distance from the origin is at most `radius` (inclusive). Rejects a negative radius with `IllegalArgumentException`. The returned list is unmodifiable. Size is `3 * radius * (radius + 1) + 1` (radius 0 → 1, radius 1 → 7, radius 2 → 19 for standard Catan).
 - `equals` / `hashCode` compare only `q` and `r`.
-- `toString()` is a readable debug form; no separate behavioral contract beyond including `q` and `r`.
 
 ### Current Project Assumptions
 - The base Catan board uses `ring(2)` (19 tiles).
@@ -60,12 +58,6 @@ public final class HexCoordinate {
 | Input | `obj` | Pointer / type | same instance, equal `(q,r)`, different `(q,r)`, `null`, other type |
 | Output | equality / hash consistency | Cases | `true`/`false`; equal objects share hash |
 
-### Method: `toString()`
-| | Description | Category | Boundary Values |
-|---|---|---|---|
-| Input | coordinate | Cases | e.g. `(0,0)`, `(1,-1)` |
-| Output | string containing `q` and `r` | Cases | non-null string with both values |
-
 ## Step 4: Test Cases
 
 ### Method under test: `HexCoordinate(int q, int r)` / `getQ()` / `getR()`
@@ -101,7 +93,3 @@ public final class HexCoordinate {
 | Test Case 16 | coordinate vs a non-`HexCoordinate` object | `equals` false | :x: |
 | Test Case 17 | same instance compared to itself | `equals` true | :x: |
 
-### Method under test: `toString()`
-|             | State of the System | Expected output | Implemented? |
-|-------------|---------------------|-----------------|--------------|
-| Test Case 18 | coordinate `(1, -1)` | non-null string containing `1` and `-1` | :x: |
