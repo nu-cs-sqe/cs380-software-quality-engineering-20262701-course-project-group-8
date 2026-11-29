@@ -556,4 +556,24 @@ public class BoardTest {
             }
         }
     }
+
+    // TC38
+    @Test
+    public void graphQueries_nullOrForeign_throwIllegalArgumentException() {
+        Board board = new Board(createRandomMock());
+        Board other = new Board(createRandomMock());
+        Vertex foreign = new Vertex(
+                new HexCoordinate(10, 10),
+                new HexCoordinate(11, 10),
+                new HexCoordinate(10, 11));
+
+        assertThrows(IllegalArgumentException.class, () -> board.getNeighbors(null));
+        assertThrows(IllegalArgumentException.class, () -> board.getVerticesAt(null));
+        assertThrows(IllegalArgumentException.class, () -> board.getNeighbors(other.getHex(0)));
+        assertThrows(IllegalArgumentException.class, () -> board.getVerticesAt(other.getHex(0)));
+        assertThrows(IllegalArgumentException.class, () -> board.getHexesAt(null));
+        assertThrows(IllegalArgumentException.class, () -> board.getAdjacentVertices(null));
+        assertThrows(IllegalArgumentException.class, () -> board.getHexesAt(foreign));
+        assertThrows(IllegalArgumentException.class, () -> board.getAdjacentVertices(foreign));
+    }
 }
