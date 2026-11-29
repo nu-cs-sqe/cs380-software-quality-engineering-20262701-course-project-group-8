@@ -94,4 +94,18 @@ public class VertexTest {
         assertTrue(first.compareTo(second) != 0);
         assertEquals(second.compareTo(first), -first.compareTo(second));
     }
+
+     // TC9
+    @Test
+    public void equals_nullAndDifferentType_returnsFalse() {
+        Vertex vertex = new Vertex(
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(0, 1));
+
+        assertNotEquals(null, vertex);
+        assertFalse(vertex.equals(null));
+        assertFalse(vertex.equals("vertex"));
+        assertEquals(vertex, vertex);
+    }
 }
