@@ -518,4 +518,23 @@ public class BoardTest {
             }
         }
     }
+
+    // TC36
+    @Test
+    public void getVerticesAt_eachHex_hasSixCornersJoinedByEdges() {
+        Board board = new Board(createRandomMock());
+
+        for (Hex hex : board.getHexes()) {
+            List<Vertex> corners = board.getVerticesAt(hex);
+
+            assertEquals(6, corners.size());
+            assertEquals(6, new HashSet<>(corners).size());
+
+            for (int i = 0; i < corners.size(); i++) {
+                Vertex start = corners.get(i);
+                Vertex end = corners.get((i + 1) % corners.size());
+                assertTrue(board.getAdjacentVertices(start).contains(end));
+            }
+        }
+    }
 }

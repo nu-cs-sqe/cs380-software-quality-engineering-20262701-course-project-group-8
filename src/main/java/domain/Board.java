@@ -187,6 +187,28 @@ public class Board {
         return Collections.unmodifiableList(edges);
     }
 
+    public List<Vertex> getVerticesAt(Hex hex) {
+        requireBoardHex(hex);
+        return verticesByHex.get(hex);
+    }
+
+    public List<Vertex> getAdjacentVertices(Vertex vertex) {
+        requireBoardVertex(vertex);
+        return adjacentByVertex.get(vertex);
+    }
+
+    private void requireBoardVertex(Vertex vertex) {
+        if (vertex == null || !hexesByVertex.containsKey(vertex)) {
+            throw new IllegalArgumentException("Error: Vertex does not belong to this board");
+        }
+    }
+
+    private void requireBoardHex(Hex hex) {
+        if (hex == null || !hexes.contains(hex)) {
+            throw new IllegalArgumentException("Error: Hex does not belong to this board");
+        }
+    }
+
     public List<Hex> getNeighbors(Hex hex) {
         if (hex == null || !hexes.contains(hex)) {
             throw new IllegalArgumentException("Error: Hex does not belong to this board");
