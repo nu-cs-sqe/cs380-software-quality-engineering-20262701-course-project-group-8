@@ -60,4 +60,21 @@ public class VertexTest {
         assertEquals(new HexCoordinate(0, 1), vertex.getCells().get(1));
         assertEquals(new HexCoordinate(1, 0), vertex.getCells().get(2));
     }
+
+    // TC7
+    @Test
+    public void equals_sameCellsDifferentOrder_returnsTrueAndEqualHashCodes() {
+        Vertex first = new Vertex(
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(1, -1));
+        Vertex second = new Vertex(
+                new HexCoordinate(1, -1),
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0));
+
+        assertEquals(first, second);
+        assertEquals(first.hashCode(), second.hashCode());
+        assertEquals(0, first.compareTo(second));
+    }
 }

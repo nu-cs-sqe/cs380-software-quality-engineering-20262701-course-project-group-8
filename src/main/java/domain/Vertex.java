@@ -55,4 +55,23 @@ public final class Vertex implements Comparable<Vertex> {
         }
         return Integer.compare(left.getR(), right.getR());
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Vertex)) {
+            return false;
+        }
+        Vertex other = (Vertex) obj;
+        return first.equals(other.first)
+                && second.equals(other.second)
+                && third.equals(other.third);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(first, second, third);
+    }
 }
