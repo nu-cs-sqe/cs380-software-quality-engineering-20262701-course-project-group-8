@@ -65,7 +65,7 @@ public final class HexCoordinate {
 |-------------|---------------------|-----------------|--------------|
 | Test Case 1 | `q = 0`, `r = 0` | Object created; `getQ()` is 0, `getR()` is 0 | :white_check_mark: |
 | Test Case 2 | `q = -2`, `r = 2` | Object created; `getQ()` is -2, `getR()` is 2 | :white_check_mark: |
-| Test Case 3 | `q = 2`, `r = -1` | Object created; `getQ()` is 2, `getR()` is -1 | :x: |
+| Test Case 3 | `q = 2`, `r = -1` | Object created; `getQ()` is 2, `getR()` is -1 | :white_check_mark: |
 
 ### Method under test: `getS()`
 |             | State of the System | Expected output | Implemented? |

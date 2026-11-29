@@ -23,4 +23,13 @@ public class HexCoordinateTest {
         assertEquals(-2, coord.getQ());
         assertEquals(2, coord.getR());
     }
+
+    // TC3
+    @Test
+    public void constructor_positiveQNegativeR_storesQAndR() {
+        HexCoordinate coord = new HexCoordinate(2, -1);
+
+        assertEquals(2, coord.getQ());
+        assertEquals(-1, coord.getR());
+    }
 }
