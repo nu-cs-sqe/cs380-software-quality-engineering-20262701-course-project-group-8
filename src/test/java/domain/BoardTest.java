@@ -576,4 +576,26 @@ public class BoardTest {
         assertThrows(IllegalArgumentException.class, () -> board.getHexesAt(foreign));
         assertThrows(IllegalArgumentException.class, () -> board.getAdjacentVertices(foreign));
     }
+
+    // TC39
+    @Test
+    public void graphQueries_equalVertexAndReturnedLists_areStableAndUnmodifiable() {
+        Board board = new Board(createRandomMock());
+        Vertex existing = board.getVertices().get(0);
+        List<HexCoordinate> cells = existing.getCells();
+        Vertex copy = new Vertex(cells.get(2), cells.get(0), cells.get(1));
+        Hex center = board.getHex(new HexCoordinate(0, 0));
+
+        assertEquals(board.getHexesAt(existing), board.getHexesAt(copy));
+        assertThrows(UnsupportedOperationException.class, () -> board.getVertices().clear());
+        assertThrows(UnsupportedOperationException.class, () -> board.getEdges().clear());
+        assertThrows(UnsupportedOperationException.class,
+                () -> board.getNeighbors(center).clear());
+        assertThrows(UnsupportedOperationException.class,
+                () -> board.getVerticesAt(center).clear());
+        assertThrows(UnsupportedOperationException.class,
+                () -> board.getHexesAt(existing).clear());
+        assertThrows(UnsupportedOperationException.class,
+                () -> board.getAdjacentVertices(existing).clear());
+    }
 }
