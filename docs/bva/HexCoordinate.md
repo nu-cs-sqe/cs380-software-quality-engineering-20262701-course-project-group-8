@@ -70,26 +70,25 @@ public final class HexCoordinate {
 ### Method under test: `getS()`
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
-| Test Case 4 | coordinate `(0, 0)` | `getS()` is 0; `q + r + s == 0` | implemented in Test Case 6 |
-| Test Case 5 | coordinate `(1, -1)` | `getS()` is 0; `q + r + s == 0` | :x: |
-| Test Case 6 | every coordinate from `ring(2)` | each satisfies `q + r + s == 0` | :white_check_mark: |
+| Test Case 4 | coordinate `(1, -1)` | `getS()` is 0; `q + r + s == 0` | :x: |
+| Test Case 5 | every coordinate from `ring(2)` | each satisfies `q + r + s == 0` | :x: |
 
 ### Method under test: `ring(int radius)`
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
-| Test Case 7 | `radius = -1` | `IllegalArgumentException` | :white_check_mark: |
-| Test Case 8 | `radius = 0` | list size 1 containing `(0, 0)` | :x: |
-| Test Case 9 | `radius = 1` | list size 7; all unique; cube distance ≤ 1 | :x: |
-| Test Case 10 | `radius = 2` | list size 19; all unique | :white_check_mark: |
-| Test Case 11 | `radius = 2` | contains `(0, 0)`; every coordinate has cube distance ≤ 2 | :white_check_mark: |
-| Test Case 12 | `radius = 2`; caller invokes `list.add(...)` | `UnsupportedOperationException` | :x: |
+| Test Case 6 | `radius = -1` | `IllegalArgumentException` | :x: |
+| Test Case 7 | `radius = 0` | list size 1 containing `(0, 0)` | :x: |
+| Test Case 8 | `radius = 1` | list size 7; all unique; cube distance ≤ 1 | :x: |
+| Test Case 9 | `radius = 2` | list size 19; all unique | :x: |
+| Test Case 10 | `radius = 2` | contains `(0, 0)`; every coordinate has cube distance ≤ 2 | :x: |
+| Test Case 11 | `radius = 2`; caller invokes `list.add(...)` | `UnsupportedOperationException` | :x: |
 
 ### Method under test: `equals(Object obj)` / `hashCode()`
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
-| Test Case 13 | two coordinates both `(1, -1)` | `equals` true; equal `hashCode` | :white_check_mark: |
-| Test Case 14 | `(1, -1)` vs `(0, 1)` | `equals` false | :white_check_mark: |
-| Test Case 15 | coordinate vs `null` | `equals` false | :x: |
-| Test Case 16 | coordinate vs a non-`HexCoordinate` object | `equals` false | :x: |
-| Test Case 17 | same instance compared to itself | `equals` true | :x: |
+| Test Case 12 | two coordinates both `(1, -1)` | `equals` true; equal `hashCode` | :x: |
+| Test Case 13 | `(1, -1)` vs `(0, 1)` | `equals` false | :x: |
+| Test Case 14 | coordinate vs `null` | `equals` false | :x: |
+| Test Case 15 | coordinate vs a non-`HexCoordinate` object | `equals` false | :x: |
+| Test Case 16 | same instance compared to itself | `equals` true | :x: |
 
