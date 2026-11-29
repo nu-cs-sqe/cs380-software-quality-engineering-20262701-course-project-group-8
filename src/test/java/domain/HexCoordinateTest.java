@@ -133,4 +133,13 @@ public class HexCoordinateTest {
 
         assertNotEquals(a, b);
     }
+
+    // TC14
+    @Test
+    public void equals_null_returnsFalse() {
+        HexCoordinate coord = new HexCoordinate(1, -1);
+
+        assertNotEquals(null, coord);
+        assertFalse(coord.equals(null));
+    }
 }
