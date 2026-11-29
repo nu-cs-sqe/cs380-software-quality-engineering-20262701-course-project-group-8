@@ -22,7 +22,7 @@ public final class Vertex implements Comparable<Vertex> {
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 1 | First cell is null | `NullPointerException` |:x:|
+| Test Case 1 | First cell is null | `NullPointerException` |:white_check_mark:|
 | Test Case 2 | Second cell is null | `NullPointerException` |:x:|
 | Test Case 3 | Third cell is null | `NullPointerException` |:x:|
 | Test Case 4 | First and second cells are the same coordinate | `IllegalArgumentException` |:x:|
