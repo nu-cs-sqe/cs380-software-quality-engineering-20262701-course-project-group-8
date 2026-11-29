@@ -19,4 +19,11 @@ public class VertexTest {
         assertThrows(NullPointerException.class,
                 () -> new Vertex(new HexCoordinate(0, 0), null, new HexCoordinate(0, 1)));
     }
+
+    // TC3
+    @Test
+    public void constructor_nullThirdCell_throwsNullPointerException() {
+        assertThrows(NullPointerException.class,
+                () -> new Vertex(new HexCoordinate(0, 0), new HexCoordinate(1, 0), null));
+    }
 }
