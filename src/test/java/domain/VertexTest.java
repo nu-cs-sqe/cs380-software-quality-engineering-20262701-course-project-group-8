@@ -108,4 +108,16 @@ public class VertexTest {
         assertFalse(vertex.equals("vertex"));
         assertEquals(vertex, vertex);
     }
+
+    // TC10
+    @Test
+    public void getCells_returnedList_isUnmodifiable() {
+        Vertex vertex = new Vertex(
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(0, 1));
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> vertex.getCells().clear());
+    }
 }
