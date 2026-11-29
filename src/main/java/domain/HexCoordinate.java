@@ -3,6 +3,7 @@ package domain;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 public final class HexCoordinate {
 
@@ -40,5 +41,22 @@ public final class HexCoordinate {
             }
         }
         return Collections.unmodifiableList(coordinates);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof HexCoordinate)) {
+            return false;
+        }
+        HexCoordinate other = (HexCoordinate) obj;
+        return q == other.q && r == other.r;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(q, r);
     }
 }

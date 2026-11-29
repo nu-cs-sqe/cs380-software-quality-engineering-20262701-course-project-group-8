@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -54,5 +55,14 @@ public class HexCoordinateTest {
     @Test
     public void ring_negativeRadius_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> HexCoordinate.ring(-1));
+    }
+
+    // TC7
+    @Test
+    public void ring_radiusZero_returnsOnlyCenter() {
+        List<HexCoordinate> coords = HexCoordinate.ring(0);
+
+        assertEquals(1, coords.size());
+        assertEquals(new HexCoordinate(0, 0), coords.get(0));
     }
 }
