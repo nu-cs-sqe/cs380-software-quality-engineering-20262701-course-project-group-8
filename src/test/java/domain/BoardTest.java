@@ -2,6 +2,7 @@ package domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -487,5 +488,16 @@ public class BoardTest {
 
         assertTrue(producingHexes.isEmpty());
         verify(randomMock);
+    }
+
+    // TC34
+    @Test
+    public void constructor_buildsFiftyFourVerticesAndSeventyTwoEdges() {
+        Board board = new Board(createRandomMock());
+
+        assertEquals(54, board.getVertices().size());
+        assertEquals(54, new HashSet<>(board.getVertices()).size());
+        assertEquals(72, board.getEdges().size());
+        assertEquals(72, new HashSet<>(board.getEdges()).size());
     }
 }
