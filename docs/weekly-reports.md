@@ -50,3 +50,6 @@
 # Week 9 (11/23/2026-11/29/2026)
 **Planning and Progress Tracking**:
 1. [done] Jiadong Li: Implemented LanguageCatalog class with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/56]
+2. [done] Stephi Lyou: Implemented Hex Coordinate class with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/61]
+3. [done] Stephi Lyou: Implemented Vertex class with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/61]
+4. [done] Stephi Lyou: Implemented Edge class with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/61]

@@ -8,13 +8,15 @@ public final class Hex {
 
     private final TerrainType terrainType;
     private final int numberDisc;
+    private final HexCoordinate coordinate;
     private boolean hasRobber;
 
-    public Hex(TerrainType terrainType, int numberDisc) {
+    public Hex(TerrainType terrainType, int numberDisc, HexCoordinate coordinate) {
         validateNumberDisc(terrainType, numberDisc);
 
         this.terrainType = terrainType;
         this.numberDisc = numberDisc;
+        this.coordinate = coordinate;
         this.hasRobber = terrainType == TerrainType.DESERTS;
     }
 
@@ -41,6 +43,10 @@ public final class Hex {
 
     public int getNumberDisc() {
         return numberDisc;
+    }
+
+    public HexCoordinate getCoordinate() {
+        return coordinate;
     }
 
     public boolean hasRobber() {

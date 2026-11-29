@@ -3,32 +3,35 @@
 ## Design Under Test
 
 ```java
-public class Hex {
-    public Hex(TerrainType terrainType, int numberDisc)
+public final class Hex {
+    public Hex(TerrainType terrainType, int numberDisc, HexCoordinate coordinate)
     public TerrainType getTerrainType()
     public int getNumberDisc()
+    public HexCoordinate getCoordinate()
     public boolean hasRobber()
-    public void setRobber(boolean hasRobber)
+    public void setRobber(boolean robberStatus)
     public boolean producesResource(int diceRoll)
 }
 ```
 
-- `Hex(TerrainType terrainType, int numberDisc)` rejects `null` terrain type with `IllegalArgumentException`. A desert must have a number token of 0. All other terrain types must have a number token between 2 and 12, excluding 7. The robber initially occupies the desert hex.
+- `Hex(TerrainType terrainType, int numberDisc, HexCoordinate coordinate)` stores terrain, number disc, and axial board position. Callers must not pass a null `terrainType` (a null enum `switch` throws `NullPointerException`). A desert must have a number token of 0. All other terrain types must have a number token between 2 and 12, excluding 7. The robber initially occupies the desert hex. The given `HexCoordinate` is stored and returned by `getCoordinate()`.
 - `getTerrainType()` returns the hex's terrain type.
 - `getNumberDisc()` returns the hex's assigned number token.
+- `getCoordinate()` returns the hex's axial position on the board.
 - `hasRobber()` returns whether the robber currently occupies the hex.
-- `setRobber(boolean hasRobber)` updates the robber's location status.
+- `setRobber(boolean robberStatus)` updates the robber's location status.
 - `producesResource(int diceRoll)` returns true only when the dice roll matches the hex's number, the hex is not a desert, and the robber is not occupying it.
 
 ## Step 1-3: Analysis
 
-### Method: `Hex(TerrainType terrainType, int numberDisc)`
+### Method: `Hex(TerrainType terrainType, int numberDisc, HexCoordinate coordinate)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | `terrainType` | Enum/Pointer | `null`, `DESERTS`, `FORESTS` |
 | Input | `numberDisc (desert)` | Integer | 0, -1, 1 |
 | Input | `numberDisc (non-desert)` | Interval | 1, 2, 6, 7, 8, 12, 13 |
-| Output | a new `Hex` object, or an exception | Cases | object created, `IllegalArgumentException` |
+| Input | `coordinate` | Pointer | non-null axial position (e.g. `(0,0)`, `(1,-1)`) |
+| Output | a new `Hex` object, or an exception | Cases | object created, `NullPointerException`, `IllegalArgumentException` |
 
 ### Method: `getTerrainType()`
 | | Description | Category | Boundary Values |
@@ -42,6 +45,12 @@ public class Hex {
 | Input | Hex object | Integer | 0, 2, 6, 8, 12 |
 | Output | Number disc | Cases | Correct number returned |
 
+### Method: `getCoordinate()`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | Hex constructed with a given `HexCoordinate` | Cases | e.g. `(1, -1)` |
+| Output | Same `HexCoordinate` (by value equality) | Cases | Coordinate matches constructor argument |
+
 ### Method: `hasRobber()`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
@@ -51,7 +60,7 @@ public class Hex {
 ### Method: `setRobber()`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | hasRobber | Boolean | `true`, `false` |
+| Input | robberStatus | Boolean | `true`, `false` |
 | Output | Updated robber status | Cases | Robber present, robber absent |
 
 ### Method: `producesResource(int diceRoll)`
@@ -64,11 +73,11 @@ public class Hex {
 
 ## Step 4: Test Cases
 
-### Method under test: `Hex(TerrainType terrainType, int numberDisc)`
+### Method under test: `Hex(TerrainType terrainType, int numberDisc, HexCoordinate coordinate)`
 | | State of the System | Expected output | Status |
 |---|---|---|---|
-| Test Case 1 | `terrainType` is `null` | `IllegalArgumentException` is thrown |:white_check_mark:|
-| Test Case 2 | `terrainType` is `DESERTS` and `numberDisc` is `0` | A valid `Hex` is created; desert robber starts on the hex |:white_check_mark:|
+| Test Case 1 | `terrainType` is `null`, `numberDisc = 0`, valid `coordinate` | `NullPointerException` is thrown |:white_check_mark:|
+| Test Case 2 | `terrainType` is `DESERTS`, `numberDisc` is `0`, `coordinate` is `(1, -1)` | A valid `Hex` is created; `getCoordinate()` equals that coordinate; desert robber starts on the hex |:white_check_mark:|
 | Test Case 3 | `terrainType` is `DESERTS` and `numberDisc` is `-1` | `IllegalArgumentException` is thrown |:white_check_mark:|
 | Test Case 4 | `terrainType` is `DESERTS` and `numberDisc` is `1` | `IllegalArgumentException` is thrown |:white_check_mark:|
 | Test Case 5 | `terrainType` is non-desert and `numberDisc` is `1` | `IllegalArgumentException` is thrown |:white_check_mark:|
@@ -92,7 +101,7 @@ public class Hex {
 | Test Case 15 | Non-desert hex with `numberDisc = 2` | Returns `2` |:white_check_mark:|
 | Test Case 16 | Non-desert hex with `numberDisc = 12` | Returns `12` |:white_check_mark:|
 
-### Method under test: `hasRobber()` and `setRobber(boolean hasRobber)`
+### Method under test: `hasRobber()` and `setRobber(boolean robberStatus)`
 | | State of the System | Expected output | Status |
 |---|---|---|---|
 | Test Case 17 | New desert hex is created | `hasRobber()` returns `true` |:white_check_mark:|
