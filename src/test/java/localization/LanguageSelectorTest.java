@@ -105,4 +105,13 @@ public class LanguageSelectorTest {
         assertThrows(IllegalArgumentException.class, 
             () -> selector.select("3"));
     }
+
+    // TC12
+    @Test 
+    public void select_validChoiceWithSurroundingSpaces_returnsMatchingMessages() {
+        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
+        LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
+        Messages messages = selector.select(" 2 ");
+        assertEquals(Locale.forLanguageTag("ja"), messages.getLocale());
+    }
 }

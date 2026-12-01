@@ -83,4 +83,4 @@ All cases use a selector created from `languages_two.properties` (size = 2).
 | Test Case 9  | `input` is `"1"` (minimum) | Returns `Messages` whose locale is `en` | :white_check_mark: |
 | Test Case 10 | `input` is `"2"` (size, maximum) | Returns `Messages` whose locale is `ja` | :white_check_mark: |
 | Test Case 11 | `input` is `"3"` (size + 1) | `IllegalArgumentException` is thrown | :white_check_mark: |
-| Test Case 12 | `input` is `" 2 "` (spaces around a valid number) | Returns `Messages` whose locale is `ja` | :x: |
+| Test Case 12 | `input` is `" 2 "` (spaces around a valid number) | Returns `Messages` whose locale is `ja` | :white_check_mark: |
