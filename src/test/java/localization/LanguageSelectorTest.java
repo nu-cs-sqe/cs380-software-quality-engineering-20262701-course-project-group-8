@@ -87,4 +87,13 @@ public class LanguageSelectorTest {
         Messages messages = selector.select("1");
         assertEquals(Locale.forLanguageTag("en"), messages.getLocale());
     }
+
+    // TC10
+    @Test 
+    public void select_maximumChoice_returnsLastLanguageMessages() {
+        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
+        LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
+        Messages messages = selector.select("2");
+        assertEquals(Locale.forLanguageTag("ja"), messages.getLocale());
+    }
 }
