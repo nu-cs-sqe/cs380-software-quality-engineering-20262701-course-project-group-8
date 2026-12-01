@@ -31,7 +31,7 @@ public final class LanguageSelector {
             throw new IllegalArgumentException("Language choice must not be empty");
         }
         int choice = parseChoice(trimmed);
-        if (choice < 1) {
+        if (choice < 1 || choice > messagesByChoice.size()) {
             throw new IllegalArgumentException("Language choice out of range: " + choice);
         }
         return messagesByChoice.get(choice - 1);

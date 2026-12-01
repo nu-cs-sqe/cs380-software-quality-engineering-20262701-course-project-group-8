@@ -96,4 +96,13 @@ public class LanguageSelectorTest {
         Messages messages = selector.select("2");
         assertEquals(Locale.forLanguageTag("ja"), messages.getLocale());
     }
+
+    // TC11
+    @Test 
+    public void select_aboveMaximumChoice_throwsIllegalArgumentException() {
+        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
+        LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
+        assertThrows(IllegalArgumentException.class, 
+            () -> selector.select("3"));
+    }
 }
