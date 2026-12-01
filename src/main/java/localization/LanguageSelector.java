@@ -21,4 +21,12 @@ public final class LanguageSelector {
     public List<String> getLanguageNames() {
         return Collections.unmodifiableList(languageNames);
     }
+
+    public Messages select(String input) {
+        String trimmed = input.trim();
+        if (trimmed.isEmpty()) {
+            throw new IllegalArgumentException("Language choice must not be empty");
+        }
+        return null;
+    }
 }

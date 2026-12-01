@@ -77,7 +77,7 @@ All cases use a selector created from `languages_two.properties` (size = 2).
 
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 6  | `input` is `""` | `IllegalArgumentException` is thrown | :x: |
+| Test Case 6  | `input` is `""` | `IllegalArgumentException` is thrown | :white_check_mark: |
 | Test Case 7  | `input` is `"abc"` | `IllegalArgumentException` is thrown | :x: |
 | Test Case 8  | `input` is `"0"` (below minimum) | `IllegalArgumentException` is thrown | :x: |
 | Test Case 9  | `input` is `"1"` (minimum) | Returns `Messages` whose locale is `en` | :x: |

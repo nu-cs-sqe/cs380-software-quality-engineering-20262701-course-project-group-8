@@ -50,4 +50,13 @@ public class LanguageSelectorTest {
         assertThrows(UnsupportedOperationException.class, 
             () -> names.add("Français"));
     }
+
+    // TC6
+    @Test 
+    public void select_emptyInput_throwsIllegalArgumentException() {
+        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
+        LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
+        assertThrows(IllegalArgumentException.class, 
+            () -> selector.select(""));
+    }
 }
