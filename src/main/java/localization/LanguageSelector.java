@@ -27,6 +27,15 @@ public final class LanguageSelector {
         if (trimmed.isEmpty()) {
             throw new IllegalArgumentException("Language choice must not be empty");
         }
+        int choice = parseChoice(trimmed);
         return null;
+    }
+
+    private static int parseChoice(String text) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Language choice must be a number: " + text, e);
+        }
     }
 }

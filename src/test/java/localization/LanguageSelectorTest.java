@@ -59,4 +59,13 @@ public class LanguageSelectorTest {
         assertThrows(IllegalArgumentException.class, 
             () -> selector.select(""));
     }
+
+    // TC7
+    @Test 
+    public void select_nonNumericInput_throwsIllegalArgumentException() {
+        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
+        LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
+        assertThrows(IllegalArgumentException.class, 
+            () -> selector.select("abc"));
+    }
 }
