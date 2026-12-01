@@ -6,14 +6,17 @@ import java.util.List;
 import java.util.Locale;
 
 public final class LanguageSelector {
-
+    
     private static final String LANGUAGE_NAME_KEY = "language.name";
 
     private final List<String> languageNames = new ArrayList<>();
+    private final List<Messages> messagesByChoice = new ArrayList<>();
+    
 
     public LanguageSelector(LanguageCatalog catalog, String messagesBaseName) {
         for (Locale locale : catalog.getAvailableLocales()) {
             Messages messages = new Messages(messagesBaseName, locale);
+            messagesByChoice.add(messages);
             languageNames.add(messages.get(LANGUAGE_NAME_KEY));
         }
     }
@@ -31,7 +34,7 @@ public final class LanguageSelector {
         if (choice < 1) {
             throw new IllegalArgumentException("Language choice out of range: " + choice);
         }
-        return null;
+        return messagesByChoice.get(choice - 1);
     }
 
     private static int parseChoice(String text) {

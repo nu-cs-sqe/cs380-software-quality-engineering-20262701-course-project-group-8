@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 import java.util.List;
+import java.util.Locale;
 
 public class LanguageSelectorTest {
     
@@ -76,5 +77,14 @@ public class LanguageSelectorTest {
         LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
         assertThrows(IllegalArgumentException.class, 
             () -> selector.select("0"));
+    }
+
+    // TC9
+    @Test
+    public void select_minimumChoice_returnsFirstLanguageMessages() {
+        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
+        LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
+        Messages messages = selector.select("1");
+        assertEquals(Locale.forLanguageTag("en"), messages.getLocale());
     }
 }
