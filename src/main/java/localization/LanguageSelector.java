@@ -28,6 +28,9 @@ public final class LanguageSelector {
             throw new IllegalArgumentException("Language choice must not be empty");
         }
         int choice = parseChoice(trimmed);
+        if (choice < 1) {
+            throw new IllegalArgumentException("Language choice out of range: " + choice);
+        }
         return null;
     }
 
