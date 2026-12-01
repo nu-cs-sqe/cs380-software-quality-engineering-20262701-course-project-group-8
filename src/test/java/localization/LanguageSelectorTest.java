@@ -1,9 +1,11 @@
 package localization;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
+import java.util.List;
 
 public class LanguageSelectorTest {
     
@@ -21,5 +23,13 @@ public class LanguageSelectorTest {
         LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
         assertDoesNotThrow(
             () -> new LanguageSelector(catalog, "i18n/selector"));
+    }
+
+    // TC3
+    @Test 
+    public void getLanguageNames_oneLocale_returnsSingleName() {
+        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_one.properties");
+        LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
+        assertEquals(List.of("English"), selector.getLanguageNames());
     }
 }

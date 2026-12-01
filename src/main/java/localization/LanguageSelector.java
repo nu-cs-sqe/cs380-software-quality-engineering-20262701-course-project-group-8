@@ -1,12 +1,23 @@
 package localization;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public final class LanguageSelector {
 
+    private static final String LANGUAGE_NAME_KEY = "language.name";
+
+    private final List<String> languageNames = new ArrayList<>();
+
     public LanguageSelector(LanguageCatalog catalog, String messagesBaseName) {
         for (Locale locale : catalog.getAvailableLocales()) {
-            new Messages(messagesBaseName, locale);
+            Messages messages = new Messages(messagesBaseName, locale);
+            languageNames.add(messages.get(LANGUAGE_NAME_KEY));
         }
+    }
+
+    public List<String> getLanguageNames() {
+        return languageNames;
     }
 }
