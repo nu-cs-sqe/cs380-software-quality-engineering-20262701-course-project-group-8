@@ -1,6 +1,7 @@
 package localization;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -18,6 +19,6 @@ public final class LanguageSelector {
     }
 
     public List<String> getLanguageNames() {
-        return languageNames;
+        return Collections.unmodifiableList(languageNames);
     }
 }

@@ -35,9 +35,19 @@ public class LanguageSelectorTest {
 
     // TC4
     @Test 
-    public void getLanguageNews_twoLocales_returnsNamesInCatalogOrder() {
+    public void getLanguageNames_twoLocales_returnsNamesInCatalogOrder() {
         LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
         LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
         assertEquals(List.of("English", "日本語"), selector.getLanguageNames());
+    }
+
+    // TC5
+    @Test 
+    public void getLanguageNames_addToReturnedList_throwsUnsupportedOperationException() {
+        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
+        LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
+        List<String> names = selector.getLanguageNames();
+        assertThrows(UnsupportedOperationException.class, 
+            () -> names.add("Français"));
     }
 }
