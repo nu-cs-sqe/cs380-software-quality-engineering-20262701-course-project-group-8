@@ -62,7 +62,7 @@ Rules:
 ### Method under test: `LanguageSelector(LanguageCatalog catalog, String messagesBaseName)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 1  | `catalog` from `languages_two.properties`, `messagesBaseName` is `"i18n/does_not_exist"` | `IllegalArgumentException` is thrown | :x: |
+| Test Case 1  | `catalog` from `languages_two.properties`, `messagesBaseName` is `"i18n/does_not_exist"` | `IllegalArgumentException` is thrown | :white_check_mark: |
 | Test Case 2  | `catalog` from `languages_two.properties`, `messagesBaseName` is `"i18n/selector"` | A `LanguageSelector` object is created without exception | :x: |
 
 ### Method under test: `getLanguageNames()`
