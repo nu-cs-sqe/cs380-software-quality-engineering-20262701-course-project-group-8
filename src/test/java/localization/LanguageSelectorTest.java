@@ -32,4 +32,12 @@ public class LanguageSelectorTest {
         LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
         assertEquals(List.of("English"), selector.getLanguageNames());
     }
+
+    // TC4
+    @Test 
+    public void getLanguageNews_twoLocales_returnsNamesInCatalogOrder() {
+        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
+        LanguageSelector selector = new LanguageSelector(catalog, "i18n/selector");
+        assertEquals(List.of("English", "日本語"), selector.getLanguageNames());
+    }
 }

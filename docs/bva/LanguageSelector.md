@@ -69,7 +69,7 @@ Rules:
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 3  | Created from `languages_one.properties` (1 locale) | Returns `["English"]` | :white_check_mark: |
-| Test Case 4  | Created from `languages_two.properties` (2 locales) | Returns `["English", "日本語"]` in this order | :x: |
+| Test Case 4  | Created from `languages_two.properties` (2 locales) | Returns `["English", "日本語"]` in this order | :white_check_mark: |
 | Test Case 5  | Created from `languages_two.properties`; the caller tries to `add()` to the returned list | `UnsupportedOperationException` is thrown | :x: |
 
 ### Method under test: `select(String input)`
