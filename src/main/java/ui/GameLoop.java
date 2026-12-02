@@ -58,7 +58,7 @@ public final class GameLoop {
     private String readName(Messages messages, int playerNumber) {
         while (true) {
             out.println(messages.format("players.namePrompt", playerNumber));
-            String name = in.nextLine();
+            String name = in.nextLine().trim();
             if (!name.isEmpty()) {
                 return name;
             }

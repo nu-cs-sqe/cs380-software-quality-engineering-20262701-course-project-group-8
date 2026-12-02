@@ -189,4 +189,14 @@ public class GameLoopTest {
         assertEquals(List.of("A", "B", "C"),
             players.stream().map(Player::getName).collect(Collectors.toList()));
     }
+
+    // TC12
+    @Test
+    public void readPlayers_nameWithSurroundingSpaces_nameIsTrimmed() {
+        GameLoop loop = loopWithInput("3\n  A  \nB\nC\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        assertEquals("A", players.get(0).getName());
+    }
 }

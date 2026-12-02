@@ -85,7 +85,7 @@ Rules:
 | Test Case 9  | input `"5\n3\nA\nB\nC"` (above maximum) | `players.countInvalid` printed once; returns 3 players | :white_check_mark: |
 | Test Case 10 | input `"abc\n3\nA\nB\nC"` (non-numeric) | `players.countInvalid` printed once; returns 3 players | :white_check_mark: |
 | Test Case 11 | input `"3\n\nA\nB\nC"` (empty name) | `players.nameEmpty` printed once; names are `A, B, C` | :white_check_mark: |
-| Test Case 12 | input `"3\n  A  \nB\nC"` (spaces around name) | First player's name is `A` | :x: |
+| Test Case 12 | input `"3\n  A  \nB\nC"` (spaces around name) | First player's name is `A` | :white_check_mark: |
 
 ### Method under test: `playTurn(Game game, Messages messages)`
 All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`, dice returns 8.
