@@ -29,6 +29,12 @@ public final class GameLoop {
         for (int i = 0; i < names.size(); i++) {
             out.println((i + 1) + ". " + names.get(i));
         }
-        return selector.select(in.nextLine());
+        while (true) {
+            try {
+                return selector.select(in.nextLine());
+            } catch (IllegalArgumentException e) {
+                out.println(defaultMessages.get("language.invalid"));
+            }
+        }
     }
 }

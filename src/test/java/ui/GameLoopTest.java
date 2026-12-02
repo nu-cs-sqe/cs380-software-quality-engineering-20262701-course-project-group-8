@@ -44,6 +44,16 @@ public class GameLoopTest {
         return new Dice(random);
     }
 
+    private static int countOccurrences(String text, String target) {
+        int count = 0;
+        int index = text.indexOf(target);
+        while (index != -1) {
+            count++;
+            index = text.indexOf(target, index + target.length());
+        }
+        return count;
+    }
+
     // TC1
     @Test
     public void constructor_allArgumentsValid_createsObject() {
@@ -71,6 +81,18 @@ public class GameLoopTest {
 
         Messages chosen = loop.chooseLanguage();
 
+        assertEquals(Locale.JAPANESE, chosen.getLocale());
+    }
+
+    // TC4
+    @Test
+    public void chooseLanguage_invalidThenTwo_printsInvalidOnceAndReturnsJapanese() {
+        GameLoop loop = loopWithInput("abc\n2\n");
+
+        Messages chosen = loop.chooseLanguage();
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Invalid language choice, try again."));
         assertEquals(Locale.JAPANESE, chosen.getLocale());
     }
 }
