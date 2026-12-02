@@ -5,6 +5,7 @@ import static org.easymock.EasyMock.mock;
 import static org.easymock.EasyMock.replay;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.Dice;
@@ -226,5 +227,21 @@ public class GameLoopTest {
         assertTrue(output.contains("A rolled 8."));
         assertTrue(keepPlaying);
         assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC14
+    @Test
+    public void playTurn_quit_printsGoodbyeAndKeepsCurrentPlayer() {
+        Player a = new Player("A", PlayerColor.RED);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("2\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("Goodbye!"));
+        assertFalse(keepPlaying);
+        assertEquals(a, game.getCurrentPlayer());
     }
 }

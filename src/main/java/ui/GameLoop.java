@@ -15,6 +15,7 @@ import localization.Messages;
 public final class GameLoop {
 
     private static final int NOT_A_NUMBER = -1;
+    private static final String QUIT = "2";
 
     private final Scanner in;
     private final PrintStream out;
@@ -74,7 +75,11 @@ public final class GameLoop {
         out.println(messages.format("turn.start", current.getName()));
         out.println(messages.format("turn.roll", current.getName(), dice.roll()));
         out.println(messages.get("turn.menu"));
-        in.nextLine();
+        String choice = in.nextLine().trim();
+        if (QUIT.equals(choice)) {
+            out.println(messages.get("game.goodbye"));
+            return false;
+        }
         game.advanceTurn();
         return true;
     }
