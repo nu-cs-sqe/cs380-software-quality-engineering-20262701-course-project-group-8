@@ -71,7 +71,7 @@ Rules:
 ### Method under test: `chooseLanguage()`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 2  | input `"1"` | Output contains the prompt, `1. English` and `2. 日本語`; returns `Messages` with locale `en` | :x: |
+| Test Case 2  | input `"1"` | Output contains the prompt, `1. English` and `2. 日本語`; returns `Messages` with locale `en` | :white_check_mark: |
 | Test Case 3  | input `"2"` | Returns `Messages` with locale `ja` | :x: |
 | Test Case 4  | input `"abc\n2"` | `language.invalid` printed once; returns locale `ja` | :x: |
 | Test Case 5  | input `"0\n3\n1"` (two invalid lines) | `language.invalid` printed twice; returns locale `en` | :x: |

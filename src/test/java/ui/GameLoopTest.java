@@ -4,6 +4,8 @@ import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.mock;
 import static org.easymock.EasyMock.replay;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.Dice;
 import domain.GameRules;
@@ -46,5 +48,19 @@ public class GameLoopTest {
     @Test
     public void constructor_allArgumentsValid_createsObject() {
         assertDoesNotThrow(() -> loopWithInput(""));
+    }
+
+    // TC2
+    @Test
+    public void chooseLanguage_inputOne_printsMenuAndReturnsEnglish() {
+        GameLoop loop = loopWithInput("1\n");
+
+        Messages chosen = loop.chooseLanguage();
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("Choose a language:"));
+        assertTrue(output.contains("1. English"));
+        assertTrue(output.contains("2. 日本語"));
+        assertEquals(Locale.ENGLISH, chosen.getLocale());
     }
 }
