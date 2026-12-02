@@ -96,7 +96,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 | Test Case 14 | input `"2"` | `game.goodbye` printed; returns `false`; current player is still `A` | :white_check_mark: |
 | Test Case 15 | input `"9\n1"` (out-of-range choice) | `turn.invalid` printed once; returns `true`; current player is `B` | :white_check_mark: |
 | Test Case 16 | input `"abc\n1"` (non-numeric choice) | `turn.invalid` printed once; returns `true`; current player is `B` | :white_check_mark: |
-| Test Case 17 | `A` has `WINNING_POINTS - 1` VP; input `"1"` | Returns `true`; phase is `PLAYING`; current player is `B` | :x: |
+| Test Case 17 | `A` has `WINNING_POINTS - 1` VP; input `"1"` | Returns `true`; phase is `PLAYING`; current player is `B` | :white_check_mark: |
 | Test Case 18 | `A` has `WINNING_POINTS` VP; input `"1"` | `game.winner` printed; returns `false`; phase is `FINISHED`; winner is `A` | :x: |
 
 ### Method under test: `run()`

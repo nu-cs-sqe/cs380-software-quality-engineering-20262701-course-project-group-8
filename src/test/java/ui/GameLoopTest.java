@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.Dice;
 import domain.Game;
+import domain.GamePhase;
 import domain.GameRules;
 import domain.Player;
 import domain.PlayerColor;
@@ -274,6 +275,22 @@ public class GameLoopTest {
         String output = out.toString(StandardCharsets.UTF_8);
         assertEquals(1, countOccurrences(output, "Invalid menu choice, try again."));
         assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC17
+    @Test
+    public void playTurn_endTurnOnePointBelowWinning_gameContinues() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addVictoryPoints(GameRules.WINNING_POINTS - 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        assertTrue(keepPlaying);
+        assertEquals(GamePhase.PLAYING, game.getPhase());
         assertEquals(b, game.getCurrentPlayer());
     }
 }
