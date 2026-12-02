@@ -53,3 +53,8 @@
 2. [done] Stephi Lyou: Implemented Hex Coordinate class with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/61]
 3. [done] Stephi Lyou: Implemented Vertex class with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/61]
 4. [done] Stephi Lyou: Implemented Edge class with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/61]
+
+# Week 10 (11/30/2026-12/06/2026)
+**Planning and Progress Tracking**:
+1. [done] Jiadong Li: Implemented LanguageSelector class with BVA and unit tests, and added i18n test resource files [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/68]
+2. [done] Jiadong Li: Implemented GameLoop class (console game flow: language selection, player setup, turn menu, win check) with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/70]
