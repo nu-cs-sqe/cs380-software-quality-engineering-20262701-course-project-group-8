@@ -152,4 +152,16 @@ public class GameLoopTest {
         assertEquals(1, countOccurrences(output, "Please enter a number from 3 to 4."));
         assertEquals(3, players.size());
     }
+
+    // TC9
+    @Test
+    public void readPlayers_countAboveMaximum_printsInvalidOnceThenReadsThree() {
+        GameLoop loop = loopWithInput("5\n3\nA\nB\nC\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Please enter a number from 3 to 4."));
+        assertEquals(3, players.size());
+    }
 }

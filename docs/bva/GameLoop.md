@@ -82,7 +82,7 @@ Rules:
 | Test Case 6  | input `"3\nA\nB\nC"` (minimum) | Returns 3 players `A, B, C` with colors `RED, BLUE, ORANGE` | :white_check_mark: |
 | Test Case 7  | input `"4\nA\nB\nC\nD"` (maximum) | Returns 4 players; `D` is `WHITE` | :white_check_mark: |
 | Test Case 8  | input `"2\n3\nA\nB\nC"` (below minimum) | `players.countInvalid` printed once; returns 3 players | :white_check_mark: |
-| Test Case 9  | input `"5\n3\nA\nB\nC"` (above maximum) | `players.countInvalid` printed once; returns 3 players | :x: |
+| Test Case 9  | input `"5\n3\nA\nB\nC"` (above maximum) | `players.countInvalid` printed once; returns 3 players | :white_check_mark: |
 | Test Case 10 | input `"abc\n3\nA\nB\nC"` (non-numeric) | `players.countInvalid` printed once; returns 3 players | :x: |
 | Test Case 11 | input `"3\n\nA\nB\nC"` (empty name) | `players.nameEmpty` printed once; names are `A, B, C` | :x: |
 | Test Case 12 | input `"3\n  A  \nB\nC"` (spaces around name) | First player's name is `A` | :x: |
