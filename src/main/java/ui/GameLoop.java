@@ -2,7 +2,10 @@ package ui;
 
 import domain.Dice;
 import domain.GameRules;
+import domain.Player;
+import domain.PlayerColor;
 import java.io.PrintStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 import localization.LanguageSelector;
@@ -36,5 +39,18 @@ public final class GameLoop {
                 out.println(defaultMessages.get("language.invalid"));
             }
         }
+    }
+
+    public List<Player> readPlayers(Messages messages) {
+        out.println(messages.format("players.countPrompt",
+            GameRules.MIN_PLAYERS, GameRules.MAX_PLAYERS));
+        int count = Integer.parseInt(in.nextLine().trim());
+        PlayerColor[] colors = PlayerColor.values();
+        List<Player> players = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            out.println(messages.format("players.namePrompt", i + 1));
+            players.add(new Player(in.nextLine(), colors[i]));
+        }
+        return players;
     }
 }

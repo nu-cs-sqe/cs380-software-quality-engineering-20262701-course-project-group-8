@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.Dice;
 import domain.GameRules;
+import domain.Player;
+import domain.PlayerColor;
 import localization.LanguageCatalog;
 import localization.LanguageSelector;
 import localization.Messages;
@@ -17,9 +19,11 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 public class GameLoopTest {
 
@@ -52,6 +56,10 @@ public class GameLoopTest {
             index = text.indexOf(target, index + target.length());
         }
         return count;
+    }
+    
+    private static Messages english() {
+        return new Messages(LOOP_BUNDLE, Locale.ENGLISH);
     }
 
     // TC1
@@ -106,5 +114,18 @@ public class GameLoopTest {
         String output = out.toString(StandardCharsets.UTF_8);
         assertEquals(2, countOccurrences(output, "Invalid language choice, try again."));
         assertEquals(Locale.ENGLISH, chosen.getLocale());
+    }
+
+    // TC6
+    @Test
+    public void readPlayers_minimumThreePlayers_returnsPlayersWithColorsInOrder() {
+        GameLoop loop = loopWithInput("3\nA\nB\nC\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        assertEquals(List.of("A", "B", "C"),
+            players.stream().map(Player::getName).collect(Collectors.toList()));
+        assertEquals(List.of(PlayerColor.RED, PlayerColor.BLUE, PlayerColor.ORANGE),
+            players.stream().map(Player::getColor).collect(Collectors.toList()));
     }
 }
