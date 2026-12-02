@@ -260,4 +260,20 @@ public class GameLoopTest {
         assertTrue(keepPlaying);
         assertEquals(b, game.getCurrentPlayer());
     }
+
+    // TC16
+    @Test
+    public void playTurn_notNumericThenEndTurn_printsInvalidOnceAndAdvances() {
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(new Player("A", PlayerColor.RED), b,
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("abc\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Invalid menu choice, try again."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
 }
