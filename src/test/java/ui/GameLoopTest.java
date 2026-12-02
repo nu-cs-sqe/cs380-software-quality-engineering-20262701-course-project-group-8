@@ -63,4 +63,14 @@ public class GameLoopTest {
         assertTrue(output.contains("2. 日本語"));
         assertEquals(Locale.ENGLISH, chosen.getLocale());
     }
+    
+    // TC3
+    @Test 
+    public void chooseLanguage_inputTwo_returnsJapanese() {
+        GameLoop loop = loopWithInput("2\n");
+
+        Messages chosen = loop.chooseLanguage();
+
+        assertEquals(Locale.JAPANESE, chosen.getLocale());
+    }
 }
