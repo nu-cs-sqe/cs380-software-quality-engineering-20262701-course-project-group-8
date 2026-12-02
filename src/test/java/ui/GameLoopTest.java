@@ -95,4 +95,16 @@ public class GameLoopTest {
         assertEquals(1, countOccurrences(output, "Invalid language choice, try again."));
         assertEquals(Locale.JAPANESE, chosen.getLocale());
     }
+
+    // TC5
+    @Test
+    public void chooseLanguage_twoInvalidThenOne_printsInvalidTwiceAndReturnsEnglish() {
+        GameLoop loop = loopWithInput("0\n3\n1\n");
+
+        Messages chosen = loop.chooseLanguage();
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(2, countOccurrences(output, "Invalid language choice, try again."));
+        assertEquals(Locale.ENGLISH, chosen.getLocale());
+    }
 }
