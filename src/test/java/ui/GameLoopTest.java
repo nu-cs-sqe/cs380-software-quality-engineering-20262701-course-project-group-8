@@ -140,4 +140,16 @@ public class GameLoopTest {
         assertEquals("D", players.get(3).getName());
         assertEquals(PlayerColor.WHITE, players.get(3).getColor());
     }
+
+    // TC8
+    @Test
+    public void readPlayers_countBelowMinimum_printsInvalidOnceThenReadsThree() {
+        GameLoop loop = loopWithInput("2\n3\nA\nB\nC\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Please enter a number from 3 to 4."));
+        assertEquals(3, players.size());
+    }
 }

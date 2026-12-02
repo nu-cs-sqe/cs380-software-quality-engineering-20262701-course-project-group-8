@@ -17,6 +17,7 @@ public final class GameLoop {
     private final PrintStream out;
     private final LanguageSelector selector;
     private final Messages defaultMessages;
+    private final GameRules rules;
 
     public GameLoop(Scanner in, PrintStream out, LanguageSelector selector,
                     Messages defaultMessages, Dice dice, GameRules rules) {
@@ -24,6 +25,7 @@ public final class GameLoop {
         this.out = out;
         this.selector = selector;
         this.defaultMessages = defaultMessages;
+        this.rules = rules;
     }
 
     public Messages chooseLanguage() {
@@ -42,9 +44,7 @@ public final class GameLoop {
     }
 
     public List<Player> readPlayers(Messages messages) {
-        out.println(messages.format("players.countPrompt",
-            GameRules.MIN_PLAYERS, GameRules.MAX_PLAYERS));
-        int count = Integer.parseInt(in.nextLine().trim());
+        int count = readPlayerCount(messages);
         PlayerColor[] colors = PlayerColor.values();
         List<Player> players = new ArrayList<>();
         for (int i = 0; i < count; i++) {
@@ -52,5 +52,18 @@ public final class GameLoop {
             players.add(new Player(in.nextLine(), colors[i]));
         }
         return players;
+    }
+
+    private int readPlayerCount(Messages messages) {
+        while (true) {
+            out.println(messages.format("players.countPrompt",
+                GameRules.MIN_PLAYERS, GameRules.MAX_PLAYERS));
+            int count = Integer.parseInt(in.nextLine().trim());
+            if (rules.isValidPlayerCount(count)) {
+                return count;
+            }
+            out.println(messages.format("players.countInvalid",
+                GameRules.MIN_PLAYERS, GameRules.MAX_PLAYERS));
+        }
     }
 }
