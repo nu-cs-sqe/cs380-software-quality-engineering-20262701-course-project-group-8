@@ -66,7 +66,7 @@ Rules:
 ### Method under test: `GameLoop(...)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 1  | All arguments valid | A `GameLoop` object is created without exception | :x: |
+| Test Case 1  | All arguments valid | A `GameLoop` object is created without exception | :white_check_mark: |
 
 ### Method under test: `chooseLanguage()`
 |              | State of the System | Expected output | Implemented? |
