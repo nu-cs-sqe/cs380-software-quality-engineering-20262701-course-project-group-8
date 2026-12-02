@@ -128,4 +128,16 @@ public class GameLoopTest {
         assertEquals(List.of(PlayerColor.RED, PlayerColor.BLUE, PlayerColor.ORANGE),
             players.stream().map(Player::getColor).collect(Collectors.toList()));
     }
+
+    // TC7
+    @Test
+    public void readPlayers_maximumFourPlayers_lastPlayerIsWhite() {
+        GameLoop loop = loopWithInput("4\nA\nB\nC\nD\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        assertEquals(4, players.size());
+        assertEquals("D", players.get(3).getName());
+        assertEquals(PlayerColor.WHITE, players.get(3).getColor());
+    }
 }
