@@ -102,4 +102,4 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 ### Method under test: `run()`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 19 | input `"2\n3\nA\nB\nC\n2"` | Output shows the `ja` player prompts, `A`'s turn in `ja`, then `game.goodbye` in `ja`; `run()` returns normally | :x: |
+| Test Case 19 | input `"2\n3\nA\nB\nC\n2"` | Output shows the `ja` player prompts, `A`'s turn in `ja`, then `game.goodbye` in `ja`; `run()` returns normally | :white_check_mark: |

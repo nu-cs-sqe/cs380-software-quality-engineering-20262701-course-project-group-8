@@ -35,6 +35,17 @@ public final class GameLoop {
         this.rules = rules;
     }
 
+    public void run() {
+        Messages messages = chooseLanguage();
+        Game game = new Game(readPlayers(messages));
+        game.startGame();
+        game.completeSetup();
+        boolean playing = true;
+        while (playing) {
+            playing = playTurn(game, messages);
+        }
+    }
+
     public Messages chooseLanguage() {
         out.println(defaultMessages.get("language.prompt"));
         List<String> names = selector.getLanguageNames();
