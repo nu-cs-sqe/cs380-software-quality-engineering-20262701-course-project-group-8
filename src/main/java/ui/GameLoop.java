@@ -1,6 +1,7 @@
 package ui;
 
 import domain.Dice;
+import domain.Game;
 import domain.GameRules;
 import domain.Player;
 import domain.PlayerColor;
@@ -19,6 +20,7 @@ public final class GameLoop {
     private final PrintStream out;
     private final LanguageSelector selector;
     private final Messages defaultMessages;
+    private final Dice dice;
     private final GameRules rules;
 
     public GameLoop(Scanner in, PrintStream out, LanguageSelector selector,
@@ -27,6 +29,7 @@ public final class GameLoop {
         this.out = out;
         this.selector = selector;
         this.defaultMessages = defaultMessages;
+        this.dice = dice;
         this.rules = rules;
     }
 
@@ -64,6 +67,16 @@ public final class GameLoop {
             }
             out.println(messages.get("players.nameEmpty"));
         }
+    }
+
+    public boolean playTurn(Game game, Messages messages) {
+        Player current = game.getCurrentPlayer();
+        out.println(messages.format("turn.start", current.getName()));
+        out.println(messages.format("turn.roll", current.getName(), dice.roll()));
+        out.println(messages.get("turn.menu"));
+        in.nextLine();
+        game.advanceTurn();
+        return true;
     }
 
     private int readPlayerCount(Messages messages) {

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.Dice;
+import domain.Game;
 import domain.GameRules;
 import domain.Player;
 import domain.PlayerColor;
@@ -33,12 +34,14 @@ public class GameLoopTest {
 
     private GameLoop loopWithInput(String input) {
         out = new ByteArrayOutputStream();
-        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
-        LanguageSelector selector = new LanguageSelector(catalog, LOOP_BUNDLE);
-        Messages defaultMessages = new Messages(LOOP_BUNDLE, Locale.ENGLISH);
         return new GameLoop(new Scanner(input),
             new PrintStream(out, true, StandardCharsets.UTF_8),
-            selector, defaultMessages, diceRollingEight(), new GameRules());
+            loopSelector(), english(), diceRollingEight(), new GameRules());
+    }
+
+    private static LanguageSelector loopSelector() {
+        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
+        return new LanguageSelector(catalog, LOOP_BUNDLE);
     }
 
     private static Dice diceRollingEight() {
@@ -59,7 +62,14 @@ public class GameLoopTest {
     }
     
     private static Messages english() {
-        return new Messages(LOOP_BUNDLE, Locale.ENGLISH);
+        return loopSelector().select("1");
+    }
+
+    private static Game playingGame(Player... players) {
+        Game game = new Game(List.of(players));
+        game.startGame();
+        game.completeSetup();
+        return game;
     }
 
     // TC1
@@ -198,5 +208,23 @@ public class GameLoopTest {
         List<Player> players = loop.readPlayers(english());
 
         assertEquals("A", players.get(0).getName());
+    }
+
+    // TC13
+    @Test
+    public void playTurn_endTurn_printsTurnAndRollAndAdvancesToNextPlayer() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        Game game = playingGame(a, b, c);
+        GameLoop loop = loopWithInput("1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("It is A's turn."));
+        assertTrue(output.contains("A rolled 8."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
     }
 }

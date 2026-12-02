@@ -92,7 +92,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 13 | input `"1"` | Output contains `A`'s turn and roll `8`; returns `true`; current player is `B` | :x: |
+| Test Case 13 | input `"1"` | Output contains `A`'s turn and roll `8`; returns `true`; current player is `B` | :white_check_mark: |
 | Test Case 14 | input `"2"` | `game.goodbye` printed; returns `false`; current player is still `A` | :x: |
 | Test Case 15 | input `"9\n1"` (out-of-range choice) | `turn.invalid` printed once; returns `true`; current player is `B` | :x: |
 | Test Case 16 | input `"abc\n1"` (non-numeric choice) | `turn.invalid` printed once; returns `true`; current player is `B` | :x: |
