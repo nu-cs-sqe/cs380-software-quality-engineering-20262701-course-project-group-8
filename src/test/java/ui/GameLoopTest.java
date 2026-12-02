@@ -176,4 +176,17 @@ public class GameLoopTest {
         assertEquals(1, countOccurrences(output, "Please enter a number from 3 to 4."));
         assertEquals(3, players.size());
     }
+
+    // TC11
+    @Test
+    public void readPlayers_emptyName_printsNameEmptyOnceAndAsksAgain() {
+        GameLoop loop = loopWithInput("3\n\nA\nB\nC\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Name must not be empty."));
+        assertEquals(List.of("A", "B", "C"),
+            players.stream().map(Player::getName).collect(Collectors.toList()));
+    }
 }

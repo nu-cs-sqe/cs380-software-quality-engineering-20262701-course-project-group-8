@@ -50,10 +50,20 @@ public final class GameLoop {
         PlayerColor[] colors = PlayerColor.values();
         List<Player> players = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            out.println(messages.format("players.namePrompt", i + 1));
-            players.add(new Player(in.nextLine(), colors[i]));
+            players.add(new Player(readName(messages, i + 1), colors[i]));
         }
         return players;
+    }
+
+    private String readName(Messages messages, int playerNumber) {
+        while (true) {
+            out.println(messages.format("players.namePrompt", playerNumber));
+            String name = in.nextLine();
+            if (!name.isEmpty()) {
+                return name;
+            }
+            out.println(messages.get("players.nameEmpty"));
+        }
     }
 
     private int readPlayerCount(Messages messages) {
