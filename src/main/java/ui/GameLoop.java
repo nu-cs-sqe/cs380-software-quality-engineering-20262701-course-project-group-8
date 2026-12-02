@@ -1,0 +1,134 @@
+package ui;
+
+import domain.Dice;
+import domain.Game;
+import domain.GameRules;
+import domain.Player;
+import domain.PlayerColor;
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+import localization.LanguageSelector;
+import localization.Messages;
+
+public final class GameLoop {
+
+    private static final int NOT_A_NUMBER = -1;
+    private static final String END_TURN = "1";
+    private static final String QUIT = "2";
+
+    private final Scanner in;
+    private final PrintStream out;
+    private final LanguageSelector selector;
+    private final Messages defaultMessages;
+    private final Dice dice;
+    private final GameRules rules;
+
+    public GameLoop(Scanner in, PrintStream out, LanguageSelector selector,
+                    Messages defaultMessages, Dice dice, GameRules rules) {
+        this.in = in;
+        this.out = out;
+        this.selector = selector;
+        this.defaultMessages = defaultMessages;
+        this.dice = dice;
+        this.rules = rules;
+    }
+
+    public void run() {
+        Messages messages = chooseLanguage();
+        Game game = new Game(readPlayers(messages));
+        game.startGame();
+        game.completeSetup();
+        boolean playing = true;
+        while (playing) {
+            playing = playTurn(game, messages);
+        }
+    }
+
+    public Messages chooseLanguage() {
+        out.println(defaultMessages.get("language.prompt"));
+        List<String> names = selector.getLanguageNames();
+        for (int i = 0; i < names.size(); i++) {
+            out.println((i + 1) + ". " + names.get(i));
+        }
+        while (true) {
+            try {
+                return selector.select(in.nextLine());
+            } catch (IllegalArgumentException e) {
+                out.println(defaultMessages.get("language.invalid"));
+            }
+        }
+    }
+
+    public List<Player> readPlayers(Messages messages) {
+        int count = readPlayerCount(messages);
+        PlayerColor[] colors = PlayerColor.values();
+        List<Player> players = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            players.add(new Player(readName(messages, i + 1), colors[i]));
+        }
+        return players;
+    }
+
+    private String readName(Messages messages, int playerNumber) {
+        while (true) {
+            out.println(messages.format("players.namePrompt", playerNumber));
+            String name = in.nextLine().trim();
+            if (!name.isEmpty()) {
+                return name;
+            }
+            out.println(messages.get("players.nameEmpty"));
+        }
+    }
+
+    public boolean playTurn(Game game, Messages messages) {
+        Player current = game.getCurrentPlayer();
+        out.println(messages.format("turn.start", current.getName()));
+        out.println(messages.format("turn.roll", current.getName(), dice.roll()));
+        while (true) {
+            out.println(messages.get("turn.menu"));
+            String choice = in.nextLine().trim();
+            if (END_TURN.equals(choice)) {
+                return endTurn(game, current, messages);
+            }
+            if (QUIT.equals(choice)) {
+                out.println(messages.get("game.goodbye"));
+                return false;
+            }
+            out.println(messages.get("turn.invalid"));
+        }
+    }
+
+    private boolean endTurn(Game game, Player current, Messages messages) {
+        int points = current.getVictoryPoints();
+        if (rules.isWinner(points)) {
+            game.endGame(current);
+            out.println(messages.format("game.winner", current.getName(), points));
+            return false;
+        }
+        game.advanceTurn();
+        return true;
+    }
+
+    private int readPlayerCount(Messages messages) {
+        while (true) {
+            out.println(messages.format("players.countPrompt",
+                GameRules.MIN_PLAYERS, GameRules.MAX_PLAYERS));
+            int count = parseNumber(in.nextLine());
+            if (rules.isValidPlayerCount(count)) {
+                return count;
+            }
+            out.println(messages.format("players.countInvalid",
+                GameRules.MIN_PLAYERS, GameRules.MAX_PLAYERS));
+        }
+    }
+
+    private static int parseNumber(String text) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            return NOT_A_NUMBER;
+        }
+    }
+}

@@ -1,0 +1,328 @@
+package ui;
+
+import static org.easymock.EasyMock.expect;
+import static org.easymock.EasyMock.mock;
+import static org.easymock.EasyMock.replay;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import domain.Dice;
+import domain.Game;
+import domain.GamePhase;
+import domain.GameRules;
+import domain.Player;
+import domain.PlayerColor;
+import localization.LanguageCatalog;
+import localization.LanguageSelector;
+import localization.Messages;
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import java.util.Scanner;
+import java.util.stream.Collectors;
+
+public class GameLoopTest {
+
+    private static final String LOOP_BUNDLE = "i18n/loop";
+
+    private ByteArrayOutputStream out;
+
+    private GameLoop loopWithInput(String input) {
+        out = new ByteArrayOutputStream();
+        return new GameLoop(new Scanner(input),
+            new PrintStream(out, true, StandardCharsets.UTF_8),
+            loopSelector(), english(), diceRollingEight(), new GameRules());
+    }
+
+    private static LanguageSelector loopSelector() {
+        LanguageCatalog catalog = new LanguageCatalog("i18n/languages_two.properties");
+        return new LanguageSelector(catalog, LOOP_BUNDLE);
+    }
+
+    private static Dice diceRollingEight() {
+        Random random = mock(Random.class);
+        expect(random.nextInt(6)).andReturn(3).anyTimes();
+        replay(random);
+        return new Dice(random);
+    }
+
+    private static int countOccurrences(String text, String target) {
+        int count = 0;
+        int index = text.indexOf(target);
+        while (index != -1) {
+            count++;
+            index = text.indexOf(target, index + target.length());
+        }
+        return count;
+    }
+    
+    private static Messages english() {
+        return loopSelector().select("1");
+    }
+
+    private static Game playingGame(Player... players) {
+        Game game = new Game(List.of(players));
+        game.startGame();
+        game.completeSetup();
+        return game;
+    }
+
+    // TC1
+    @Test
+    public void constructor_allArgumentsValid_createsObject() {
+        assertDoesNotThrow(() -> loopWithInput(""));
+    }
+
+    // TC2
+    @Test
+    public void chooseLanguage_inputOne_printsMenuAndReturnsEnglish() {
+        GameLoop loop = loopWithInput("1\n");
+
+        Messages chosen = loop.chooseLanguage();
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("Choose a language:"));
+        assertTrue(output.contains("1. English"));
+        assertTrue(output.contains("2. 日本語"));
+        assertEquals(Locale.ENGLISH, chosen.getLocale());
+    }
+    
+    // TC3
+    @Test 
+    public void chooseLanguage_inputTwo_returnsJapanese() {
+        GameLoop loop = loopWithInput("2\n");
+
+        Messages chosen = loop.chooseLanguage();
+
+        assertEquals(Locale.JAPANESE, chosen.getLocale());
+    }
+
+    // TC4
+    @Test
+    public void chooseLanguage_invalidThenTwo_printsInvalidOnceAndReturnsJapanese() {
+        GameLoop loop = loopWithInput("abc\n2\n");
+
+        Messages chosen = loop.chooseLanguage();
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Invalid language choice, try again."));
+        assertEquals(Locale.JAPANESE, chosen.getLocale());
+    }
+
+    // TC5
+    @Test
+    public void chooseLanguage_twoInvalidThenOne_printsInvalidTwiceAndReturnsEnglish() {
+        GameLoop loop = loopWithInput("0\n3\n1\n");
+
+        Messages chosen = loop.chooseLanguage();
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(2, countOccurrences(output, "Invalid language choice, try again."));
+        assertEquals(Locale.ENGLISH, chosen.getLocale());
+    }
+
+    // TC6
+    @Test
+    public void readPlayers_minimumThreePlayers_returnsPlayersWithColorsInOrder() {
+        GameLoop loop = loopWithInput("3\nA\nB\nC\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        assertEquals(List.of("A", "B", "C"),
+            players.stream().map(Player::getName).collect(Collectors.toList()));
+        assertEquals(List.of(PlayerColor.RED, PlayerColor.BLUE, PlayerColor.ORANGE),
+            players.stream().map(Player::getColor).collect(Collectors.toList()));
+    }
+
+    // TC7
+    @Test
+    public void readPlayers_maximumFourPlayers_lastPlayerIsWhite() {
+        GameLoop loop = loopWithInput("4\nA\nB\nC\nD\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        assertEquals(4, players.size());
+        assertEquals("D", players.get(3).getName());
+        assertEquals(PlayerColor.WHITE, players.get(3).getColor());
+    }
+
+    // TC8
+    @Test
+    public void readPlayers_countBelowMinimum_printsInvalidOnceThenReadsThree() {
+        GameLoop loop = loopWithInput("2\n3\nA\nB\nC\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Please enter a number from 3 to 4."));
+        assertEquals(3, players.size());
+    }
+
+    // TC9
+    @Test
+    public void readPlayers_countAboveMaximum_printsInvalidOnceThenReadsThree() {
+        GameLoop loop = loopWithInput("5\n3\nA\nB\nC\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Please enter a number from 3 to 4."));
+        assertEquals(3, players.size());
+    }
+
+    // TC10
+    @Test
+    public void readPlayers_countNotNumeric_printsInvalidOnceThenReadsThree() {
+        GameLoop loop = loopWithInput("abc\n3\nA\nB\nC\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Please enter a number from 3 to 4."));
+        assertEquals(3, players.size());
+    }
+
+    // TC11
+    @Test
+    public void readPlayers_emptyName_printsNameEmptyOnceAndAsksAgain() {
+        GameLoop loop = loopWithInput("3\n\nA\nB\nC\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Name must not be empty."));
+        assertEquals(List.of("A", "B", "C"),
+            players.stream().map(Player::getName).collect(Collectors.toList()));
+    }
+
+    // TC12
+    @Test
+    public void readPlayers_nameWithSurroundingSpaces_nameIsTrimmed() {
+        GameLoop loop = loopWithInput("3\n  A  \nB\nC\n");
+
+        List<Player> players = loop.readPlayers(english());
+
+        assertEquals("A", players.get(0).getName());
+    }
+
+    // TC13
+    @Test
+    public void playTurn_endTurn_printsTurnAndRollAndAdvancesToNextPlayer() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        Game game = playingGame(a, b, c);
+        GameLoop loop = loopWithInput("1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("It is A's turn."));
+        assertTrue(output.contains("A rolled 8."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC14
+    @Test
+    public void playTurn_quit_printsGoodbyeAndKeepsCurrentPlayer() {
+        Player a = new Player("A", PlayerColor.RED);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("2\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("Goodbye!"));
+        assertFalse(keepPlaying);
+        assertEquals(a, game.getCurrentPlayer());
+    }
+
+    // TC15
+    @Test
+    public void playTurn_outOfRangeThenEndTurn_printsInvalidOnceAndAdvances() {
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(new Player("A", PlayerColor.RED), b,
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("9\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Invalid menu choice, try again."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC16
+    @Test
+    public void playTurn_notNumericThenEndTurn_printsInvalidOnceAndAdvances() {
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(new Player("A", PlayerColor.RED), b,
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("abc\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Invalid menu choice, try again."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC17
+    @Test
+    public void playTurn_endTurnOnePointBelowWinning_gameContinues() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addVictoryPoints(GameRules.WINNING_POINTS - 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        assertTrue(keepPlaying);
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC18
+    @Test
+    public void playTurn_endTurnAtWinningPoints_printsWinnerAndFinishesGame() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addVictoryPoints(GameRules.WINNING_POINTS);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("A wins with 10 points!"));
+        assertFalse(keepPlaying);
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertEquals(a, game.getWinner());
+    }
+
+    // TC19
+    @Test
+    public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {
+        GameLoop loop = loopWithInput("2\n3\nA\nB\nC\n2\n");
+
+        assertDoesNotThrow(loop::run);
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("プレイヤーの人数は？（3～4）"));
+        assertTrue(output.contains("プレイヤー1の名前："));
+        assertTrue(output.contains("Aさんの番です。"));
+        assertTrue(output.contains("さようなら！"));
+    }
+}
