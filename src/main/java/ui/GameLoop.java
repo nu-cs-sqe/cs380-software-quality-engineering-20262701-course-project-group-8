@@ -13,6 +13,8 @@ import localization.Messages;
 
 public final class GameLoop {
 
+    private static final int NOT_A_NUMBER = -1;
+
     private final Scanner in;
     private final PrintStream out;
     private final LanguageSelector selector;
@@ -58,12 +60,20 @@ public final class GameLoop {
         while (true) {
             out.println(messages.format("players.countPrompt",
                 GameRules.MIN_PLAYERS, GameRules.MAX_PLAYERS));
-            int count = Integer.parseInt(in.nextLine().trim());
+            int count = parseNumber(in.nextLine());
             if (rules.isValidPlayerCount(count)) {
                 return count;
             }
             out.println(messages.format("players.countInvalid",
                 GameRules.MIN_PLAYERS, GameRules.MAX_PLAYERS));
+        }
+    }
+
+    private static int parseNumber(String text) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            return NOT_A_NUMBER;
         }
     }
 }
