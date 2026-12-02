@@ -79,8 +79,7 @@ public final class GameLoop {
             out.println(messages.get("turn.menu"));
             String choice = in.nextLine().trim();
             if (END_TURN.equals(choice)) {
-                game.advanceTurn();
-                return true;
+                return endTurn(game, current, messages);
             }
             if (QUIT.equals(choice)) {
                 out.println(messages.get("game.goodbye"));
@@ -88,6 +87,17 @@ public final class GameLoop {
             }
             out.println(messages.get("turn.invalid"));
         }
+    }
+
+    private boolean endTurn(Game game, Player current, Messages messages) {
+        int points = current.getVictoryPoints();
+        if (rules.isWinner(points)) {
+            game.endGame(current);
+            out.println(messages.format("game.winner", current.getName(), points));
+            return false;
+        }
+        game.advanceTurn();
+        return true;
     }
 
     private int readPlayerCount(Messages messages) {

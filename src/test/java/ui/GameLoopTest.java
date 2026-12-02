@@ -293,4 +293,22 @@ public class GameLoopTest {
         assertEquals(GamePhase.PLAYING, game.getPhase());
         assertEquals(b, game.getCurrentPlayer());
     }
+
+    // TC18
+    @Test
+    public void playTurn_endTurnAtWinningPoints_printsWinnerAndFinishesGame() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addVictoryPoints(GameRules.WINNING_POINTS);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("A wins with 10 points!"));
+        assertFalse(keepPlaying);
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertEquals(a, game.getWinner());
+    }
 }
