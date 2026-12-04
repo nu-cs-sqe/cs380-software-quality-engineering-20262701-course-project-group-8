@@ -45,6 +45,11 @@ public class Intersections {
         locationToBuilding.put(location, building);
         buildingToLocations.computeIfAbsent(building, k -> new ArrayList<>()).add(location);
     }
+    
+    public void addBuilding(Vertex vertex, Building building) {
+        Objects.requireNonNull(vertex, VERTEX_CANNOT_BE_NULL_MESSAGE);
+        Objects.requireNonNull(building, BUILDING_CANNOT_BE_NULL_MESSAGE);
+    }
 
     public Building getBuilding(Vertex vertex) {
         Objects.requireNonNull(vertex, VERTEX_CANNOT_BE_NULL_MESSAGE);
@@ -52,9 +57,6 @@ public class Intersections {
         return null;
     }
 
-    public void addBuilding(Vertex vertex, Building building) {
-        Objects.requireNonNull(vertex, VERTEX_CANNOT_BE_NULL_MESSAGE);
-    }
 
     public Hex getHex(Location location) {
         Objects.requireNonNull(location, LOCATION_CANNOT_BE_NULL_MESSAGE);

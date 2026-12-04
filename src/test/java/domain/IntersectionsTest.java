@@ -50,16 +50,19 @@ public class IntersectionsTest {
 
     // TC 3
     @Test
-    public void addBuildings_locationIsValidBuildingIsNull_throwsNullPointerException() {
-        Location location = EasyMock.createMock(Location.class);
+    public void addBuilding_vertexIsValidBuildingIsNull_throwsNullPointerException() {
+        Vertex vertex = board.getVertices().get(0);
         Building building = null;
 
         NullPointerException exception = assertThrows(
             NullPointerException.class,
-            () -> intersections.addBuilding(location, building)
+            () -> intersections.addBuilding(vertex, building)
         );
 
-        assertEquals("Error: Building cannot be a null value", exception.getMessage());
+        assertEquals(
+            "Error: Building cannot be a null value",
+            exception.getMessage()
+        );
     }
 
     // TC 4
