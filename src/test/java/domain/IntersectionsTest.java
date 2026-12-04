@@ -689,4 +689,20 @@ public class IntersectionsTest {
         assertTrue(actual.contains(vertex1));
         assertTrue(actual.contains(vertex2));
     }
+
+    // TC 49
+    @Test
+    public void getVertexBuildingLocations_playerHasCityAndSettlement_returnsOnlyCity() {
+        Vertex cityVertex = board.getVertices().get(0);
+        Vertex settlementVertex = board.getVertices().get(1);
+
+        intersections.addBuilding(cityVertex, Building.CITY);
+        intersections.addBuilding(settlementVertex, Building.SETTLEMENT);
+
+        List<Vertex> expected = List.of(cityVertex);
+        List<Vertex> actual =
+                intersections.getVertexBuildingLocations(Building.CITY);
+
+        assertEquals(expected, actual);
+    }
 }
