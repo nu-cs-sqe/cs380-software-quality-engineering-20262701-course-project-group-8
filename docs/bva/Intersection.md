@@ -177,7 +177,7 @@ are now managed by `Board`.
 | Test Case 27 | `building` is `SETTLEMENT`, player has 0 settlements | 0 is returned | :white_check_mark: |
 | Test Case 28 | `building` is `SETTLEMENT`, player has 1 settlement | 1 is returned | :white_check_mark: |
 | Test Case 44 | `building` is `SETTLEMENT`, player has 4 settlements | 4 is returned | :white_check_mark: |
-| Test Case 45 | `building` is `SETTLEMENT`, player has 5 settlements | 5 is returned | :x: |
+| Test Case 45 | `building` is `SETTLEMENT`, player has 5 settlements | 5 is returned | :white_check_mark: |
 | Test Case 46 | Player has 1 city and 1 settlement at distinct vertices | Each building type has a count of 1 | :x: |
 
 ### Method under test: `getBuildingLocations(Building building)`
