@@ -194,9 +194,16 @@ public class IntersectionsTest {
 
     // TC 13
     @Test
-    public void getBuildingCount_buildingIsNull_throwNullPointerException() {
-        NullPointerException exception = assertThrows(NullPointerException.class, () -> intersections.getBuildingCount(null));
-        assertEquals("Error: Building cannot be a null value", exception.getMessage());
+    public void getVertexBuildingCount_buildingIsNull_throwsNullPointerException() {
+        NullPointerException exception = assertThrows(
+            NullPointerException.class,
+            () -> intersections.getVertexBuildingCount(null)
+        );
+
+        assertEquals(
+            "Error: Building cannot be a null value",
+            exception.getMessage()
+        );
     }
 
     // TC 14

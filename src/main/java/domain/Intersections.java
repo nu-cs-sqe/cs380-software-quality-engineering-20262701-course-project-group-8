@@ -111,6 +111,11 @@ public class Intersections {
         return (buildingToLocations.getOrDefault(building, new ArrayList<Location>())).size();
     }
 
+    public int getVertexBuildingCount(Building building) {
+        Objects.requireNonNull(building, BUILDING_CANNOT_BE_NULL_MESSAGE);
+        return 0;
+    }
+
     public List<Location> getBuildingLocations(Building building) {
         Objects.requireNonNull(building, BUILDING_CANNOT_BE_NULL_MESSAGE);
 
