@@ -96,7 +96,7 @@ public class Intersections {
     }
 
     public int getRoadCount() {
-        return 0;
+        return roads.size();
     }
 
     public void addRoad(Edge edge) {

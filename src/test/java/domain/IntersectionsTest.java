@@ -265,4 +265,18 @@ public class IntersectionsTest {
 
         assertTrue(intersections.getRoadLocations().contains(edge));
     }
+
+    // TC 15
+    @Test
+    public void getRoadCount_playerHasOneRoad_returnsOne() {
+        Board board = new Board(new Random(0));
+        Edge edge = board.getEdges().get(0);
+
+        intersections.addRoad(edge);
+
+        int expected = 1;
+        int actual = intersections.getRoadCount();
+
+        assertEquals(expected, actual);
+    }
 }
