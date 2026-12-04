@@ -52,6 +52,10 @@ public class Intersections {
         return null;
     }
 
+    public void addBuilding(Vertex vertex, Building building) {
+        Objects.requireNonNull(vertex, VERTEX_CANNOT_BE_NULL_MESSAGE);
+    }
+
     public Hex getHex(Location location) {
         Objects.requireNonNull(location, LOCATION_CANNOT_BE_NULL_MESSAGE);
 
