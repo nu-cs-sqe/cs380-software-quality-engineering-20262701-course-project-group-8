@@ -476,14 +476,18 @@ public class IntersectionsTest {
     // TC 43
     @Test
     public void getVertexBuildingCount_playerHasFourCities_returnsFour() {
-        for (int i = 0; i < 4; i++) {
-            Vertex vertex = board.getVertices().get(i);
-            intersections.addBuilding(vertex, Building.CITY);
-        }
+        addBuildings(Building.CITY, 4);
 
         int expected = 4;
         int actual = intersections.getVertexBuildingCount(Building.CITY);
 
         assertEquals(expected, actual);
+    }
+
+    private void addBuildings(Building building, int count) {
+        for (int i = 0; i < count; i++) {
+            Vertex vertex = board.getVertices().get(i);
+            intersections.addBuilding(vertex, building);
+        }
     }
 }
