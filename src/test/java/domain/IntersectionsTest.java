@@ -437,4 +437,18 @@ public class IntersectionsTest {
 
         assertEquals(expected, actual);
     }
+
+    // TC 24
+    @Test
+    public void getVertexBuildingCount_buildingIsRoad_throwsIllegalArgumentException() {
+        IllegalArgumentException exception = assertThrows(
+            IllegalArgumentException.class,
+            () -> intersections.getVertexBuildingCount(Building.ROAD)
+        );
+
+        assertEquals(
+            "Error: Roads must be placed on edges",
+            exception.getMessage()
+        );
+    }
 }

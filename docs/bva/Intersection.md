@@ -169,7 +169,7 @@ are now managed by `Board`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 13 | `building` is `null` | `NullPointerException` is thrown | :white_check_mark: |
-| Test Case 24 | `building` is `ROAD` | `IllegalArgumentException` is thrown | :x: |
+| Test Case 24 | `building` is `ROAD` | `IllegalArgumentException` is thrown | :white_check_mark: |
 | Test Case 25 | `building` is `CITY`, player has 0 cities | 0 is returned | :x: |
 | Test Case 26 | `building` is `CITY`, player has 1 city | 1 is returned | :x: |
 | Test Case 42 | `building` is `CITY`, player has 3 cities | 3 is returned | :x: |

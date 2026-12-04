@@ -113,6 +113,11 @@ public class Intersections {
 
     public int getVertexBuildingCount(Building building) {
         Objects.requireNonNull(building, BUILDING_CANNOT_BE_NULL_MESSAGE);
+
+        if (building == Building.ROAD) {
+            throw new IllegalArgumentException(INVALID_BUILDING_TYPE_MESSAGE);
+        }
+
         return 0;
     }
 
