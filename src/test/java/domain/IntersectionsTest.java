@@ -611,4 +611,13 @@ public class IntersectionsTest {
             exception.getMessage()
         );
     }
+
+    // TC 30
+    @Test
+    public void getVertexBuildingLocations_playerHasZeroCities_returnsEmptyList() {
+        List<Vertex> actual =
+                intersections.getVertexBuildingLocations(Building.CITY);
+
+        assertTrue(actual.isEmpty());
+    }
 }
