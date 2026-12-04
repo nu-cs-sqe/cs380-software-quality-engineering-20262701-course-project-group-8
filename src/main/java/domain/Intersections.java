@@ -52,13 +52,7 @@ public class Intersections {
     
     public void addBuilding(Vertex vertex, Building building) {
         Objects.requireNonNull(vertex, VERTEX_CANNOT_BE_NULL_MESSAGE);
-        Objects.requireNonNull(building, BUILDING_CANNOT_BE_NULL_MESSAGE);
-
-        if (building == Building.ROAD) {
-            throw new IllegalArgumentException(
-                INVALID_BUILDING_TYPE_MESSAGE
-            );
-        }
+        validateBuilding(building);
 
         vertexToBuilding.put(vertex, building);
     }
@@ -105,6 +99,16 @@ public class Intersections {
         return neighboringHexes;
     }
 
+    private void validateBuilding(Building building) {
+        Objects.requireNonNull(building, BUILDING_CANNOT_BE_NULL_MESSAGE);
+
+        if (building == Building.ROAD) {
+            throw new IllegalArgumentException(
+                INVALID_BUILDING_TYPE_MESSAGE
+            );
+        }
+    }
+
     public int getBuildingCount(Building building) {
         Objects.requireNonNull(building, BUILDING_CANNOT_BE_NULL_MESSAGE);
 
@@ -112,11 +116,7 @@ public class Intersections {
     }
 
     public int getVertexBuildingCount(Building building) {
-        Objects.requireNonNull(building, BUILDING_CANNOT_BE_NULL_MESSAGE);
-
-        if (building == Building.ROAD) {
-            throw new IllegalArgumentException(INVALID_BUILDING_TYPE_MESSAGE);
-        }
+        validateBuilding(building);
 
         return 0;
     }
