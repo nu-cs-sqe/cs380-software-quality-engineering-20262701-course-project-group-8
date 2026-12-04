@@ -705,4 +705,27 @@ public class IntersectionsTest {
 
         assertEquals(expected, actual);
     }
+
+    // TC 34
+    @Test
+    public void getVertexBuildingLocations_callerModifiesReturnedList_internalStateRemainsUnchanged() {
+        Vertex vertex = board.getVertices().get(0);
+        intersections.addBuilding(vertex, Building.CITY);
+
+        List<Vertex> locations =
+                intersections.getVertexBuildingLocations(Building.CITY);
+
+        locations.clear();
+
+        List<Vertex> expected = List.of(vertex);
+        List<Vertex> actual =
+                intersections.getVertexBuildingLocations(Building.CITY);
+
+        assertEquals(expected, actual);
+
+        assertEquals(
+            1,
+            intersections.getVertexBuildingCount(Building.CITY)
+        );
+    }
 }

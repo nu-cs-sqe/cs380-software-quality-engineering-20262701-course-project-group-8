@@ -193,7 +193,7 @@ are now managed by `Board`.
 | Test Case 33 | `building` is `SETTLEMENT`, player has 1 settlement | A list containing the settlement vertex is returned | :white_check_mark: |
 | Test Case 48 | `building` is `SETTLEMENT`, player has 2 settlements | A list containing both settlement vertices is returned | :white_check_mark: |
 | Test Case 49 | Player has 1 city and 1 settlement; city locations are requested | Only the city vertex is returned | :white_check_mark: |
-| Test Case 34 | Caller clears the returned list of building locations | Internal building collection remains unchanged | :x: |
+| Test Case 34 | Caller clears the returned list of building locations | Internal building collection remains unchanged | :white_check_mark: |
 
 ### Method under test: `getRoadCount()`
 
