@@ -129,6 +129,11 @@ public class Intersections {
         return count;
     }
 
+    public List<Vertex> getVertexBuildingLocations(Building building) {
+        validateBuilding(building);
+        return new ArrayList<>();
+    }
+
     public List<Location> getBuildingLocations(Building building) {
         Objects.requireNonNull(building, BUILDING_CANNOT_BE_NULL_MESSAGE);
 
