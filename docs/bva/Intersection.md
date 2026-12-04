@@ -132,7 +132,7 @@ are now managed by `Board`.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 39 | A new `Intersections` object is constructed | Building and road collections are empty | :x: |
+| Test Case 39 | A new `Intersections` object is constructed | Building and road collections are empty | :white_check_mark: |
 | Test Case 40 | Two `Intersections` objects are constructed; a building and road are added to the first instance | Building and road collections of the second instance remain empty | :x: |
 
 ### Method under test: `addBuilding(Vertex vertex, Building building)`

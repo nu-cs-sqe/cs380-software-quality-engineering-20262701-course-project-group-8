@@ -728,4 +728,22 @@ public class IntersectionsTest {
             intersections.getVertexBuildingCount(Building.CITY)
         );
     }
+
+    // TC 39
+    @Test
+    public void constructor_initializesEmptyCollections() {
+        Intersections newIntersections = new Intersections();
+
+        assertEquals(
+            0,
+            newIntersections.getVertexBuildingCount(Building.CITY)
+        );
+
+        assertEquals(
+            0,
+            newIntersections.getVertexBuildingCount(Building.SETTLEMENT)
+        );
+
+        assertEquals(0, newIntersections.getRoadCount());
+    }
 }
