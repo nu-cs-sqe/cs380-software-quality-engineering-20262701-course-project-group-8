@@ -247,5 +247,12 @@ public class IntersectionsTest {
         assertEquals("Error: Edge cannot be a null value", exception.getMessage());
     }
 
+    // TC 17
+    @Test
+    public void getRoadLocations_playerHasZeroRoads_returnsEmptyList() {
+        List<Edge> actual = intersections.getRoadLocations();
+
+        assertTrue(actual.isEmpty());
+    }
 
 }

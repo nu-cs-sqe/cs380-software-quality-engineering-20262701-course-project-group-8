@@ -100,4 +100,8 @@ public class Intersections {
     public void addRoad(Edge edge) {
         Objects.requireNonNull(edge, EDGE_CANNOT_BE_NULL_MESSAGE);
     }
+
+    public List<Edge> getRoadLocations() {
+        return new ArrayList<>();
+    }
 }

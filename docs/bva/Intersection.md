@@ -160,7 +160,7 @@ are now managed by `Board`.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 36 | `edge` is `null` | `NullPointerException` is thrown | :x: |
+| Test Case 36 | `edge` is `null` | `NullPointerException` is thrown | :white_check_mark: |
 | Test Case 37 | `edge` is a valid, unoccupied `Edge` object | Road is added at the specified edge | :x: |
 | Test Case 38 | Edge already contains a road; the same edge is added again | Road count remains 1 | :x: |
 
@@ -208,7 +208,7 @@ are now managed by `Board`.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 17 | Player has 0 roads | An empty `List<Edge>` is returned | :arrows_counterclockwise: |
+| Test Case 17 | Player has 0 roads | An empty `List<Edge>` is returned | :white_check_mark: |
 | Test Case 18 | Player has 1 road | A list containing the road edge is returned | :arrows_counterclockwise: |
 | Test Case 52 | Player has 2 roads | A list containing both road edges is returned | :x: |
 | Test Case 35 | Caller clears the returned list of road locations | Internal road collection remains unchanged | :x: |
