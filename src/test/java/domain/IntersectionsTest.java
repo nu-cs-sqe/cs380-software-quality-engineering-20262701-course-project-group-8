@@ -294,7 +294,6 @@ public class IntersectionsTest {
     // TC 37
     @Test
     public void addRoad_edgeIsValid_addsRoad() {
-        Board board = new Board(new Random(0));
         Edge edge = board.getEdges().get(0);
 
         intersections.addRoad(edge);
@@ -305,7 +304,6 @@ public class IntersectionsTest {
     // TC 15
     @Test
     public void getRoadCount_playerHasOneRoad_returnsOne() {
-        Board board = new Board(new Random(0));
         Edge edge = board.getEdges().get(0);
 
         intersections.addRoad(edge);
@@ -319,7 +317,6 @@ public class IntersectionsTest {
     // TC 38
     @Test
     public void addRoad_edgeAlreadyContainsRoad_roadCountRemainsOne() {
-        Board board = new Board(new Random(0));
         Edge edge = board.getEdges().get(0);
 
         intersections.addRoad(edge);
@@ -334,7 +331,6 @@ public class IntersectionsTest {
     // TC 18
     @Test
     public void getRoadLocations_playerHasOneRoad_returnsListContainingOneEdge() {
-        Board board = new Board(new Random(0));
         Edge edge = board.getEdges().get(0);
 
         intersections.addRoad(edge);
@@ -348,7 +344,6 @@ public class IntersectionsTest {
     // TC 52
     @Test
     public void getRoadLocations_playerHasTwoRoads_returnsBothEdges() {
-        Board board = new Board(new Random(0));
         Edge edge1 = board.getEdges().get(0);
         Edge edge2 = board.getEdges().get(1);
 
@@ -365,7 +360,6 @@ public class IntersectionsTest {
     // TC 35
     @Test
     public void getRoadLocations_callerModifiesReturnedList_internalStateRemainsUnchanged() {
-        Board board = new Board(new Random(0));
         Edge edge = board.getEdges().get(0);
 
         intersections.addRoad(edge);
@@ -379,7 +373,6 @@ public class IntersectionsTest {
     // TC 50
     @Test
     public void getRoadCount_playerHasFourteenRoads_returnsFourteen() {
-        Board board = new Board(new Random(0));
 
         for (int i = 0; i < 14; i++) {
             intersections.addRoad(board.getEdges().get(i));
@@ -394,7 +387,6 @@ public class IntersectionsTest {
     // TC 51
     @Test
     public void getRoadCount_playerHasFifteenRoads_returnsFifteen() {
-        Board board = new Board(new Random(0));
 
         for (int i = 0; i < 15; i++) {
             intersections.addRoad(board.getEdges().get(i));
