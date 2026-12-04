@@ -777,4 +777,18 @@ public class IntersectionsTest {
 
         assertEquals(0, otherIntersections.getRoadCount());
     }
+
+    // TC 42
+    @Test
+    public void getVertexBuildingCount_playerHasThreeCities_returnsThree() {
+        for (int i = 0; i < 3; i++) {
+            Vertex vertex = board.getVertices().get(i);
+            intersections.addBuilding(vertex, Building.CITY);
+        }
+
+        int expected = 3;
+        int actual = intersections.getVertexBuildingCount(Building.CITY);
+
+        assertEquals(expected, actual);
+    }
 }
