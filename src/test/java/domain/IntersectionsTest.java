@@ -512,4 +512,16 @@ public class IntersectionsTest {
 
         assertEquals(expected, actual);
     }
+
+    // TC 44
+    @Test
+    public void getVertexBuildingCount_playerHasFourSettlements_returnsFour() {
+        addBuildings(Building.SETTLEMENT, 4);
+
+        int expected = 4;
+        int actual =
+                intersections.getVertexBuildingCount(Building.SETTLEMENT);
+
+        assertEquals(expected, actual);
+    }
 }
