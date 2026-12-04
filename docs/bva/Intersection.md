@@ -174,7 +174,7 @@ are now managed by `Board`.
 | Test Case 26 | `building` is `CITY`, player has 1 city | 1 is returned | :white_check_mark: |
 | Test Case 42 | `building` is `CITY`, player has 3 cities | 3 is returned | :x: |
 | Test Case 43 | `building` is `CITY`, player has 4 cities | 4 is returned | :white_check_mark: |
-| Test Case 27 | `building` is `SETTLEMENT`, player has 0 settlements | 0 is returned | :x: |
+| Test Case 27 | `building` is `SETTLEMENT`, player has 0 settlements | 0 is returned | :white_check_mark: |
 | Test Case 28 | `building` is `SETTLEMENT`, player has 1 settlement | 1 is returned | :x: |
 | Test Case 44 | `building` is `SETTLEMENT`, player has 4 settlements | 4 is returned | :x: |
 | Test Case 45 | `building` is `SETTLEMENT`, player has 5 settlements | 5 is returned | :x: |

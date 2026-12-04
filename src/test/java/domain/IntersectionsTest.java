@@ -490,4 +490,14 @@ public class IntersectionsTest {
             intersections.addBuilding(vertex, building);
         }
     }
+
+    // TC 27
+    @Test
+    public void getVertexBuildingCount_playerHasZeroSettlements_returnsZero() {
+        int expected = 0;
+        int actual =
+                intersections.getVertexBuildingCount(Building.SETTLEMENT);
+
+        assertEquals(expected, actual);
+    }
 }
