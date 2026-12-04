@@ -536,4 +536,23 @@ public class IntersectionsTest {
 
         assertEquals(expected, actual);
     }
+
+    // TC 46
+    @Test
+    public void getVertexBuildingCount_playerHasOneCityAndOneSettlement_returnsOneForEach() {
+        Vertex cityVertex = board.getVertices().get(0);
+        Vertex settlementVertex = board.getVertices().get(1);
+
+        intersections.addBuilding(cityVertex, Building.CITY);
+        intersections.addBuilding(settlementVertex, Building.SETTLEMENT);
+
+        int cityCount =
+                intersections.getVertexBuildingCount(Building.CITY);
+
+        int settlementCount =
+                intersections.getVertexBuildingCount(Building.SETTLEMENT);
+
+        assertEquals(1, cityCount);
+        assertEquals(1, settlementCount);
+    }
 }
