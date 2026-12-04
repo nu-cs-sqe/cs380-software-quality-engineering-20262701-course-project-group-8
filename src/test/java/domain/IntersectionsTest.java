@@ -242,6 +242,17 @@ public class IntersectionsTest {
         assertEquals(expected, actual);
     }
 
+    // TC 19
+    @Test
+    public void addBuilding_vertexIsValidBuildingIsSettlement_addsSettlement() {
+        Vertex vertex = board.getVertices().get(0);
+        Building building = Building.SETTLEMENT;
+
+        intersections.addBuilding(vertex, building);
+
+        assertEquals(building, intersections.getBuilding(vertex));
+    }
+
     // TC 14
     @Test
     public void getRoadCount_playerHasZeroRoads_returnsZero() {
