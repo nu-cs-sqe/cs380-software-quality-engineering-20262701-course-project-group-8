@@ -161,7 +161,7 @@ are now managed by `Board`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 36 | `edge` is `null` | `NullPointerException` is thrown | :white_check_mark: |
-| Test Case 37 | `edge` is a valid, unoccupied `Edge` object | Road is added at the specified edge | :x: |
+| Test Case 37 | `edge` is a valid, unoccupied `Edge` object | Road is added at the specified edge | :white_check_mark: |
 | Test Case 38 | Edge already contains a road; the same edge is added again | Road count remains 1 | :x: |
 
 ### Method under test: `getBuildingCount(Building building)`

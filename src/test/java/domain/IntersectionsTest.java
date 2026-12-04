@@ -255,4 +255,14 @@ public class IntersectionsTest {
         assertTrue(actual.isEmpty());
     }
 
+    // TC 37
+    @Test
+    public void addRoad_edgeIsValid_addsRoad() {
+        Board board = new Board(new Random(0));
+        Edge edge = board.getEdges().get(0);
+
+        intersections.addRoad(edge);
+
+        assertTrue(intersections.getRoadLocations().contains(edge));
+    }
 }
