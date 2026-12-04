@@ -308,4 +308,21 @@ public class IntersectionsTest {
 
         assertEquals(expected, actual);
     }
+
+    // TC 52
+    @Test
+    public void getRoadLocations_playerHasTwoRoads_returnsBothEdges() {
+        Board board = new Board(new Random(0));
+        Edge edge1 = board.getEdges().get(0);
+        Edge edge2 = board.getEdges().get(1);
+
+        intersections.addRoad(edge1);
+        intersections.addRoad(edge2);
+
+        List<Edge> actual = intersections.getRoadLocations();
+
+        assertEquals(2, actual.size());
+        assertTrue(actual.contains(edge1));
+        assertTrue(actual.contains(edge2));
+    }
 }
