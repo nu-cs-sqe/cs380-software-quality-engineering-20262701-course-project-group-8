@@ -85,6 +85,18 @@ public class IntersectionsTest {
         );
     }
 
+    // TC 5
+    @Test
+    public void getBuilding_vertexContainsCity_returnsCity() {
+        Vertex vertex = board.getVertices().get(0);
+        intersections.addBuilding(vertex, Building.CITY);
+
+        Building expected = Building.CITY;
+        Building actual = intersections.getBuilding(vertex);
+
+        assertEquals(expected, actual);
+    }
+
     // TC 6
     @Test
     public void getNeighboringHexes_locationIsNull_throwNullPointerException() {
