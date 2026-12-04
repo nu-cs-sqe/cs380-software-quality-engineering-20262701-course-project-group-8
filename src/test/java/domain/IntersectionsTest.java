@@ -555,4 +555,25 @@ public class IntersectionsTest {
         assertEquals(1, cityCount);
         assertEquals(1, settlementCount);
     }
+
+    // TC 21
+    @Test
+    public void addBuilding_vertexContainsSettlement_replacesSettlementWithCity() {
+        Vertex vertex = board.getVertices().get(0);
+        intersections.addBuilding(vertex, Building.SETTLEMENT);
+
+        intersections.addBuilding(vertex, Building.CITY);
+
+        assertEquals(Building.CITY, intersections.getBuilding(vertex));
+
+        assertEquals(
+            0,
+            intersections.getVertexBuildingCount(Building.SETTLEMENT)
+        );
+
+        assertEquals(
+            1,
+            intersections.getVertexBuildingCount(Building.CITY)
+        );
+    }
 }
