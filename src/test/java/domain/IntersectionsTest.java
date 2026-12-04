@@ -650,4 +650,13 @@ public class IntersectionsTest {
         assertTrue(actual.contains(vertex1));
         assertTrue(actual.contains(vertex2));
     }
+
+    // TC 32
+    @Test
+    public void getVertexBuildingLocations_playerHasZeroSettlements_returnsEmptyList() {
+        List<Vertex> actual =
+                intersections.getVertexBuildingLocations(Building.SETTLEMENT);
+
+        assertTrue(actual.isEmpty());
+    }
 }
