@@ -325,4 +325,18 @@ public class IntersectionsTest {
         assertTrue(actual.contains(edge1));
         assertTrue(actual.contains(edge2));
     }
+
+    // TC 35
+    @Test
+    public void getRoadLocations_callerModifiesReturnedList_internalStateRemainsUnchanged() {
+        Board board = new Board(new Random(0));
+        Edge edge = board.getEdges().get(0);
+
+        intersections.addRoad(edge);
+
+        List<Edge> locations = intersections.getRoadLocations();
+        locations.clear();
+
+        assertEquals(1, intersections.getRoadCount());
+    }
 }
