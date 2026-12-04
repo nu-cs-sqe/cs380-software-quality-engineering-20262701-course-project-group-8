@@ -13,6 +13,7 @@ public class Intersections {
     private final Map<Location, Hex> locationToHex;
     private final Map<Building, List<Location>> buildingToLocations;
     private final Set<Edge> roads;
+    private final Map<Vertex, Building> vertexToBuilding;
     private static final String LOCATION_CANNOT_BE_NULL_MESSAGE =
                             "Error: Location cannot be a null value";
     private static final String BUILDING_CANNOT_BE_NULL_MESSAGE = 
@@ -31,6 +32,7 @@ public class Intersections {
         this.locationToHex = new HashMap<>();
         this.buildingToLocations = new HashMap<>();
         this.roads = new HashSet<>();
+        this.vertexToBuilding = new HashMap<>();
     }
 
     public void addHex(Location location, Hex hex) {
@@ -57,12 +59,14 @@ public class Intersections {
                 INVALID_BUILDING_TYPE_MESSAGE
             );
         }
+
+        vertexToBuilding.put(vertex, building);
     }
 
     public Building getBuilding(Vertex vertex) {
         Objects.requireNonNull(vertex, VERTEX_CANNOT_BE_NULL_MESSAGE);
 
-        return null;
+        return vertexToBuilding.get(vertex);
     }
 
 

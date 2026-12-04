@@ -41,11 +41,15 @@ public class IntersectionsTest {
 
     // TC 2
     @Test
-    public void addBuildings_locationIsValidBuildingIsCity_addsBuilding() {
-        Location location = EasyMock.createMock(Location.class);
+    public void addBuilding_vertexIsValidBuildingIsCity_addsCity() {
+        Vertex vertex = board.getVertices().get(0);
         Building building = Building.CITY;
 
-        assertDoesNotThrow(() -> intersections.addBuilding(location, building));
+        intersections.addBuilding(vertex, building);
+
+        Building actual = intersections.getBuilding(vertex);
+
+        assertEquals(building, actual);
     }
 
     // TC 3

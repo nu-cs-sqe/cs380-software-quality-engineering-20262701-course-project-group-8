@@ -140,7 +140,7 @@ are now managed by `Board`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 1 | `vertex` is `null`, `building` is `CITY` | `NullPointerException` is thrown | :white_check_mark: |
-| Test Case 2 | `vertex` is a valid `Vertex` object, `building` is `CITY` | City is added at the specified vertex without exception | :arrows_counterclockwise: |
+| Test Case 2 | `vertex` is a valid `Vertex` object, `building` is `CITY` | City is added at the specified vertex without exception | :white_check_mark: |
 | Test Case 3 | `vertex` is a valid `Vertex` object, `building` is `null` | `NullPointerException` is thrown | :white_check_mark: |
 | Test Case 19 | `vertex` is a valid `Vertex` object, `building` is `SETTLEMENT` | Settlement is added at the specified vertex | :x: |
 | Test Case 20 | `vertex` is a valid `Vertex` object, `building` is `ROAD` | `IllegalArgumentException` is thrown | :white_check_mark: |
