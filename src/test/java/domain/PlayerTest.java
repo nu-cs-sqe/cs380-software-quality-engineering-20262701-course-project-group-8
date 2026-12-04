@@ -6,15 +6,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import org.easymock.EasyMock;
 
 public class PlayerTest {
     private Player player;
+    private Board board;
 
     @BeforeEach
     public void setUp() {
         player = new Player("Alice", PlayerColor.RED);
+        board = new Board(new Random(0));
     }
 
     // TC1
