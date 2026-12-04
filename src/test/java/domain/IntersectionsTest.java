@@ -451,4 +451,13 @@ public class IntersectionsTest {
             exception.getMessage()
         );
     }
+
+    // TC 25
+    @Test
+    public void getVertexBuildingCount_playerHasZeroCities_returnsZero() {
+        int expected = 0;
+        int actual = intersections.getVertexBuildingCount(Building.CITY);
+
+        assertEquals(expected, actual);
+    }
 }
