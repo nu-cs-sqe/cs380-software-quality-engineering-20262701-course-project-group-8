@@ -143,7 +143,7 @@ are now managed by `Board`.
 | Test Case 2 | `vertex` is a valid `Vertex` object, `building` is `CITY` | City is added at the specified vertex without exception | :arrows_counterclockwise: |
 | Test Case 3 | `vertex` is a valid `Vertex` object, `building` is `null` | `NullPointerException` is thrown | :white_check_mark: |
 | Test Case 19 | `vertex` is a valid `Vertex` object, `building` is `SETTLEMENT` | Settlement is added at the specified vertex | :x: |
-| Test Case 20 | `vertex` is a valid `Vertex` object, `building` is `ROAD` | `IllegalArgumentException` is thrown | :x: |
+| Test Case 20 | `vertex` is a valid `Vertex` object, `building` is `ROAD` | `IllegalArgumentException` is thrown | :white_check_mark: |
 | Test Case 21 | Vertex contains a `SETTLEMENT`; a `CITY` is added at the same vertex | Settlement is replaced; settlement count is 0 and city count is 1 | :x: |
 | Test Case 22 | Vertex contains a `CITY`; another `CITY` is added at the same vertex | City count remains 1 | :x: |
 

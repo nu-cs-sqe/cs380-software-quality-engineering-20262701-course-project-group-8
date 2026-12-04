@@ -17,6 +17,8 @@ public class Intersections {
                             "Error: Location cannot be a null value";
     private static final String BUILDING_CANNOT_BE_NULL_MESSAGE = 
                             "Error: Building cannot be a null value";
+    private static final String INVALID_BUILDING_TYPE_MESSAGE =
+                            "Error: Roads must be placed on edges";
     private static final String HEX_CANNOT_BE_NULL_MESSAGE = 
                             "Error: Hex cannot be a null value";
     private static final String EDGE_CANNOT_BE_NULL_MESSAGE = 
@@ -49,6 +51,12 @@ public class Intersections {
     public void addBuilding(Vertex vertex, Building building) {
         Objects.requireNonNull(vertex, VERTEX_CANNOT_BE_NULL_MESSAGE);
         Objects.requireNonNull(building, BUILDING_CANNOT_BE_NULL_MESSAGE);
+
+        if (building == Building.ROAD) {
+            throw new IllegalArgumentException(
+                INVALID_BUILDING_TYPE_MESSAGE
+            );
+        }
     }
 
     public Building getBuilding(Vertex vertex) {

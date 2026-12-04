@@ -374,4 +374,21 @@ public class IntersectionsTest {
 
         assertNull(actual);
     }
+
+    // TC 20
+    @Test
+    public void addBuilding_vertexIsValidBuildingIsRoad_throwsIllegalArgumentException() {
+        Vertex vertex = board.getVertices().get(0);
+        Building building = Building.ROAD;
+
+        IllegalArgumentException exception = assertThrows(
+            IllegalArgumentException.class,
+            () -> intersections.addBuilding(vertex, building)
+        );
+
+        assertEquals(
+            "Error: Roads must be placed on edges",
+            exception.getMessage()
+        );
+    }
 }
