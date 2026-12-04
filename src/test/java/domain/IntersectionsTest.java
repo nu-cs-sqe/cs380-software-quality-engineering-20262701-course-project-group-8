@@ -354,4 +354,19 @@ public class IntersectionsTest {
 
         assertEquals(expected, actual);
     }
+
+    // TC 51
+    @Test
+    public void getRoadCount_playerHasFifteenRoads_returnsFifteen() {
+        Board board = new Board(new Random(0));
+
+        for (int i = 0; i < 15; i++) {
+            intersections.addRoad(board.getEdges().get(i));
+        }
+
+        int expected = 15;
+        int actual = intersections.getRoadCount();
+
+        assertEquals(expected, actual);
+    }
 }
