@@ -188,7 +188,7 @@ are now managed by `Board`.
 | Test Case 29 | `building` is `ROAD` | `IllegalArgumentException` is thrown | :white_check_mark: |
 | Test Case 30 | `building` is `CITY`, player has 0 cities | An empty `List<Vertex>` is returned | :white_check_mark: |
 | Test Case 31 | `building` is `CITY`, player has 1 city | A list containing the city vertex is returned | :white_check_mark: |
-| Test Case 47 | `building` is `CITY`, player has 2 cities | A list containing both city vertices is returned | :x: |
+| Test Case 47 | `building` is `CITY`, player has 2 cities | A list containing both city vertices is returned | :white_check_mark: |
 | Test Case 32 | `building` is `SETTLEMENT`, player has 0 settlements | An empty `List<Vertex>` is returned | :x: |
 | Test Case 33 | `building` is `SETTLEMENT`, player has 1 settlement | A list containing the settlement vertex is returned | :x: |
 | Test Case 48 | `building` is `SETTLEMENT`, player has 2 settlements | A list containing both settlement vertices is returned | :x: |
