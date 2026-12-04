@@ -279,4 +279,19 @@ public class IntersectionsTest {
 
         assertEquals(expected, actual);
     }
+
+    // TC 38
+    @Test
+    public void addRoad_edgeAlreadyContainsRoad_roadCountRemainsOne() {
+        Board board = new Board(new Random(0));
+        Edge edge = board.getEdges().get(0);
+
+        intersections.addRoad(edge);
+        intersections.addRoad(edge);
+
+        int expected = 1;
+        int actual = intersections.getRoadCount();
+
+        assertEquals(expected, actual);
+    }
 }

@@ -2,15 +2,17 @@ package domain;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 public class Intersections {
     private final Map<Location, Building> locationToBuilding;
     private final Map<Location, Hex> locationToHex;
     private final Map<Building, List<Location>> buildingToLocations;
-    private final List<Edge> roads;
+    private final Set<Edge> roads;
     private static final String LOCATION_CANNOT_BE_NULL_MESSAGE =
                             "Error: Location cannot be a null value";
     private static final String BUILDING_CANNOT_BE_NULL_MESSAGE = 
@@ -24,7 +26,7 @@ public class Intersections {
         this.locationToBuilding = new HashMap<>();
         this.locationToHex = new HashMap<>();
         this.buildingToLocations = new HashMap<>();
-        this.roads = new ArrayList<>();
+        this.roads = new HashSet<>();
     }
 
     public void addHex(Location location, Hex hex) {
@@ -105,6 +107,6 @@ public class Intersections {
     }
 
     public List<Edge> getRoadLocations() {
-        return roads;
+        return new ArrayList<>(roads);
     }
 }
