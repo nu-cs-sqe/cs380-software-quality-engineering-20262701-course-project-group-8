@@ -209,6 +209,6 @@ are now managed by `Board`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 17 | Player has 0 roads | An empty `List<Edge>` is returned | :white_check_mark: |
-| Test Case 18 | Player has 1 road | A list containing the road edge is returned | :arrows_counterclockwise: |
+| Test Case 18 | Player has 1 road | A list containing the road edge is returned | :white_check_mark: |
 | Test Case 52 | Player has 2 roads | A list containing both road edges is returned | :x: |
 | Test Case 35 | Caller clears the returned list of road locations | Internal road collection remains unchanged | :x: |

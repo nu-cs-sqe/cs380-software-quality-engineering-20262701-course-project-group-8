@@ -294,4 +294,18 @@ public class IntersectionsTest {
 
         assertEquals(expected, actual);
     }
+
+    // TC 18
+    @Test
+    public void getRoadLocations_playerHasOneRoad_returnsListContainingOneEdge() {
+        Board board = new Board(new Random(0));
+        Edge edge = board.getEdges().get(0);
+
+        intersections.addRoad(edge);
+
+        List<Edge> expected = List.of(edge);
+        List<Edge> actual = intersections.getRoadLocations();
+
+        assertEquals(expected, actual);
+    }
 }
