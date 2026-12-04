@@ -576,4 +576,18 @@ public class IntersectionsTest {
             intersections.getVertexBuildingCount(Building.CITY)
         );
     }
+
+    // TC 22
+    @Test
+    public void addBuilding_vertexAlreadyContainsCity_cityCountRemainsOne() {
+        Vertex vertex = board.getVertices().get(0);
+        intersections.addBuilding(vertex, Building.CITY);
+
+        intersections.addBuilding(vertex, Building.CITY);
+
+        int expected = 1;
+        int actual = intersections.getVertexBuildingCount(Building.CITY);
+
+        assertEquals(expected, actual);
+    }
 }
