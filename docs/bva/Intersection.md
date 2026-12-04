@@ -199,7 +199,7 @@ are now managed by `Board`.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 14 | Player has 0 roads | 0 is returned | :arrows_counterclockwise: |
+| Test Case 14 | Player has 0 roads | 0 is returned | :white_check_mark: |
 | Test Case 15 | Player has 1 road | 1 is returned | :arrows_counterclockwise: |
 | Test Case 50 | Player has 14 roads | 14 is returned | :x: |
 | Test Case 51 | Player has 15 roads | 15 is returned | :x: |

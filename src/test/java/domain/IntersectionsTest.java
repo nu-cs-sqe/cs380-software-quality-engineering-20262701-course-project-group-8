@@ -227,4 +227,12 @@ public class IntersectionsTest {
         List<Location> actual = intersections.getBuildingLocations(Building.ROAD);
         assertEquals(expected, actual);
     }
+
+    // TC 14
+    @Test
+    public void getRoadCount_playerHasZeroRoads_returnsZero() {
+        int expected = 0;
+        int actual = intersections.getRoadCount();
+        assertEquals(expected, actual);
+    }
 }

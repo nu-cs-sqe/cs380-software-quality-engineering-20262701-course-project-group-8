@@ -90,4 +90,8 @@ public class Intersections {
 
         return buildingToLocations.getOrDefault(building, new ArrayList<Location>());
     }
+
+    public int getRoadCount() {
+        return 0;
+    }
 }
