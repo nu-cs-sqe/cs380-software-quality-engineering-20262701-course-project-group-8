@@ -418,4 +418,16 @@ public class IntersectionsTest {
             exception.getMessage()
         );
     }
+
+    // TC 41
+    @Test
+    public void getBuilding_vertexContainsSettlement_returnsSettlement() {
+        Vertex vertex = board.getVertices().get(0);
+        intersections.addBuilding(vertex, Building.SETTLEMENT);
+
+        Building expected = Building.SETTLEMENT;
+        Building actual = intersections.getBuilding(vertex);
+
+        assertEquals(expected, actual);
+    }
 }
