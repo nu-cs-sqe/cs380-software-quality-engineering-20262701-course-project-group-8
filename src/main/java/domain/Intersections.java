@@ -16,6 +16,8 @@ public class Intersections {
                             "Error: Building cannot be a null value";
     private static final String HEX_CANNOT_BE_NULL_MESSAGE = 
                             "Error: Hex cannot be a null value";
+    private static final String EDGE_CANNOT_BE_NULL_MESSAGE = 
+                            "Error: Edge cannot be a null value";
 
     public Intersections() {
         this.locationToBuilding = new HashMap<>();
@@ -93,5 +95,9 @@ public class Intersections {
 
     public int getRoadCount() {
         return 0;
+    }
+
+    public void addRoad(Edge edge) {
+        Objects.requireNonNull(edge, EDGE_CANNOT_BE_NULL_MESSAGE);
     }
 }

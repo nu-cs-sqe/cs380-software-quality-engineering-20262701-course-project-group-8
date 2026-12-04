@@ -7,16 +7,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import org.easymock.EasyMock;
 
 public class IntersectionsTest {
 
     private Intersections intersections;
+    private Board board;
 
     @BeforeEach
     public void setUp() {
         intersections = new Intersections();
+        board = new Board(new Random(0));
     }
 
     // TC 1
@@ -235,4 +238,14 @@ public class IntersectionsTest {
         int actual = intersections.getRoadCount();
         assertEquals(expected, actual);
     }
+
+    // TC 36
+    @Test
+    public void addRoad_edgeIsNull_throwsNullPointerException() {
+        NullPointerException exception = assertThrows(NullPointerException.class, () -> intersections.addRoad(null));
+
+        assertEquals("Error: Edge cannot be a null value", exception.getMessage());
+    }
+
+
 }
