@@ -358,4 +358,14 @@ public class IntersectionsTest {
 
         assertEquals(expected, actual);
     }
+
+    // TC 23
+    @Test
+    public void getBuilding_vertexIsUnoccupied_returnsNull() {
+        Vertex vertex = board.getVertices().get(0);
+
+        Building actual = intersections.getBuilding(vertex);
+
+        assertNull(actual);
+    }
 }

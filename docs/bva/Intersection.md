@@ -153,7 +153,7 @@ are now managed by `Board`.
 |---|---|---|---|
 | Test Case 4 | `vertex` is `null` | `NullPointerException` is thrown | :white_check_mark: |
 | Test Case 5 | Vertex contains a `CITY` | `Building.CITY` is returned | :arrows_counterclockwise: |
-| Test Case 23 | Vertex is valid and unoccupied | `null` is returned | :x: |
+| Test Case 23 | Vertex is valid and unoccupied | `null` is returned | :white_check_mark: |
 | Test Case 41 | Vertex contains a `SETTLEMENT` | `Building.SETTLEMENT` is returned | :x: |
 
 ### Method under test: `addRoad(Edge edge)`
