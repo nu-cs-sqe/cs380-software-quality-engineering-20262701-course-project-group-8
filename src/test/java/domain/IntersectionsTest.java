@@ -460,4 +460,16 @@ public class IntersectionsTest {
 
         assertEquals(expected, actual);
     }
+
+    // TC 26
+    @Test
+    public void getVertexBuildingCount_playerHasOneCity_returnsOne() {
+        Vertex vertex = board.getVertices().get(0);
+        intersections.addBuilding(vertex, Building.CITY);
+
+        int expected = 1;
+        int actual = intersections.getVertexBuildingCount(Building.CITY);
+
+        assertEquals(expected, actual);
+    }
 }

@@ -118,7 +118,15 @@ public class Intersections {
     public int getVertexBuildingCount(Building building) {
         validateBuilding(building);
 
-        return 0;
+        int count = 0;
+
+        for (Building currentBuilding : vertexToBuilding.values()) {
+            if (currentBuilding == building) {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     public List<Location> getBuildingLocations(Building building) {
