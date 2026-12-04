@@ -620,4 +620,17 @@ public class IntersectionsTest {
 
         assertTrue(actual.isEmpty());
     }
+
+    // TC 31
+    @Test
+    public void getVertexBuildingLocations_playerHasOneCity_returnsListContainingOneVertex() {
+        Vertex vertex = board.getVertices().get(0);
+        intersections.addBuilding(vertex, Building.CITY);
+
+        List<Vertex> expected = List.of(vertex);
+        List<Vertex> actual =
+                intersections.getVertexBuildingLocations(Building.CITY);
+
+        assertEquals(expected, actual);
+    }
 }

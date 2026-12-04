@@ -131,7 +131,15 @@ public class Intersections {
 
     public List<Vertex> getVertexBuildingLocations(Building building) {
         validateBuilding(building);
-        return new ArrayList<>();
+        List<Vertex> locations = new ArrayList<>();
+
+        for (Map.Entry<Vertex, Building> entry : vertexToBuilding.entrySet()) {
+            if (entry.getValue() == building) {
+                locations.add(entry.getKey());
+            }
+        }
+
+        return locations;
     }
 
     public List<Location> getBuildingLocations(Building building) {
