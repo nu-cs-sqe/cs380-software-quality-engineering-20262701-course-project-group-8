@@ -746,4 +746,35 @@ public class IntersectionsTest {
 
         assertEquals(0, newIntersections.getRoadCount());
     }
+
+    // TC 40
+    @Test
+    public void constructor_multipleInstances_haveIndependentState() {
+        Intersections otherIntersections = new Intersections();
+
+        Vertex vertex = board.getVertices().get(0);
+        Edge edge = board.getEdges().get(0);
+
+        intersections.addBuilding(vertex, Building.CITY);
+        intersections.addRoad(edge);
+
+        assertEquals(
+            1,
+            intersections.getVertexBuildingCount(Building.CITY)
+        );
+
+        assertEquals(1, intersections.getRoadCount());
+
+        assertEquals(
+            0,
+            otherIntersections.getVertexBuildingCount(Building.CITY)
+        );
+
+        assertEquals(
+            0,
+            otherIntersections.getVertexBuildingCount(Building.SETTLEMENT)
+        );
+
+        assertEquals(0, otherIntersections.getRoadCount());
+    }
 }
