@@ -277,7 +277,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 40 | Setup starts on a board built from a `Random` whose `nextInt` always returns `0` | The first option line is `1. FORESTS 3, HILLS 4, HILLS 5`, the description of the first legal vertex | :white_check_mark: |
-| Test Case 41 | The settlement list has several vertices | Option numbers run from `1` through the list size, one `setup.option` line each | :x: |
+| Test Case 41 | The settlement list has several vertices | Option numbers run from `1` through the list size, one `setup.option` line each | :white_check_mark: |
 
 ### Method under test: `printEdges(Game game, Messages messages, List<Edge> sites)`
 |              | State of the System | Expected output | Implemented? |
