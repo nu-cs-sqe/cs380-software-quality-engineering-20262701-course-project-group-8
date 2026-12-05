@@ -563,6 +563,55 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+     // TC47
+    @Test
+    public void setup_secondSettlementPaysItsHexesAndReversesTurnOrder() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Edge road = touching(site);
+        Hex forest = hex(TerrainType.FORESTS, 6);
+        Hex desert = hex(TerrainType.DESERTS, 0);
+        int[] hand = stubHand(cara, ResourceType.LUMBER);
+        stubBoard(board, List.of(site), List.of(road), List.of(forest, desert));
+        stubRound(alice);
+        stubRound(bob);
+        stubLocations(cara, List.of());
+        expect(cara.getVictoryPoints()).andStubReturn(1);
+        expectTurn(alice, site, road);
+        expectTurn(bob, site, road);
+        expectTurn(cara, site, road);
+        cara.addIntersection(site, Building.SETTLEMENT);
+        cara.addVictoryPoints(1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+        expectPayout(cara, ResourceType.LUMBER, hand);
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        for (int i = 0; i < 3; i++) {
+            Player current = game.getSetupPlayer();
+            int before = total(current);
+            game.placeSettlement(game.legalSetupSettlements().get(0));
+            assertEquals(before, total(current));
+            game.placeRoad(game.legalSetupRoads().get(0));
+            assertEquals(before, total(current));
+            assertEquals(1, current.getVictoryPoints());
+        }
+
+        assertEquals(cara, game.getSetupPlayer());
+        Vertex second = producingSite(game);
+        int expected = nonDesert(game, second);
+        int before = total(cara);
+        game.placeSettlement(second);
+
+        assertTrue(expected > 0);
+        assertEquals(before + expected, total(cara));
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();
@@ -587,6 +636,64 @@ public class GameTest {
             return null;
         });
         player.addVictoryPoints(1);
+    }
+
+    private static void stubRound(Player player) {
+        stubLocations(player, List.of());
+        expect(player.getResourceCount(isA(ResourceType.class))).andStubReturn(0);
+        expect(player.getVictoryPoints()).andStubReturn(1);
+    }
+
+    private static int[] stubHand(Player player, ResourceType tracked) {
+        int[] amount = new int[1];
+        expect(player.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            getCurrentArguments()[0] == tracked ? amount[0] : 0);
+        return amount;
+    }
+
+    private static void expectTurn(Player player, Vertex site, Edge road) {
+        player.addIntersection(site, Building.SETTLEMENT);
+        player.addVictoryPoints(1);
+        player.addRoad(road);
+    }
+
+    private static void expectPayout(Player player, ResourceType type, int[] amount) {
+        player.addResource(type, 1);
+        expectLastCall().andAnswer(() -> {
+            amount[0] = amount[0] + 1;
+            return null;
+        });
+    }
+
+    private static Hex hex(TerrainType type, int number) {
+        return new Hex(type, number, new HexCoordinate(0, 0));
+    }
+
+    private static Vertex producingSite(Game game) {
+        for (Vertex site : game.legalSetupSettlements()) {
+            if (nonDesert(game, site) > 0) {
+                return site;
+            }
+        }
+        throw new AssertionError("No producing settlement site");
+    }
+
+    private static int nonDesert(Game game, Vertex site) {
+        int count = 0;
+        for (Hex tile : game.getBoard().getHexesAt(site)) {
+            if (tile.getTerrainType() != TerrainType.DESERTS) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static int total(Player player) {
+        int count = 0;
+        for (ResourceType type : ResourceType.values()) {
+            count += player.getResourceCount(type);
+        }
+        return count;
     }
 
     private static Edge touching(Vertex site) {

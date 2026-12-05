@@ -1,12 +1,14 @@
 package domain;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public final class Game {
 
     private static final int MIN_PLAYERS = 2;
     private static final int MAX_PLAYERS = 4;
+    private static final int SECOND_SETUP_ROUND = 1;
 
     private final List<Player> players;
     private final Board board;
@@ -14,6 +16,7 @@ public final class Game {
     private GamePhase phase;
     private int currentPlayerIndex;
     private int setupIndex;
+    private int setupRound;
     private boolean awaitingRoad;
     private Vertex pendingSettlement;
 
@@ -96,7 +99,7 @@ public final class Game {
     }
 
     public Player getSetupPlayer() {
-        return players.get(setupIndex);
+        return roundOrder().get(setupIndex);
     }
 
     public List<Vertex> legalSetupSettlements() {
@@ -132,6 +135,7 @@ public final class Game {
         Player player = getSetupPlayer();
         player.addIntersection(vertex, Building.SETTLEMENT);
         player.addVictoryPoints(1);
+        grantStartingResources(player, vertex);
         pendingSettlement = vertex;
         awaitingRoad = true;
     }
@@ -146,7 +150,44 @@ public final class Game {
         getSetupPlayer().addRoad(edge);
         awaitingRoad = false;
         pendingSettlement = null;
+        advanceSetup();
+    }
+
+    private List<Player> roundOrder() {
+        if (setupRound != SECOND_SETUP_ROUND) {
+            return players;
+        }
+        List<Player> reverse = new ArrayList<>(players);
+        Collections.reverse(reverse);
+        return reverse;
+    }
+
+    private void advanceSetup() {
         setupIndex = setupIndex + 1;
+        if (setupIndex >= players.size()) {
+            setupRound = setupRound + 1;
+            setupIndex = 0;
+        }
+    }
+
+    private void grantStartingResources(Player player, Vertex vertex) {
+        if (setupRound != SECOND_SETUP_ROUND) {
+            return;
+        }
+        for (Hex hex : board.getHexesAt(vertex)) {
+            ResourceType type = resourceOf(hex.getTerrainType());
+            if (type != null) {
+                bank.giveResource(type, 1);
+                player.addResource(type, 1);
+            }
+        }
+    }
+
+    private static ResourceType resourceOf(TerrainType terrain) {
+        if (terrain == TerrainType.FORESTS) {
+            return ResourceType.LUMBER;
+        }
+        return null;
     }
 
     private boolean tooClose(Vertex vertex) {
