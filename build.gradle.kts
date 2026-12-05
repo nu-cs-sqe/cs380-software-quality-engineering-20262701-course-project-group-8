@@ -3,6 +3,7 @@ import com.github.spotbugs.snom.Effort
 
 plugins {
     id("java")
+    application
     checkstyle
     id("com.github.spotbugs") version "6.0.25"
     jacoco
@@ -11,6 +12,14 @@ plugins {
 
 group = "nu.csse.sqe"
 version = "1.0"
+
+application {
+    mainClass.set("ui.Main")
+}
+
+tasks.named<JavaExec>("run") {
+    standardInput = System.`in`
+}
 
 repositories {
     mavenCentral()

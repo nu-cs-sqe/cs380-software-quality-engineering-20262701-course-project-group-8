@@ -12,6 +12,20 @@ public final class GameLoop {
     public List<Player> readPlayers(Messages messages)
     public boolean playTurn(Game game, Messages messages)
     public void run()
+    private void runSetup(Game game, Messages messages)
+    private void chooseSetupSettlement(Game game, Messages messages)
+    private void chooseSetupRoad(Game game, Messages messages)
+    private boolean handleBuild(Game game, Messages messages, String choice)
+    private void choosePlayRoad(Game game, Messages messages)
+    private void choosePlaySettlement(Game game, Messages messages)
+    private void choosePlayCity(Game game, Messages messages)
+    private void tryBuild(Messages messages, Player player, Runnable build)
+    private void printVertices(Game game, Messages messages, List<Vertex> sites)
+    private void printEdges(Game game, Messages messages, List<Edge> sites)
+    private String describeVertex(Game game, Vertex vertex)
+    private String describeEdge(Game game, Edge edge)
+    private void printStatus(Messages messages, Player player)
+    private int readListedChoice(Messages messages, int optionCount)
 }
 ```
 
@@ -27,11 +41,21 @@ Test setup:
 Rules:
 - `chooseLanguage()` prints the prompt and the numbered language names, reads a line and calls `selector.select()`. On `IllegalArgumentException` it prints `language.invalid` and asks again.
 - `readPlayers()` asks for a count in [`GameRules.MIN_PLAYERS`, `GameRules.MAX_PLAYERS`] = [3, 4]. Invalid count -> print `players.countInvalid`, ask again. Then asks each name; names are trimmed; empty name -> print `players.nameEmpty`, ask again. Colors are given in `PlayerColor` order.
-- `playTurn()` prints whose turn it is, rolls the dice and prints the result, then shows the turn menu.
+- `playTurn()` prints whose turn it is, rolls the dice, pays resources for that roll, prints the hand, then shows the turn menu.
   - `1` (end turn): if the current player has ≥ `WINNING_POINTS` -> `endGame`, print `game.winner`, return `false`; otherwise `advanceTurn()` and return `true`.
   - `2` (quit): print `game.goodbye`, return `false`.
+  - `3` / `4` / `5`: build a road, settlement, or city from the legal list. An empty list or an unaffordable build prints `turn.cannot` and stays on the menu.
   - Anything else -> print `turn.invalid`, show the menu again.
-- `run()` = `chooseLanguage` -> `readPlayers` -> `new Game` -> `startGame` -> `completeSetup` (setup placement comes in a later branch) -> call `playTurn` until it returns `false`.
+- `run()` = `chooseLanguage` -> `readPlayers` -> shuffle that list -> `new Game` -> `startGame` -> `runSetup` -> `completeSetup` -> call `playTurn` until it returns `false`.
+- `runSetup()` repeats until `isSetupFinished()`. When `isAwaitingRoad()` is false it calls `chooseSetupSettlement()`; otherwise it calls `chooseSetupRoad()`. Each player places 2 settlements and 2 roads: the first round follows the shuffled list, and the second round walks it in reverse.
+- `chooseSetupSettlement()` prints `setup.settlement` and one `setup.option` per `legalSetupSettlements()` entry, reads a listed choice, places that settlement, then prints `turn.status`.
+- `chooseSetupRoad()` does the same for `legalSetupRoads()` with `setup.road`, then places that road.
+- `readListedChoice()` accepts an integer in [`1`, `optionCount`]. `0`, a number past the list, and a non-numeric line print `setup.invalid` and ask again. A non-numeric line parses as `-1`.
+- `handleBuild()` returns `true` for `3`, `4`, and `5` and dispatches to the matching `choosePlay*` method. Any other choice returns `false`, and `playTurn()` then prints `turn.invalid`.
+- `choosePlayRoad()`, `choosePlaySettlement()`, and `choosePlayCity()` use `legalRoads()`, `legalSettlements()`, and `legalCities()`. An empty list prints `turn.cannot` and does not read a spot. Otherwise they print the same prompts and options as setup, read a listed choice, and call `tryBuild()`.
+- `tryBuild()` runs the build. On success it prints `turn.built` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves the pieces unchanged.
+- `printVertices()` and `printEdges()` number each site from 1. `describeVertex()` joins each adjacent hex as `TERRAIN number`, separated by `, `. A vertex with no hexes is an empty description. `describeEdge()` joins the two endpoint descriptions with ` | `.
+- `printStatus()` prints `turn.status` with the player name, victory points, and the counts of brick, lumber, ore, grain, and wool.
 
 ## Step 1-3: Analysis
 
@@ -51,15 +75,108 @@ Rules:
 ### Method: `playTurn(Game game, Messages messages)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | menu choice | Cases | `1`, `2`, out-of-range number, non-numeric |
+| Input | menu choice | Cases | `1`, `2`, `3`, `4`, `5`, out-of-range number, non-numeric |
 | Input | current player's VP | Interval | `WINNING_POINTS - 1`, `WINNING_POINTS` |
-| Output | | Cases | `true` + turn advanced; `false` + quit; `false` + game finished |
+| Input | legal build list | Collection | empty, one site, several sites |
+| Output | | Cases | `true` + turn advanced; `false` + quit; `false` + game finished; stay on the menu after a build or an invalid choice |
 
 ### Method: `run()`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | full input script | Cases | choose language -> 3 players -> quit on first turn |
-| Output | console text | Cases | all steps shown in the chosen language |
+| Input | full input script | Cases | choose language -> 3 players -> twelve setup choices -> quit on first turn |
+| Output | console text | Cases | setup prompts, then the turn, in the chosen language |
+
+### Method: `runSetup(Game game, Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | setup progress | Interval [0, 2 rounds] | no pieces yet, after the first road, first choice of the reverse round, `isSetupFinished` |
+| Input | `isAwaitingRoad()` | Boolean | `false` (settlement), `true` (road) |
+| Output | pieces placed | Collection | each player has 2 settlements and 2 roads |
+
+### Method: `chooseSetupSettlement(Game game, Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | listed choice | Interval [1, number of legal settlements] | 0, 1, last index, last index + 1, non-numeric |
+| Output | settlement placed, or another prompt | Cases | chosen vertex placed and `turn.status` printed; `setup.invalid` and the list is shown again |
+
+### Method: `chooseSetupRoad(Game game, Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | listed choice | Interval [1, number of legal roads] | 0, 1, last index, last index + 1, non-numeric |
+| Output | road placed, or another prompt | Cases | chosen edge placed and `turn.status` printed; `setup.invalid` and the list is shown again |
+
+### Method: `handleBuild(Game game, Messages messages, String choice)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `choice` | Cases | `3`, `4`, `5`, `1`, `2`, other text |
+| Output | whether the choice was a build | Boolean | `true` for `3`/`4`/`5`; `false` otherwise |
+
+### Method: `choosePlayRoad(Game game, Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `legalRoads()` | Collection | empty, one road, several roads |
+| Input | listed choice | Interval [1, list size] | 1, last index, invalid |
+| Input | payment | Cases | player can pay 1 brick and 1 lumber, player cannot |
+| Output | | Cases | road added and `turn.built`; `turn.cannot` and the road count unchanged |
+
+### Method: `choosePlaySettlement(Game game, Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `legalSettlements()` | Collection | empty, one vertex, several vertices |
+| Input | listed choice | Interval [1, list size] | 1, last index, invalid |
+| Input | payment | Cases | player can pay brick, lumber, wool, and grain; player cannot |
+| Output | | Cases | settlement added and `turn.built`; `turn.cannot` and the settlement count unchanged |
+
+### Method: `choosePlayCity(Game game, Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `legalCities()` | Collection | empty, one settlement, several settlements |
+| Input | listed choice | Interval [1, list size] | 1, last index, invalid |
+| Input | payment | Cases | player can pay 3 ore and 2 grain; player cannot |
+| Output | | Cases | city added and `turn.built`; `turn.cannot` and the city count unchanged |
+
+### Method: `tryBuild(Messages messages, Player player, Runnable build)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | build result | Cases | returns normally, `IllegalArgumentException`, `IllegalStateException` |
+| Output | console text | Cases | `turn.built` and `turn.status`; `turn.cannot` |
+
+### Method: `printVertices(Game game, Messages messages, List<Vertex> sites)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `sites` | Collection | empty, one vertex, several vertices |
+| Output | option lines | Cases | no lines; `1. ...`; numbers `1` through the list size |
+
+### Method: `printEdges(Game game, Messages messages, List<Edge> sites)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `sites` | Collection | empty, one edge, several edges |
+| Output | option lines | Cases | no lines; `1. ...`; numbers `1` through the list size |
+
+### Method: `describeVertex(Game game, Vertex vertex)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | hexes at the vertex | Collection | 0, 1, 3 |
+| Output | description | Cases | empty string; `TERRAIN number`; those phrases joined by `, ` |
+
+### Method: `describeEdge(Game game, Edge edge)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | two endpoints | Collection | both described |
+| Output | description | Cases | endpoint text, ` \| `, endpoint text |
+
+### Method: `printStatus(Messages messages, Player player)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | victory points | Interval | 0, 1, `WINNING_POINTS` |
+| Input | each resource count | Interval | 0, 1 |
+| Output | `turn.status` | Cases | name, points, and brick, lumber, ore, grain, wool in that order |
+
+### Method: `readListedChoice(Messages messages, int optionCount)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | line read | Interval [1, optionCount] | 0, 1, `optionCount`, `optionCount + 1`, non-numeric then valid |
+| Output | chosen index | Cases | the entered number; `setup.invalid` once per rejected line |
 
 ## Step 4: Test Cases
 
@@ -102,4 +219,91 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 ### Method under test: `run()`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 19 | input `"2\n3\nA\nB\nC\n2"` | Output shows the `ja` player prompts, `A`'s turn in `ja`, then `game.goodbye` in `ja`; `run()` returns normally | :white_check_mark: |
+| Test Case 19 | input `"2\n3\nA\nB\nC"` then twelve `1`s (one per setup settlement or road) then `"2"` | Output shows the `ja` player prompts, the settlement prompt, a turn line in `ja`, then `game.goodbye` in `ja`; `run()` returns normally. Turn order is shuffled, so the first turn is not always `A` | :white_check_mark: |
+
+### Method under test: `runSetup(Game game, Messages messages)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 20 | Three players, no pieces yet; twelve `1`s | Each player has 2 settlements and 2 roads, then the game enters `PLAYING` | implemented in Test Case 19 |
+| Test Case 21 | First round has just finished | The next settlement prompt is for the last player in the shuffled list | :x: |
+
+### Method under test: `chooseSetupSettlement(Game game, Messages messages)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 22 | Legal settlement list is non-empty; input `1` | `setup.settlement` and the numbered options are printed; the first vertex is placed; `turn.status` is printed | implemented in Test Case 19 |
+| Test Case 23 | Legal settlement list has more than one vertex; input is the last index | That vertex is placed | :x: |
+| Test Case 24 | Input `0`, then a number past the list, then `abc`, then `1` | `setup.invalid` is printed three times; the first vertex is placed | :x: |
+
+### Method under test: `chooseSetupRoad(Game game, Messages messages)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 25 | A settlement was just placed; input `1` | `setup.road` is printed; the first legal road is placed and touches that settlement | implemented in Test Case 19 |
+| Test Case 26 | Input is non-numeric, then `1` | `setup.invalid` is printed once; the first legal road is placed | :x: |
+
+### Method under test: `handleBuild(Game game, Messages messages, String choice)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 27 | Menu input is `3`, `4`, or `5` | The matching build prompt is shown and `turn.invalid` is not printed for that line | :x: |
+| Test Case 28 | Menu input is `9` | `turn.invalid` is printed; no build prompt is shown | implemented in Test Case 15 |
+
+### Method under test: `choosePlayRoad(Game game, Messages messages)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 29 | `legalRoads()` is empty; input `3` then `1` | `turn.cannot` is printed; no road option is read; ending the turn still advances | :x: |
+| Test Case 30 | One legal road, and the player can pay; input `3` then `1` then `1` | That road is added, `turn.built` is printed, and the turn advances only after `1` | :x: |
+| Test Case 31 | A legal road exists, and the player cannot pay; input `3` then `1` | `turn.cannot` is printed; the road count is unchanged | :x: |
+
+### Method under test: `choosePlaySettlement(Game game, Messages messages)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 32 | `legalSettlements()` is empty; input `4` then `2` | `turn.cannot` is printed; the game quits on `2` | :x: |
+| Test Case 33 | One legal vertex, and the player can pay; input `4` then `1` | That settlement is added and `turn.built` is printed | :x: |
+| Test Case 34 | A legal vertex exists, and the player cannot pay; input `4` then `1` | `turn.cannot` is printed; the settlement count is unchanged | :x: |
+
+### Method under test: `choosePlayCity(Game game, Messages messages)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 35 | `legalCities()` is empty; input `5` then `2` | `turn.cannot` is printed; the game quits on `2` | :x: |
+| Test Case 36 | The player has a settlement and can pay; input `5` then `1` | That settlement becomes a city and `turn.built` is printed | :x: |
+| Test Case 37 | The player has a settlement and cannot pay; input `5` then `1` | `turn.cannot` is printed; the city count is unchanged | :x: |
+
+### Method under test: `tryBuild(Messages messages, Player player, Runnable build)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 38 | The build returns normally | `turn.built` and then `turn.status` are printed | implemented in Test Case 30 |
+| Test Case 39 | The build throws `IllegalStateException` or `IllegalArgumentException` | `turn.cannot` is printed and `turn.built` is not | implemented in Test Case 31 |
+
+### Method under test: `printVertices(Game game, Messages messages, List<Vertex> sites)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 40 | The settlement list has one vertex | Output contains `1.` and that vertex's description | :x: |
+| Test Case 41 | The settlement list has several vertices | Option numbers run from `1` through the list size, one `setup.option` line each | :x: |
+
+### Method under test: `printEdges(Game game, Messages messages, List<Edge> sites)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 42 | The road list has one edge | Output contains `1.` and that edge's description | :x: |
+| Test Case 43 | The road list has several edges | Option numbers run from `1` through the list size | :x: |
+
+### Method under test: `describeVertex(Game game, Vertex vertex)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 44 | The vertex touches one hex | The option text contains that terrain and its number | :x: |
+| Test Case 45 | The vertex touches three hexes | The three `TERRAIN number` phrases are joined by `, ` | :x: |
+
+### Method under test: `describeEdge(Game game, Edge edge)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 46 | The edge has two endpoints | The option text contains both endpoint descriptions separated by ` \| ` | :x: |
+
+### Method under test: `printStatus(Messages messages, Player player)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 47 | Player `A` has 0 of each resource and 0 victory points; a turn begins | `turn.status` shows `A`, `0` points, and `0` for brick, lumber, ore, grain, and wool | :x: |
+| Test Case 48 | Player `A` has `WINNING_POINTS` and at least one of each resource | `turn.status` shows those points and resource counts before the menu | :x: |
+
+### Method under test: `readListedChoice(Messages messages, int optionCount)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 49 | `optionCount` is at least 1; input `1` | The first listed spot is used | implemented in Test Case 22 |
+| Test Case 50 | Input is `0`, then `optionCount + 1`, then a non-numeric line, then `1` | `setup.invalid` is printed three times; the first spot is used | implemented in Test Case 24 |
