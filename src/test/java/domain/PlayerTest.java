@@ -586,4 +586,17 @@ public class PlayerTest {
         assertTrue(secondPlayer.getCityLocations().isEmpty());
         assertTrue(secondPlayer.getRoadLocations().isEmpty());
     }
+
+    // TC56
+    @Test
+    public void getCityLocations_modifyReturnedList_doesNotModifyPlayer() {
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.CITY);
+
+        List<Vertex> locations = player.getCityLocations();
+        locations.clear();
+
+        assertEquals(1, player.getCityCount());
+        assertEquals(List.of(vertex), player.getCityLocations());
+    }
 }
