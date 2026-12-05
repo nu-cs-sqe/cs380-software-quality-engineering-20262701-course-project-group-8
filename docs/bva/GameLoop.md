@@ -238,7 +238,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 25 | A settlement was just placed; input `1` | `setup.road` is printed; the first legal road is placed and touches that settlement | implemented in Test Case 19 |
-| Test Case 26 | Input is non-numeric, then `1` | `setup.invalid` is printed once; the first legal road is placed | :x: |
+| Test Case 26 | Input is non-numeric, then `1` | `setup.invalid` is printed once; the first legal road is placed | :white_check_mark: |
 
 ### Method under test: `handleBuild(Game game, Messages messages, String choice)`
 |              | State of the System | Expected output | Implemented? |

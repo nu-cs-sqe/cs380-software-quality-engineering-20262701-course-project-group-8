@@ -365,6 +365,23 @@ public class GameLoopTest {
         assertTrue(output.contains("A: 1 victory points."));
     }
 
+    // TC26
+    @Test
+    public void run_setupRoadNotNumericThenOne_printsInvalidOnceThenPlacesRoad() {
+        GameLoop loop = loopWithInput("1\n3\nA\nB\nC\n" + "1\nxyz\n"
+            + "1\n".repeat(11) + "2\n");
+
+        assertDoesNotThrow(loop::run);
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int roadPrompt = output.indexOf("A, choose a road:");
+        int invalid = output.indexOf("Enter a number from the list.");
+        int nextPlayer = output.indexOf("B, choose a corner for your settlement:");
+        assertEquals(1, countOccurrences(output, "Enter a number from the list."));
+        assertTrue(roadPrompt < invalid);
+        assertTrue(invalid < nextPlayer);
+    }
+
     // TC19
     @Test
     public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {
