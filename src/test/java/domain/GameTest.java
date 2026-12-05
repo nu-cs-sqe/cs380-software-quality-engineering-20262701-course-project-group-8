@@ -760,6 +760,41 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC51
+    @Test
+    public void buildRoad_withoutResources_throwsIllegalStateException() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Edge road = touching(site);
+        Edge extra = new Edge(vertex(1), vertex(2));
+        int[] roads = new int[1];
+        stubBoard(board, List.of(site), List.of(road, extra), List.of());
+        stubLocations(alice, List.of());
+        stubLocations(bob, List.of());
+        stubLocations(cara, List.of());
+        expect(alice.getRoadCount()).andStubAnswer(() -> roads[0]);
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubReturn(0);
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+        expectAddedRoad(alice, road, roads);
+        alice.removeResource(ResourceType.BRICK, 1);
+        expectLastCall().andThrow(new IllegalStateException("Not enough WOOL to remove"));
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        game.placeSettlement(game.legalSetupSettlements().get(0));
+        game.placeRoad(game.legalSetupRoads().get(0));
+        game.completeSetup();
+
+        assertThrows(IllegalStateException.class, () -> game.buildRoad(extra));
+        assertEquals(1, alice.getRoadCount());
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();
