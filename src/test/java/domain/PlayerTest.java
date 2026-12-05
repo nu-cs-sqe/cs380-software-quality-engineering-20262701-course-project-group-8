@@ -535,4 +535,19 @@ public class PlayerTest {
             () -> player.addIntersection(vertex, Building.ROAD)
         );
     }
+
+    // TC53
+    @Test
+    public void addIntersection_vertexHasSettlement_upgradeToCity() {
+        Vertex vertex = board.getVertices().get(0);
+
+        player.addIntersection(vertex, Building.SETTLEMENT);
+        player.addIntersection(vertex, Building.CITY);
+
+        assertEquals(0, player.getSettlementCount());
+        assertEquals(1, player.getCityCount());
+
+        assertTrue(player.getSettlementLocations().isEmpty());
+        assertEquals(List.of(vertex), player.getCityLocations());
+    }
 }
