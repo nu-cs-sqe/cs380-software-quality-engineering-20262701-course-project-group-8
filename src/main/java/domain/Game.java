@@ -96,6 +96,10 @@ public final class Game {
         }
     }
 
+    public void placeRoad(Edge edge) {
+        throw new IllegalStateException("Error: Place a settlement before placing a road");
+    }
+
     public void completeSetup() {
         if (phase == GamePhase.SETUP) {
             this.phase = GamePhase.PLAYING;

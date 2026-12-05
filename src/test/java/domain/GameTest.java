@@ -480,10 +480,28 @@ public class GameTest {
         verify(board, bank);
     }
 
+    // TC44
+    @Test
+    public void placeRoad_beforeSettlement_throwsIllegalStateException() {
+        List<Player> players = createPlayers(3);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Edge edge = touching(vertex(0));
+        replay(board, bank);
+        Game game = startedGame(players, board, bank);
+
+        assertThrows(IllegalStateException.class, () -> game.placeRoad(edge));
+        verify(board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();
         return game;
+    }
+
+    private static Edge touching(Vertex site) {
+        return new Edge(site, vertex(50));
     }
 
     private static Vertex vertex(int n) {

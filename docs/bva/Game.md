@@ -203,7 +203,7 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 |---|---|---|---|
 | Test Case 42 | `placeSettlement` before `startGame` | `IllegalStateException` |:white_check_mark:|
 | Test Case 43 | `placeSettlement(null)` during setup | `IllegalArgumentException` |:white_check_mark:|
-| Test Case 44 | `placeRoad` before the settlement | `IllegalStateException` |:x:|
+| Test Case 44 | `placeRoad` before the settlement | `IllegalStateException` |:white_check_mark:|
 | Test Case 45 | Settlement on a corner adjacent to an existing settlement | `IllegalArgumentException`; the next player still has 0 settlements |:x:|
 | Test Case 46 | Road that does not touch the settlement just placed | `IllegalArgumentException`; that player still has 0 roads |:x:|
 | Test Case 47 | Three players place the first round, then the first player of the reverse round places a second settlement | First-round placements add no resources and 1 victory point. The next setup player is the last player. The second settlement adds one resource per adjacent non-desert hex |:x:|
