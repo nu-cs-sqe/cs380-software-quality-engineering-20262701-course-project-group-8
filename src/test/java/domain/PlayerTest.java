@@ -515,4 +515,13 @@ public class PlayerTest {
         assertEquals(1, player.getSettlementCount());
         assertEquals(List.of(vertex), player.getSettlementLocations());
     }
+
+    // TC51
+    @Test
+    public void addIntersection_nullVertex_throwsNullPointerException() {
+        assertThrows(
+            NullPointerException.class,
+            () -> player.addIntersection(null, Building.CITY)
+        );
+    }
 }
