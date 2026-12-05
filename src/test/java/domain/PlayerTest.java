@@ -504,4 +504,15 @@ public class PlayerTest {
         assertEquals(1, player.getCityCount());
         assertEquals(List.of(vertex), player.getCityLocations());
     }
+
+    // TC50
+    @Test
+    public void addIntersection_validVertexAndSettlement_updatesPlayer() {
+        Vertex vertex = board.getVertices().get(0);
+
+        player.addIntersection(vertex, Building.SETTLEMENT);
+
+        assertEquals(1, player.getSettlementCount());
+        assertEquals(List.of(vertex), player.getSettlementLocations());
+    }
 }
