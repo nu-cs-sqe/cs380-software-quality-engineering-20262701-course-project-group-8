@@ -32,7 +32,7 @@ public class Game {
 }
 ```
 
-- `Game(List<Player> players)` initializes a new game with the supplied players. The player list must not be `null` and must contain a valid number of players. For this analysis, assume a game requires 2–4 players. Invalid player counts or a `null` list throw `IllegalArgumentException`.
+- `Game(List<Player> players)` initializes a new game with the supplied players. The player list must not be `null` and must contain a valid number of players. For this analysis, assume a game requires 3–4 players. Invalid player counts or a `null` list throw `IllegalArgumentException`.
 - `startGame()` starts the game. It can only be called when the game has not started. It transitions the game into the setup phase and initializes the first player's turn.
 - `getPhase()` returns the current game phase. The possible phases are `NOT_STARTED`, `SETUP`, `PLAYING`, and `FINISHED`.
 - `getCurrentPlayer()` returns the player whose turn it currently is. Before the game starts, there is no current player.
@@ -53,7 +53,7 @@ public class Game {
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | `players` | Pointer | `null`, non-null |
-| Input | number of players | Interval [2, 4] | 1, 2, 3, 4, 5 |
+| Input | number of players | Interval [3, 4] | 1, 2, 3, 4, 5 |
 | Output | a new `Game` object, or an exception | Cases | object created, `IllegalArgumentException` |
 
 ### Method: `startGame()`
@@ -85,7 +85,7 @@ public class Game {
 |---|---|---|---|
 | Input | current game phase | Enum | `NOT_STARTED`, `SETUP`, `PLAYING`, `FINISHED` |
 | Input | current player index | Interval [0, numberOfPlayers - 1] | 0, 1, middle index, last index |
-| Input | number of players | Interval [2, 4] | 2, 3, 4 |
+| Input | number of players | Interval [3, 4] | 3, 4 |
 | Output | current player | Pointer | next player, first player after wraparound |
 | Output | updated game state, or an exception | Cases | turn advances, `IllegalStateException` |
 
@@ -120,7 +120,7 @@ public class Game {
 |---|---|---|---|
 | Test Case 1 | `players` is `null` | `IllegalArgumentException` is thrown |:white_check_mark:|
 | Test Case 2 | Player list contains 1 player | `IllegalArgumentException` is thrown |:white_check_mark:|
-| Test Case 3 | Player list contains 2 players | A `Game` object is created successfully |:white_check_mark:|
+| Test Case 3 | Player list contains 2 players | `IllegalArgumentException` is thrown |:white_check_mark:|
 | Test Case 4 | Player list contains 3 players | A `Game` object is created successfully |:white_check_mark:|
 | Test Case 5 | Player list contains 4 players | A `Game` object is created successfully |:white_check_mark:|
 | Test Case 6 | Player list contains 5 players | `IllegalArgumentException` is thrown |:white_check_mark:|
@@ -130,7 +130,7 @@ public class Game {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 7 | Game has been constructed but not started | Game phase changes to `SETUP` |:white_check_mark:|
-| Test Case 8 | Game has been constructed with 2 players | First player is assigned as the current player |:white_check_mark:|
+| Test Case 8 | Game has been constructed with 3 players | First player is assigned as the current player |:white_check_mark:|
 | Test Case 9 | Game has already entered `SETUP` | `IllegalStateException` is thrown |:white_check_mark:|
 | Test Case 10 | Game is already in `PLAYING` | `IllegalStateException` is thrown |:white_check_mark:|
 | Test Case 11 | Game is already `FINISHED` | `IllegalStateException` is thrown |:white_check_mark:|
@@ -149,7 +149,7 @@ public class Game {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 16 | Game has not started | Returns `null` |:white_check_mark:|
-| Test Case 17 | Game has started with 2 players | Returns the first player |:white_check_mark:|
+| Test Case 17 | Game has started with 3 players | Returns the first player |:white_check_mark:|
 | Test Case 18 | Game is in `PLAYING` and current player is the first player | Returns the first player |:white_check_mark:|
 | Test Case 19 | Game is in `PLAYING` and current player is the last player | Returns the last player |:white_check_mark:|
 
@@ -159,8 +159,8 @@ public class Game {
 |---|---|---|---|
 | Test Case 20 | Game has not started | `IllegalStateException` is thrown |:white_check_mark:|
 | Test Case 21 | Game is in `SETUP` | `IllegalStateException` is thrown |:white_check_mark:|
-| Test Case 22 | Game is in `PLAYING` with 2 players; first player is current | Current player changes to the second player |:white_check_mark:|
-| Test Case 23 | Game is in `PLAYING` with 2 players; second player is current | Current player wraps around to the first player |:white_check_mark:|
+| Test Case 22 | Game is in `PLAYING` with 3 players; first player is current | Current player changes to the second player |:white_check_mark:|
+| Test Case 23 | Game is in `PLAYING` with 3 players; last player is current | Current player wraps around to the first player |:white_check_mark:|
 | Test Case 24 | Game is in `PLAYING` with 3 players; first player is current | Current player changes to the second player |:white_check_mark:|
 | Test Case 25 | Game is in `PLAYING` with 4 players; second player is current | Current player changes to the third player |:white_check_mark:|
 | Test Case 26 | Game is in `PLAYING` with 4 players; last player is current | Current player wraps around to the first player |:white_check_mark:|
