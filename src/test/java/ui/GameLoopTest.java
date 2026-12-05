@@ -355,14 +355,17 @@ public class GameLoopTest {
     // TC19
     @Test
     public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {
-        GameLoop loop = loopWithInput("2\n3\nA\nB\nC\n2\n");
+        GameLoop loop = loopWithInput("2\n3\nA\nB\nC\n" + "1\n".repeat(12) + "2\n");
 
         assertDoesNotThrow(loop::run);
 
         String output = out.toString(StandardCharsets.UTF_8);
         assertTrue(output.contains("プレイヤーの人数は？（3～4）"));
         assertTrue(output.contains("プレイヤー1の名前："));
-        assertTrue(output.contains("Aさんの番です。"));
+        assertEquals(6, countOccurrences(output, "、開拓地の角を選んでください："));
+        assertEquals(6, countOccurrences(output, "、道を選んでください："));
+        int turn = output.indexOf("さんの番です。");
+        assertTrue(output.lastIndexOf("、道を選んでください：") < turn);
         assertTrue(output.contains("さようなら！"));
     }
 }

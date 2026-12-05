@@ -1,11 +1,13 @@
 package ui;
 
 import domain.Dice;
+import domain.Edge;
 import domain.Game;
 import domain.GameRules;
 import domain.Player;
 import domain.PlayerColor;
 import domain.ResourceType;
+import domain.Vertex;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,11 +42,37 @@ public final class GameLoop {
         Messages messages = chooseLanguage();
         Game game = new Game(readPlayers(messages));
         game.startGame();
+        runSetup(game, messages);
         game.completeSetup();
         boolean playing = true;
         while (playing) {
             playing = playTurn(game, messages);
         }
+    }
+
+    private void runSetup(Game game, Messages messages) {
+        while (!game.isSetupFinished()) {
+            chooseSetupSettlement(game, messages);
+            chooseSetupRoad(game, messages);
+        }
+    }
+
+    private void chooseSetupSettlement(Game game, Messages messages) {
+        Player player = game.getSetupPlayer();
+        out.println(messages.format("setup.settlement", player.getName()));
+        List<Vertex> sites = game.legalSetupSettlements();
+        game.placeSettlement(sites.get(readListedChoice() - 1));
+        printStatus(messages, player);
+    }
+
+    private void chooseSetupRoad(Game game, Messages messages) {
+        out.println(messages.format("setup.road", game.getSetupPlayer().getName()));
+        List<Edge> sites = game.legalSetupRoads();
+        game.placeRoad(sites.get(readListedChoice() - 1));
+    }
+
+    private int readListedChoice() {
+        return parseNumber(in.nextLine());
     }
 
     public Messages chooseLanguage() {

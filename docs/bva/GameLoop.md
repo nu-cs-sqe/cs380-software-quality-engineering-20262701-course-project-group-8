@@ -219,7 +219,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 ### Method under test: `run()`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 19 | input `"2\n3\nA\nB\nC"` then twelve `1`s (one per setup settlement or road) then `"2"` | Output shows the `ja` player prompts, the settlement prompt, a turn line in `ja`, then `game.goodbye` in `ja`; `run()` returns normally. Turn order is shuffled, so the first turn is not always `A` | :x: |
+| Test Case 19 | input `"2\n3\nA\nB\nC"` then twelve `1`s (one per setup settlement or road) then `"2"` | Output shows the `ja` player prompts, the settlement prompt, a turn line in `ja`, then `game.goodbye` in `ja`; `run()` returns normally. Turn order is shuffled, so the first turn is not always `A` | :white_check_mark: |
 
 ### Method under test: `runSetup(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
