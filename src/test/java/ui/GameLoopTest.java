@@ -1,5 +1,6 @@
 package ui;
 
+import static org.easymock.EasyMock.anyInt;
 import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.mock;
 import static org.easymock.EasyMock.replay;
@@ -73,6 +74,21 @@ public class GameLoopTest {
         game.startGame();
         game.completeSetup();
         return game;
+    }
+
+    private static Game seededSetupGame() {
+        Game game = new Game(List.of(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE)),
+            unshuffledRandom());
+        game.startGame();
+        return game;
+    }
+
+    private static Random unshuffledRandom() {
+        Random random = mock(Random.class);
+        expect(random.nextInt(anyInt())).andStubReturn(0);
+        replay(random);
+        return random;
     }
 
     // TC1
@@ -380,6 +396,18 @@ public class GameLoopTest {
         assertEquals(1, countOccurrences(output, "Enter a number from the list."));
         assertTrue(roadPrompt < invalid);
         assertTrue(invalid < nextPlayer);
+    }
+
+    // TC40
+    @Test
+    public void runSetup_seededBoard_firstOptionDescribesFirstLegalVertex() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("1. FORESTS 3, HILLS 4, HILLS 5"));
     }
 
     // TC19

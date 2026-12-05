@@ -4,6 +4,7 @@ import domain.Dice;
 import domain.Edge;
 import domain.Game;
 import domain.GameRules;
+import domain.Hex;
 import domain.Player;
 import domain.PlayerColor;
 import domain.ResourceType;
@@ -50,7 +51,7 @@ public final class GameLoop {
         }
     }
 
-    private void runSetup(Game game, Messages messages) {
+    public void runSetup(Game game, Messages messages) {
         while (!game.isSetupFinished()) {
             chooseSetupSettlement(game, messages);
             chooseSetupRoad(game, messages);
@@ -61,6 +62,7 @@ public final class GameLoop {
         Player player = game.getSetupPlayer();
         out.println(messages.format("setup.settlement", player.getName()));
         List<Vertex> sites = game.legalSetupSettlements();
+        printVertices(game, messages, sites);
         game.placeSettlement(sites.get(readListedChoice(messages, sites.size()) - 1));
         printStatus(messages, player);
     }
@@ -69,6 +71,20 @@ public final class GameLoop {
         out.println(messages.format("setup.road", game.getSetupPlayer().getName()));
         List<Edge> sites = game.legalSetupRoads();
         game.placeRoad(sites.get(readListedChoice(messages, sites.size()) - 1));
+    }
+
+    private void printVertices(Game game, Messages messages, List<Vertex> sites) {
+        for (int i = 0; i < sites.size(); i++) {
+            out.println(messages.format("setup.option", i + 1, describeVertex(game, sites.get(i))));
+        }
+    }
+
+    private static String describeVertex(Game game, Vertex vertex) {
+        List<String> parts = new ArrayList<>();
+        for (Hex hex : game.getBoard().getHexesAt(vertex)) {
+            parts.add(hex.getTerrainType() + " " + hex.getNumberDisc());
+        }
+        return String.join(", ", parts);
     }
 
     private int readListedChoice(Messages messages, int optionCount) {
