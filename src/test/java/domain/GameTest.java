@@ -494,10 +494,56 @@ public class GameTest {
         verify(board, bank);
     }
 
+     // TC45
+    @Test
+    public void placeSettlement_adjacentToSettlement_throwsIllegalArgumentException() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Vertex blocked = vertex(1);
+        Edge road = touching(site);
+        List<Vertex> owned = new ArrayList<>();
+        expect(board.getVertices()).andStubReturn(List.of(site, blocked));
+        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(blocked));
+        expect(board.getAdjacentVertices(blocked)).andStubReturn(List.of(site));
+        expect(board.getEdges()).andStubReturn(List.of(road));
+        stubLocations(alice, owned);
+        stubLocations(bob, List.of());
+        stubLocations(cara, List.of());
+        expect(bob.getSettlementCount()).andStubReturn(0);
+        recordSettlement(alice, site, owned);
+        alice.addRoad(road);
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        game.placeSettlement(game.legalSetupSettlements().get(0));
+        game.placeRoad(game.legalSetupRoads().get(0));
+
+        assertThrows(IllegalArgumentException.class, () -> game.placeSettlement(blocked));
+        assertEquals(0, game.getSetupPlayer().getSettlementCount());
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();
         return game;
+    }
+
+    private static void stubLocations(Player player, List<Vertex> owned) {
+        expect(player.getSettlementLocations()).andStubReturn(owned);
+    }
+
+    private static void recordSettlement(Player player, Vertex site, List<Vertex> owned) {
+        player.addIntersection(site, Building.SETTLEMENT);
+        expectLastCall().andAnswer(() -> {
+            owned.add(site);
+            return null;
+        });
+        player.addVictoryPoints(1);
     }
 
     private static Edge touching(Vertex site) {

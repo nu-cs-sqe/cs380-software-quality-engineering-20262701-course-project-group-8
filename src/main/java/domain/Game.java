@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class Game {
@@ -12,6 +13,9 @@ public final class Game {
     private final Bank bank;
     private GamePhase phase;
     private int currentPlayerIndex;
+    private int setupIndex;
+    private boolean awaitingRoad;
+    private Vertex pendingSettlement;
 
     public Game(List<Player> players) {
         this(players, null, null);
@@ -87,17 +91,84 @@ public final class Game {
         }
     }
 
+    public Player getSetupPlayer() {
+        return players.get(setupIndex);
+    }
+
+    public List<Vertex> legalSetupSettlements() {
+        List<Vertex> sites = new ArrayList<>();
+        for (Vertex vertex : board.getVertices()) {
+            if (!tooClose(vertex)) {
+                sites.add(vertex);
+            }
+        }
+        return sites;
+    }
+
+    public List<Edge> legalSetupRoads() {
+        List<Edge> sites = new ArrayList<>();
+        for (Edge edge : board.getEdges()) {
+            if (touches(edge, pendingSettlement)) {
+                sites.add(edge);
+            }
+        }
+        return sites;
+    }
+
     public void placeSettlement(Vertex vertex) {
         if (phase != GamePhase.SETUP) {
             throw new IllegalStateException("Error: No setup placement is waiting");
         }
-        if (vertex == null) {
+        if (vertex == null || !board.getVertices().contains(vertex)) {
             throw new IllegalArgumentException("Error: Vertex does not belong to this board");
         }
+        if (tooClose(vertex)) {
+            throw new IllegalArgumentException("Error: Settlement violates the distance rule");
+        }
+        Player player = getSetupPlayer();
+        player.addIntersection(vertex, Building.SETTLEMENT);
+        player.addVictoryPoints(1);
+        pendingSettlement = vertex;
+        awaitingRoad = true;
     }
 
     public void placeRoad(Edge edge) {
-        throw new IllegalStateException("Error: Place a settlement before placing a road");
+        if (!awaitingRoad) {
+            throw new IllegalStateException("Error: Place a settlement before placing a road");
+        }
+        if (edge == null || !touches(edge, pendingSettlement)) {
+            throw new IllegalArgumentException("Error: Road must connect to the new settlement");
+        }
+        getSetupPlayer().addRoad(edge);
+        awaitingRoad = false;
+        pendingSettlement = null;
+        setupIndex = setupIndex + 1;
+    }
+
+    private boolean tooClose(Vertex vertex) {
+        if (occupied(vertex)) {
+            return true;
+        }
+        for (Vertex neighbor : board.getAdjacentVertices(vertex)) {
+            if (occupied(neighbor)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean occupied(Vertex vertex) {
+        for (Player player : players) {
+            if (player.getSettlementLocations().contains(vertex)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean touches(Edge edge, Vertex vertex) {
+        return edge.getEndpoints().get(0).equals(vertex)
+            || edge.getEndpoints().get(1).equals(vertex);
     }
 
     public void completeSetup() {
