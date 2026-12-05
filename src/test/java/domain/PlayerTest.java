@@ -565,4 +565,25 @@ public class PlayerTest {
         assertEquals(expected, actual);
         assertEquals(List.of(edge), player.getRoadLocations());
     }
+
+    // TC55
+    @Test
+    public void constructor_twoPlayers_buildingOwnershipIsIndependent() {
+        Player secondPlayer = new Player("Bob", PlayerColor.BLUE);
+
+        Vertex vertex = board.getVertices().get(0);
+        Edge edge = board.getEdges().get(0);
+
+        player.addIntersection(vertex, Building.CITY);
+        player.addRoad(edge);
+
+        assertEquals(1, player.getCityCount());
+        assertEquals(1, player.getRoadCount());
+
+        assertEquals(0, secondPlayer.getCityCount());
+        assertEquals(0, secondPlayer.getRoadCount());
+
+        assertTrue(secondPlayer.getCityLocations().isEmpty());
+        assertTrue(secondPlayer.getRoadLocations().isEmpty());
+    }
 }

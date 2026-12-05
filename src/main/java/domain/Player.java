@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class Player {
-    private String name;
+    private  String name;
     private PlayerColor color;
     private ResourceHand resourceHand;
     private int victoryPoints;

@@ -187,7 +187,7 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | Test Case 1 | `name = null`, `color = RED` | `NullPointerException` | :white_check_mark: |
 | Test Case 4 | `name = "Alice"`, `color = null` | `NullPointerException` | :white_check_mark: |
 | Test Case 5 | `name = "Alice"`, `color = RED` | Player created successfully | :white_check_mark: |
-| Test Case 55 | Two players exist; first player receives a city and a road | Second player's building and road collections remain empty | :x: |
+| Test Case 55 | Two players exist; first player receives a city and a road | Second player's building and road collections remain empty | :white_check_mark: |
 
 ### Method under test: `getName()`
 
