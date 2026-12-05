@@ -953,6 +953,35 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC59
+    @Test
+    public void buildSettlement_vertexNotInLegalSettlements_throwsIllegalArgumentExceptionAndPaysNothing() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Vertex middle = vertex(1);
+        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(middle));
+        expect(board.getAdjacentVertices(middle)).andStubReturn(List.of(site));
+        stubPlayingPieces(alice, List.of(site), List.of(new Edge(site, middle)));
+        stubIdle(bob, cara);
+        expect(alice.getSettlementCount()).andStubReturn(1);
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubReturn(1);
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class, () -> game.buildSettlement(middle));
+        assertEquals(1, alice.getSettlementCount());
+        for (ResourceType type : ResourceType.values()) {
+            assertEquals(1, alice.getResourceCount(type));
+        }
+        verify(alice, bob, cara, board, bank);
+    }
+
     // TC56
     @Test
     public void buildRoad_edgeNotInLegalRoads_throwsIllegalArgumentExceptionAndPaysNothing() {

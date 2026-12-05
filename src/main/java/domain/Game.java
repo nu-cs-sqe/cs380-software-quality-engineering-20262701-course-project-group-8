@@ -325,6 +325,9 @@ public final class Game {
     }
 
     public void buildSettlement(Vertex vertex) {
+        if (!legalSettlements().contains(vertex)) {
+            throw new IllegalArgumentException("Error: Settlement is not a legal spot");
+        }
         Player player = getCurrentPlayer();
         pay(player, ResourceType.BRICK, 1);
         pay(player, ResourceType.LUMBER, 1);
