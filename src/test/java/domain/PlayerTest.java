@@ -550,4 +550,19 @@ public class PlayerTest {
         assertTrue(player.getSettlementLocations().isEmpty());
         assertEquals(List.of(vertex), player.getCityLocations());
     }
+
+    // TC54
+    @Test
+    public void addRoad_sameEdgeAddedTwice_roadCountRemainsOne() {
+        Edge edge = board.getEdges().get(0);
+
+        player.addRoad(edge);
+        player.addRoad(edge);
+
+        int expected = 1;
+        int actual = player.getRoadCount();
+
+        assertEquals(expected, actual);
+        assertEquals(List.of(edge), player.getRoadLocations());
+    }
 }
