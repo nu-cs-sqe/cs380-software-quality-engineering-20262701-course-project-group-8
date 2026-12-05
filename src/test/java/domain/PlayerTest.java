@@ -4,7 +4,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -366,31 +365,37 @@ public class PlayerTest {
     // TC37
     @Test
     public void getSettlementLocations_playerHasZeroSettlements_returnEmptyList() {
-        List<Location> actual = player.getSettlementLocations();
+        List<Vertex> actual = player.getSettlementLocations();
+
         assertTrue(actual.isEmpty());
     }
 
     // TC38
     @Test
-    public void getSettlementLocations_playerHasOneSettlement_returnListOfOneLocation() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.SETTLEMENT);
-        List<Location> expected = new ArrayList<>(List.of(location));
-        List<Location> actual = player.getSettlementLocations();
-        assertEquals(expected, actual);
+    public void getSettlementLocations_playerHasOneSettlement_returnListOfOneVertex() {
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.SETTLEMENT);
 
+        List<Vertex> expected = List.of(vertex);
+        List<Vertex> actual = player.getSettlementLocations();
+
+        assertEquals(expected, actual);
     }
 
     // TC39
     @Test
-    public void getSettlementLocations_playerHasTwoSettlements_returnListOfTwoLocations() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
-        player.addIntersection(location1, Building.SETTLEMENT);
-        player.addIntersection(location2, Building.SETTLEMENT);
-        List<Location> expected = new ArrayList<>(List.of(location1, location2));
-        List<Location> actual = player.getSettlementLocations();
-        assertEquals(expected, actual);
+    public void getSettlementLocations_playerHasTwoSettlements_returnListOfTwoVertices() {
+        Vertex vertex1 = board.getVertices().get(0);
+        Vertex vertex2 = board.getVertices().get(1);
+
+        player.addIntersection(vertex1, Building.SETTLEMENT);
+        player.addIntersection(vertex2, Building.SETTLEMENT);
+
+        List<Vertex> expected = List.of(vertex1, vertex2);
+        List<Vertex> actual = player.getSettlementLocations();
+
+        assertEquals(expected.size(), actual.size());
+        assertTrue(actual.containsAll(expected));
     }
 
     // TC40

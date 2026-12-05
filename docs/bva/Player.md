@@ -274,9 +274,9 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| Test Case 37 | Player owns 0 settlements | Empty `List<Vertex>` | :arrows_counterclockwise: |
-| Test Case 38 | Player owns 1 settlement | List containing its vertex | :arrows_counterclockwise: |
-| Test Case 39 | Player owns 2 settlements at distinct vertices | List containing both vertices, regardless of order | :arrows_counterclockwise: |
+| Test Case 37 | Player owns 0 settlements | Empty `List<Vertex>` | :white_check_mark: |
+| Test Case 38 | Player owns 1 settlement | List containing its vertex | :white_check_mark: |
+| Test Case 39 | Player owns 2 settlements at distinct vertices | List containing both vertices, regardless of order | :white_check_mark: |
 
 ### Method under test: `getRoadCount()`
 

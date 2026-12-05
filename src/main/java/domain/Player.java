@@ -92,8 +92,8 @@ public class Player {
         return intersections.getVertexBuildingCount(Building.SETTLEMENT);
     }
 
-    public List<Location> getSettlementLocations() {
-        return intersections.getBuildingLocations(Building.SETTLEMENT);
+    public List<Vertex> getSettlementLocations() {
+        return intersections.getVertexBuildingLocations(Building.SETTLEMENT);
     }
 
     public int getRoadCount() {
