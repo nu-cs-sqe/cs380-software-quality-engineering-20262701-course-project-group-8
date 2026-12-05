@@ -282,7 +282,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 ### Method under test: `printEdges(Game game, Messages messages, List<Edge> sites)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 42 | The road list has one edge | Output contains `1.` and that edge's description | :x: |
+| Test Case 42 | Same board as Test Case 40; `A` places the first listed settlement | The first road option line is `1. FORESTS 3, HILLS 4 \| FORESTS 3, HILLS 4, HILLS 5`, the description of the first legal road | :white_check_mark: |
 | Test Case 43 | The road list has several edges | Option numbers run from `1` through the list size | :x: |
 
 ### Method under test: `describeVertex(Game game, Vertex vertex)`

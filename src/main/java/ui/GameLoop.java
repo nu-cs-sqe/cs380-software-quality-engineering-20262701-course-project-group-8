@@ -70,6 +70,7 @@ public final class GameLoop {
     private void chooseSetupRoad(Game game, Messages messages) {
         out.println(messages.format("setup.road", game.getSetupPlayer().getName()));
         List<Edge> sites = game.legalSetupRoads();
+        printEdges(game, messages, sites);
         game.placeRoad(sites.get(readListedChoice(messages, sites.size()) - 1));
     }
 
@@ -77,6 +78,17 @@ public final class GameLoop {
         for (int i = 0; i < sites.size(); i++) {
             out.println(messages.format("setup.option", i + 1, describeVertex(game, sites.get(i))));
         }
+    }
+
+    private void printEdges(Game game, Messages messages, List<Edge> sites) {
+        for (int i = 0; i < sites.size(); i++) {
+            out.println(messages.format("setup.option", i + 1, describeEdge(game, sites.get(i))));
+        }
+    }
+
+    private static String describeEdge(Game game, Edge edge) {
+        List<Vertex> ends = edge.getEndpoints();
+        return describeVertex(game, ends.get(0)) + " | " + describeVertex(game, ends.get(1));
     }
 
     private static String describeVertex(Game game, Vertex vertex) {

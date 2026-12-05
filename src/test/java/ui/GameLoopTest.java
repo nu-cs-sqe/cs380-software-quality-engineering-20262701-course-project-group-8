@@ -431,6 +431,19 @@ public class GameLoopTest {
         }
     }
 
+    // TC42
+    @Test
+    public void runSetup_seededBoard_firstRoadOptionDescribesBothEndpoints() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String roads = output.substring(output.indexOf("A, choose a road:"));
+        assertTrue(roads.contains("1. FORESTS 3, HILLS 4 | FORESTS 3, HILLS 4, HILLS 5"));
+    }
+
     // TC19
     @Test
     public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {
