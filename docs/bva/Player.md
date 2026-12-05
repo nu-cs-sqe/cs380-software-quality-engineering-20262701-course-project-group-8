@@ -298,7 +298,7 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| Test Case 48 | Non-null vertex, `building = null` | `NullPointerException` | :arrows_counterclockwise: |
+| Test Case 48 | Non-null vertex, `building = null` | `NullPointerException` | :white_check_mark: |
 | Test Case 49 | Unoccupied vertex, `building = CITY` | Player owns one city at the vertex | :x: |
 | Test Case 50 | Unoccupied vertex, `building = SETTLEMENT` | Player owns one settlement at the vertex | :x: |
 | Test Case 51 | `vertex = null`, `building = CITY` | `NullPointerException` | :x: |

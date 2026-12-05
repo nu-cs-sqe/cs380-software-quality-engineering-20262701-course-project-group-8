@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 import java.util.Random;
 
-import org.easymock.EasyMock;
 
 public class PlayerTest {
     private Player player;
@@ -487,11 +486,11 @@ public class PlayerTest {
     // TC48
     @Test
     public void addIntersection_nullBuilding_throwsNullPointerException() {
-        Location location = EasyMock.createMock(Location.class);
+        Vertex vertex = board.getVertices().get(0);
 
         assertThrows(
             NullPointerException.class,
-            () -> player.addIntersection(location, null)
+            () -> player.addIntersection(vertex, null)
         );
     }
 }

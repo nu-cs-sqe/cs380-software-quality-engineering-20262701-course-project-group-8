@@ -104,10 +104,6 @@ public class Player {
         return intersections.getRoadLocations();
     }
 
-    public void addIntersection(Location location, Building building) {
-        intersections.addBuilding(location, building);
-    }
-    
     public void addIntersection(Vertex vertex, Building building) {
         intersections.addBuilding(vertex, building);
     }
