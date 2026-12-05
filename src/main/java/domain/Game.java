@@ -315,6 +315,9 @@ public final class Game {
     }
 
     public void buildRoad(Edge edge) {
+        if (!legalRoads().contains(edge)) {
+            throw new IllegalArgumentException("Error: Road must connect to your own pieces");
+        }
         Player player = getCurrentPlayer();
         pay(player, ResourceType.BRICK, 1);
         pay(player, ResourceType.LUMBER, 1);
