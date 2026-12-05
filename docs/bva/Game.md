@@ -244,7 +244,7 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 52 | Current player has one settlement and no roads | `legalRoads()` lists exactly the edges touching that settlement |:white_check_mark:|
 | Test Case 53 | An edge touching the settlement already has another player's road | `legalRoads()` does not list that edge |:white_check_mark:|
 | Test Case 54 | Current player's only road ends next to their own settlement | `legalSettlements()` is empty |:white_check_mark:|
-| Test Case 55 | Current player's road ends two steps away from every settlement | `legalSettlements()` lists that road end | :x: |
+| Test Case 55 | Current player's road ends two steps away from every settlement | `legalSettlements()` lists that road end |:white_check_mark:|
 | Test Case 56 | `buildRoad` on an edge not in `legalRoads()` with enough resources | `IllegalArgumentException`; the hand and road count are unchanged | :x: |
 | Test Case 57 | Current player has a settlement and one road from it | `legalRoads()` does not list that road's edge, and lists the edges touching that road's far end | :x: |
 | Test Case 58 | A vertex two steps from every settlement already has another player's settlement | `legalSettlements()` does not list that vertex | :x: |
