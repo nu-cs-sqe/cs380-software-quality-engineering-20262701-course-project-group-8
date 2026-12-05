@@ -265,6 +265,26 @@ public final class Game {
         return null;
     }
 
+    public List<Edge> legalRoads() {
+        Player player = getCurrentPlayer();
+        List<Edge> sites = new ArrayList<>();
+        for (Edge edge : board.getEdges()) {
+            if (touchesAny(edge, player.getSettlementLocations())) {
+                sites.add(edge);
+            }
+        }
+        return sites;
+    }
+
+    private static boolean touchesAny(Edge edge, List<Vertex> vertices) {
+        for (Vertex vertex : vertices) {
+            if (touches(edge, vertex)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void buildRoad(Edge edge) {
         Player player = getCurrentPlayer();
         pay(player, ResourceType.BRICK, 1);

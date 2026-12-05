@@ -241,7 +241,7 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 52 | Current player has one settlement and no roads | `legalRoads()` lists exactly the edges touching that settlement | :x: |
+| Test Case 52 | Current player has one settlement and no roads | `legalRoads()` lists exactly the edges touching that settlement |:white_check_mark:|
 | Test Case 53 | An edge touching the settlement already has another player's road | `legalRoads()` does not list that edge | :x: |
 | Test Case 54 | Current player's only road ends next to their own settlement | `legalSettlements()` is empty | :x: |
 | Test Case 55 | Current player's road ends two steps away from every settlement | `legalSettlements()` lists that road end | :x: |

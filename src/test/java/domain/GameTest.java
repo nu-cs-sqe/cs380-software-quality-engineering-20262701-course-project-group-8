@@ -795,6 +795,31 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC52
+    @Test
+    public void legalRoads_oneSettlementNoRoads_listsEdgesTouchingSettlement() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Edge left = new Edge(site, vertex(1));
+        Edge right = new Edge(vertex(2), site);
+        Edge away = new Edge(vertex(1), vertex(2));
+        stubBoard(board, List.of(), List.of(left, away, right), List.of());
+        stubPlayingPieces(alice, List.of(site), List.of());
+        stubPlayingPieces(bob, List.of(), List.of());
+        stubPlayingPieces(cara, List.of(), List.of());
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        game.completeSetup();
+
+        assertEquals(List.of(left, right), game.legalRoads());
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();
@@ -810,6 +835,12 @@ public class GameTest {
 
     private static void stubLocations(Player player, List<Vertex> owned) {
         expect(player.getSettlementLocations()).andStubReturn(owned);
+    }
+
+    private static void stubPlayingPieces(Player player, List<Vertex> settlements, List<Edge> roads) {
+        stubLocations(player, settlements);
+        expect(player.getCityLocations()).andStubReturn(List.of());
+        expect(player.getRoadLocations()).andStubReturn(roads);
     }
 
     private static void recordSettlement(Player player, Vertex site, List<Vertex> owned) {
