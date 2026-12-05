@@ -312,6 +312,22 @@ public class GameLoopTest {
         assertEquals(a, game.getWinner());
     }
 
+    // TC47
+    @Test
+    public void playTurn_emptyHandAndNoPoints_printsZeroStatusBeforeMenu() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int status = output.indexOf(
+            "A: 0 victory points. Brick 0, lumber 0, ore 0, grain 0, wool 0.");
+        assertTrue(status >= 0);
+        assertTrue(status < output.indexOf("1. End turn"));
+    }
+
     // TC19
     @Test
     public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {

@@ -5,6 +5,7 @@ import domain.Game;
 import domain.GameRules;
 import domain.Player;
 import domain.PlayerColor;
+import domain.ResourceType;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,6 +87,7 @@ public final class GameLoop {
         Player current = game.getCurrentPlayer();
         out.println(messages.format("turn.start", current.getName()));
         out.println(messages.format("turn.roll", current.getName(), dice.roll()));
+        printStatus(messages, current);
         while (true) {
             out.println(messages.get("turn.menu"));
             String choice = in.nextLine().trim();
@@ -98,6 +100,16 @@ public final class GameLoop {
             }
             out.println(messages.get("turn.invalid"));
         }
+    }
+
+    private void printStatus(Messages messages, Player player) {
+        out.println(messages.format("turn.status", player.getName(),
+            player.getVictoryPoints(),
+            player.getResourceCount(ResourceType.BRICK),
+            player.getResourceCount(ResourceType.LUMBER),
+            player.getResourceCount(ResourceType.ORE),
+            player.getResourceCount(ResourceType.GRAIN),
+            player.getResourceCount(ResourceType.WOOL)));
     }
 
     private boolean endTurn(Game game, Player current, Messages messages) {
