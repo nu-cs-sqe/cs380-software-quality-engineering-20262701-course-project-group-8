@@ -599,4 +599,18 @@ public class PlayerTest {
         assertEquals(1, player.getCityCount());
         assertEquals(List.of(vertex), player.getCityLocations());
     }
+
+    // TC57
+    @Test
+    public void getSettlementLocations_modifyReturnedList_doesNotModifyPlayer() {
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.SETTLEMENT);
+
+        List<Vertex> locations = player.getSettlementLocations();
+        locations.clear();
+
+        assertEquals(1, player.getSettlementCount());
+        assertEquals(List.of(vertex), player.getSettlementLocations());
+    }
+    
 }
