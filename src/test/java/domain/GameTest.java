@@ -702,6 +702,64 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC50
+    @Test
+    public void buildRoadSettlementAndCity_spendResourcesAndScorePoints() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Vertex far = vertex(3);
+        Edge firstRoad = new Edge(site, vertex(1));
+        Edge second = new Edge(vertex(1), vertex(2));
+        Edge third = new Edge(vertex(2), far);
+        int[] settlements = new int[1];
+        int[] roads = new int[1];
+        int[] cities = new int[1];
+        int[] points = new int[1];
+        stubBoard(board, List.of(site), List.of(firstRoad, second, third), List.of());
+        stubLocations(alice, List.of());
+        stubLocations(bob, List.of());
+        stubLocations(cara, List.of());
+        stubPieces(alice, settlements, roads, cities, points);
+        expectPiece(alice, site, Building.SETTLEMENT, settlements, cities, points);
+        expectAddedRoad(alice, firstRoad, roads);
+        expectBuiltRoad(alice, bank, second, roads);
+        expectBuiltRoad(alice, bank, third, roads);
+        expectPayment(alice, bank, ResourceType.BRICK, 1);
+        expectPayment(alice, bank, ResourceType.LUMBER, 1);
+        expectPayment(alice, bank, ResourceType.WOOL, 1);
+        expectPayment(alice, bank, ResourceType.GRAIN, 1);
+        expectPiece(alice, far, Building.SETTLEMENT, settlements, cities, points);
+        expectPayment(alice, bank, ResourceType.ORE, 3);
+        expectPayment(alice, bank, ResourceType.GRAIN, 2);
+        expectPiece(alice, site, Building.CITY, settlements, cities, points);
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Vertex settlement = game.legalSetupSettlements().get(0);
+        game.placeSettlement(settlement);
+        game.placeRoad(game.legalSetupRoads().get(0));
+        game.completeSetup();
+        game.buildRoad(second);
+        game.buildRoad(third);
+        game.buildSettlement(far);
+
+        assertEquals(2, alice.getSettlementCount());
+        assertEquals(3, alice.getRoadCount());
+        assertEquals(2, alice.getVictoryPoints());
+
+        game.buildCity(settlement);
+
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(1, alice.getCityCount());
+        assertEquals(3, alice.getVictoryPoints());
+        assertEquals(0, total(alice));
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();
@@ -793,6 +851,52 @@ public class GameTest {
             count += player.getResourceCount(type);
         }
         return count;
+    }
+
+    private static void stubPieces(Player player, int[] settlements, int[] roads, int[] cities, int[] points) {
+        expect(player.getSettlementCount()).andStubAnswer(() -> settlements[0]);
+        expect(player.getRoadCount()).andStubAnswer(() -> roads[0]);
+        expect(player.getCityCount()).andStubAnswer(() -> cities[0]);
+        expect(player.getVictoryPoints()).andStubAnswer(() -> points[0]);
+        expect(player.getResourceCount(isA(ResourceType.class))).andStubReturn(0);
+    }
+
+    private static void expectPiece(Player player, Vertex site, Building building,
+            int[] settlements, int[] cities, int[] points) {
+        player.addIntersection(site, building);
+        expectLastCall().andAnswer(() -> {
+            if (building == Building.CITY) {
+                settlements[0] = settlements[0] - 1;
+                cities[0] = cities[0] + 1;
+            } else {
+                settlements[0] = settlements[0] + 1;
+            }
+            return null;
+        });
+        player.addVictoryPoints(1);
+        expectLastCall().andAnswer(() -> {
+            points[0] = points[0] + 1;
+            return null;
+        });
+    }
+
+    private static void expectAddedRoad(Player player, Edge edge, int[] roads) {
+        player.addRoad(edge);
+        expectLastCall().andAnswer(() -> {
+            roads[0] = roads[0] + 1;
+            return null;
+        });
+    }
+
+    private static void expectBuiltRoad(Player player, Bank bank, Edge edge, int[] roads) {
+        expectPayment(player, bank, ResourceType.BRICK, 1);
+        expectPayment(player, bank, ResourceType.LUMBER, 1);
+        expectAddedRoad(player, edge, roads);
+    }
+
+    private static void expectPayment(Player player, Bank bank, ResourceType type, int amount) {
+        player.removeResource(type, amount);
+        bank.receiveResource(type, amount);
     }
 
     private static Edge touching(Vertex site) {

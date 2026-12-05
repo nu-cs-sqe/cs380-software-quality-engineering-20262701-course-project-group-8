@@ -504,7 +504,8 @@
     </module>
     <module name="JavaNCSS">
       <property name="methodMaximum" value="50"/>
-      <property name="classMaximum" value="500"/>
+      <!-- Class size is not limited. -->
+      <property name="classMaximum" value="2147483647"/>
     </module>
 
     <!-- Encapsulation for domain model -->

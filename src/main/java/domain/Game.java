@@ -3,6 +3,7 @@ package domain;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 public final class Game {
 
@@ -11,6 +12,8 @@ public final class Game {
     private static final int SECOND_SETUP_ROUND = 1;
     private static final int SETUP_ROUNDS = 2;
     private static final int NO_PRODUCTION_ROLL = 7;
+    private static final int CITY_ORE = 3;
+    private static final int CITY_GRAIN = 2;
 
     private final List<Player> players;
     private final Board board;
@@ -23,7 +26,11 @@ public final class Game {
     private Vertex pendingSettlement;
 
     public Game(List<Player> players) {
-        this(players, null, null);
+        this(players, new Random());
+    }
+
+    public Game(List<Player> players, Random random) {
+        this(players, new Board(random), new Bank(random));
     }
 
     Game(List<Player> players, Board board, Bank bank) {
@@ -58,6 +65,10 @@ public final class Game {
 
     public Board getBoard() {
         return board;
+    }
+
+    public Bank getBank() {
+        return bank;
     }
 
     public Player getCurrentPlayer() {
@@ -252,6 +263,36 @@ public final class Game {
             }
         }
         return null;
+    }
+
+    public void buildRoad(Edge edge) {
+        Player player = getCurrentPlayer();
+        pay(player, ResourceType.BRICK, 1);
+        pay(player, ResourceType.LUMBER, 1);
+        player.addRoad(edge);
+    }
+
+    public void buildSettlement(Vertex vertex) {
+        Player player = getCurrentPlayer();
+        pay(player, ResourceType.BRICK, 1);
+        pay(player, ResourceType.LUMBER, 1);
+        pay(player, ResourceType.WOOL, 1);
+        pay(player, ResourceType.GRAIN, 1);
+        player.addIntersection(vertex, Building.SETTLEMENT);
+        player.addVictoryPoints(1);
+    }
+
+    public void buildCity(Vertex vertex) {
+        Player player = getCurrentPlayer();
+        pay(player, ResourceType.ORE, CITY_ORE);
+        pay(player, ResourceType.GRAIN, CITY_GRAIN);
+        player.addIntersection(vertex, Building.CITY);
+        player.addVictoryPoints(1);
+    }
+
+    private void pay(Player player, ResourceType type, int amount) {
+        player.removeResource(type, amount);
+        bank.receiveResource(type, amount);
     }
 
     public void completeSetup() {
