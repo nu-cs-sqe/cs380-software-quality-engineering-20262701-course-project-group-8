@@ -452,4 +452,25 @@ public class GameTest {
         assertThrows(IllegalStateException.class, () -> game.completeSetup());
         assertEquals(GamePhase.FINISHED, game.getPhase());
     }
+
+    // TC42
+    @Test
+    public void placeSettlement_beforeStart_throwsIllegalStateException() {
+        List<Player> players = createPlayers(3);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex vertex = vertex(0);
+        replay(board, bank);
+        Game game = new Game(players, board, bank);
+
+        assertThrows(IllegalStateException.class, () -> game.placeSettlement(vertex));
+        verify(board, bank);
+    }
+
+    private static Vertex vertex(int n) {
+        return new Vertex(
+            new HexCoordinate(n, 0),
+            new HexCoordinate(n, 1),
+            new HexCoordinate(n + 1, 0));
+    }
 }

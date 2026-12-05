@@ -8,12 +8,20 @@ public final class Game {
     private static final int MAX_PLAYERS = 4;
 
     private final List<Player> players;
+    private final Board board;
+    private final Bank bank;
     private GamePhase phase;
     private int currentPlayerIndex;
 
     public Game(List<Player> players) {
+        this(players, null, null);
+    }
+
+    Game(List<Player> players, Board board, Bank bank) {
         validatePlayerCount(players);
         this.players = List.copyOf(players);
+        this.board = board;
+        this.bank = bank;
         this.phase = GamePhase.NOT_STARTED;
         this.currentPlayerIndex = 0;
     }
@@ -76,6 +84,12 @@ public final class Game {
             return this.players.get(this.currentPlayerIndex);
         } else {
             return null;
+        }
+    }
+
+    public void placeSettlement(Vertex vertex) {
+        if (phase != GamePhase.SETUP) {
+            throw new IllegalStateException("Error: No setup placement is waiting");
         }
     }
 
