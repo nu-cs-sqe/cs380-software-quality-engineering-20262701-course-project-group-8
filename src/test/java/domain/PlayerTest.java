@@ -403,39 +403,18 @@ public class PlayerTest {
     // TC41
     @Test
     public void getRoadCount_playerHasOneRoad_returnOne() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.ROAD);
-        int expected = 1;
-        int actual = player.getRoadCount();
-        assertEquals(expected, actual);
+        Edge edge = board.getEdges().get(0);
+        player.addRoad(edge);
+
+        assertEquals(1, player.getRoadCount());
     }
 
     // TC42
     @Test
     public void getRoadCount_playerHas15Roads_return15() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
-        Location location3 = EasyMock.createMock(Location.class);
-        Location location4 = EasyMock.createMock(Location.class);
-        Location location5 = EasyMock.createMock(Location.class);
-        Location location6 = EasyMock.createMock(Location.class);
-        Location location7 = EasyMock.createMock(Location.class);
-        Location location8 = EasyMock.createMock(Location.class);
-        Location location9 = EasyMock.createMock(Location.class);
-        Location location10 = EasyMock.createMock(Location.class);
-        Location location11 = EasyMock.createMock(Location.class);
-        Location location12 = EasyMock.createMock(Location.class);
-        Location location13 = EasyMock.createMock(Location.class);
-        Location location14 = EasyMock.createMock(Location.class);
-        Location location15 = EasyMock.createMock(Location.class);
-        List<Location> roadLocations = List.of(
-            location1, location2, location3, location4, location5,
-            location6, location7, location8, location9, location10,
-            location11, location12, location13, location14, location15
-        );
-
-        for (Location location : roadLocations) {
-            player.addIntersection(location, Building.ROAD);
+        for (int i = 0; i < 15; i++) {
+            Edge edge = board.getEdges().get(i);
+            player.addRoad(edge);
         }
 
         int expected = 15;
@@ -447,41 +426,47 @@ public class PlayerTest {
     // TC43
     @Test
     public void getRoadLocations_playerHasZeroRoads_returnEmptyList() {
-        List<Location> actual = player.getRoadLocations();
+        List<Edge> actual = player.getRoadLocations();
         assertTrue(actual.isEmpty());
     }
 
     // TC44
     @Test
-    public void getRoadLocations_playerHasOneRoad_returnListOfOneLocation() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.ROAD);
-        List<Location> expected = new ArrayList<>(List.of(location));
-        List<Location> actual = player.getRoadLocations();
+    public void getRoadLocations_playerHasOneRoad_returnListOfOneEdge() {
+        Edge edge = board.getEdges().get(0);
+        player.addRoad(edge);
+
+        List<Edge> expected = List.of(edge);
+        List<Edge> actual = player.getRoadLocations();
+
         assertEquals(expected, actual);
     }
 
     // TC45
     @Test
-    public void getRoadLocations_playerHasTwoRoads_returnListOfTwoLocations() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
-        player.addIntersection(location1, Building.ROAD);
-        player.addIntersection(location2, Building.ROAD);
-        List<Location> expected = new ArrayList<>(List.of(location1, location2));
-        List<Location> actual = player.getRoadLocations();
-        assertEquals(expected, actual);
+    public void getRoadLocations_playerHasTwoRoads_returnListOfTwoEdges() {
+        Edge edge1 = board.getEdges().get(0);
+        Edge edge2 = board.getEdges().get(1);
+
+        player.addRoad(edge1);
+        player.addRoad(edge2);
+
+        List<Edge> expected = List.of(edge1, edge2);
+        List<Edge> actual = player.getRoadLocations();
+
+        assertEquals(expected.size(), actual.size());
+        assertTrue(actual.containsAll(expected));
     }
 
     // TC46
     @Test
-    public void addIntersection_validLocationAndRoad_updatesPlayer() {
-        Location location = EasyMock.createMock(Location.class);
+    public void addRoad_validEdge_updatesPlayer() {
+        Edge edge = board.getEdges().get(0);
 
-        player.addIntersection(location, Building.ROAD);
+        player.addRoad(edge);
 
         assertEquals(1, player.getRoadCount());
-        assertTrue(player.getRoadLocations().contains(location));
+        assertTrue(player.getRoadLocations().contains(edge));
     }
 
     // TC47

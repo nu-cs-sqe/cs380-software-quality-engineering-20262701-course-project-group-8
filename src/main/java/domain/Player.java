@@ -97,11 +97,11 @@ public class Player {
     }
 
     public int getRoadCount() {
-        return intersections.getBuildingCount(Building.ROAD);
+        return intersections.getRoadCount();
     }
 
-    public List<Location> getRoadLocations() {
-        return intersections.getBuildingLocations(Building.ROAD);
+    public List<Edge> getRoadLocations() {
+        return intersections.getRoadLocations();
     }
 
     public void addIntersection(Location location, Building building) {

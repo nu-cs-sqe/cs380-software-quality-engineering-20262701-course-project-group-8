@@ -283,16 +283,16 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
 | Test Case 40 | Player owns 0 roads | 0 | :white_check_mark: |
-| Test Case 41 | Player owns 1 road | 1 | :arrows_counterclockwise: |
-| Test Case 42 | Player owns 15 distinct roads | 15 | :arrows_counterclockwise: |
+| Test Case 41 | Player owns 1 road | 1 | :white_check_mark: |
+| Test Case 42 | Player owns 15 distinct roads | 15 | :white_check_mark: |
 
 ### Method under test: `getRoadLocations()`
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| Test Case 43 | Player owns 0 roads | Empty `List<Edge>` | :arrows_counterclockwise: |
-| Test Case 44 | Player owns 1 road | List containing its edge | :arrows_counterclockwise: |
-| Test Case 45 | Player owns 2 distinct roads | List containing both edges, regardless of order | :arrows_counterclockwise: |
+| Test Case 43 | Player owns 0 roads | Empty `List<Edge>` | :white_check_mark: |
+| Test Case 44 | Player owns 1 road | List containing its edge | :white_check_mark: |
+| Test Case 45 | Player owns 2 distinct roads | List containing both edges, regardless of order | :white_check_mark: |
 
 ### Method under test: `addIntersection(Vertex vertex, Building building)`
 
@@ -309,7 +309,7 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| Test Case 46 | Valid edge, no prior road | Player owns one road at the supplied edge | :arrows_counterclockwise: |
+| Test Case 46 | Valid edge, no prior road | Player owns one road at the supplied edge | :white_check_mark: |
 | Test Case 47 | `edge = null` | `NullPointerException` | :white_check_mark: |
 | Test Case 54 | Same edge added twice | Road count remains 1 | :x: |
 
