@@ -4,11 +4,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import org.easymock.EasyMock;
 
 public class PlayerTest {
     private Player player;
@@ -194,9 +192,12 @@ public class PlayerTest {
 
     // TC21
     @Test
-    public void getResourceCount_resourceIsBrick_playerHasZeroBrickInSupply_returnZero() {
-        int expected = 0;
+    public void getResourceCount_playerHasOneBrick_returnOne() {
+        player.addResource(ResourceType.BRICK, 1);
+
+        int expected = 1;
         int actual = player.getResourceCount(ResourceType.BRICK);
+
         assertEquals(expected, actual);
     }
 
@@ -267,60 +268,63 @@ public class PlayerTest {
     // TC29
     @Test
     public void getCityCount_playerHasOneCity_returnOne() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.CITY);
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.CITY);
+
         int expected = 1;
         int actual = player.getCityCount();
+
         assertEquals(expected, actual);
     }
 
     // TC30
     @Test
     public void getCityCount_playerHasFourCities_returnFour() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
-        Location location3 = EasyMock.createMock(Location.class);
-        Location location4 = EasyMock.createMock(Location.class);
-
-        player.addIntersection(location1, Building.CITY);
-        player.addIntersection(location2, Building.CITY);
-        player.addIntersection(location3, Building.CITY);
-        player.addIntersection(location4, Building.CITY);
+        for (int i = 0; i < 4; i++) {
+            Vertex vertex = board.getVertices().get(i);
+            player.addIntersection(vertex, Building.CITY);
+        }
 
         int expected = 4;
         int actual = player.getCityCount();
+
         assertEquals(expected, actual);
     }
 
     // TC31
     @Test
     public void getCityLocations_playerHasZeroCities_returnEmptyList() {
-        List<Location> actual = player.getCityLocations();
+        List<Vertex> actual = player.getCityLocations();
+
         assertTrue(actual.isEmpty());
     }
 
     // TC32
     @Test
-    public void getCityLocations_playerHasOneCity_returnListConsistingOfOneCity() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.CITY);
-        List<Location> expected = new ArrayList<>(List.of(location));
-        List<Location> actual = player.getCityLocations();
+    public void getCityLocations_playerHasOneCity_returnListOfOneVertex() {
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.CITY);
+
+        List<Vertex> expected = List.of(vertex);
+        List<Vertex> actual = player.getCityLocations();
+
         assertEquals(expected, actual);
     }
 
     // TC33
     @Test
-    public void getCityLocations_playerHasTwoCities_returnListOfTwoElements() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
+    public void getCityLocations_playerHasTwoCities_returnListOfTwoVertices() {
+        Vertex vertex1 = board.getVertices().get(0);
+        Vertex vertex2 = board.getVertices().get(1);
 
-        player.addIntersection(location1, Building.CITY);
-        player.addIntersection(location2, Building.CITY);
+        player.addIntersection(vertex1, Building.CITY);
+        player.addIntersection(vertex2, Building.CITY);
 
-        List<Location> expected = new ArrayList<>(List.of(location1, location2));
-        List<Location> actual = player.getCityLocations();
-        assertEquals(expected, actual);
+        List<Vertex> expected = List.of(vertex1, vertex2);
+        List<Vertex> actual = player.getCityLocations();
+
+        assertEquals(expected.size(), actual.size());
+        assertTrue(actual.containsAll(expected));
     }
 
     // TC34
@@ -334,59 +338,63 @@ public class PlayerTest {
     // TC35
     @Test
     public void getSettlementCount_playerHasOneSettlement_returnOne() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.SETTLEMENT);
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.SETTLEMENT);
+
         int expected = 1;
         int actual = player.getSettlementCount();
+
         assertEquals(expected, actual);
     }
 
     // TC36
     @Test
     public void getSettlementCount_playerHasFiveSettlements_returnFive() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
-        Location location3 = EasyMock.createMock(Location.class);
-        Location location4 = EasyMock.createMock(Location.class);
-        Location location5 = EasyMock.createMock(Location.class);
-        player.addIntersection(location1, Building.SETTLEMENT);
-        player.addIntersection(location2, Building.SETTLEMENT);
-        player.addIntersection(location3, Building.SETTLEMENT);
-        player.addIntersection(location4, Building.SETTLEMENT);
-        player.addIntersection(location5, Building.SETTLEMENT);
+        for (int i = 0; i < 5; i++) {
+            Vertex vertex = board.getVertices().get(i);
+            player.addIntersection(vertex, Building.SETTLEMENT);
+        }
+
         int expected = 5;
         int actual = player.getSettlementCount();
+
         assertEquals(expected, actual);
     }
 
     // TC37
     @Test
     public void getSettlementLocations_playerHasZeroSettlements_returnEmptyList() {
-        List<Location> actual = player.getSettlementLocations();
+        List<Vertex> actual = player.getSettlementLocations();
+
         assertTrue(actual.isEmpty());
     }
 
     // TC38
     @Test
-    public void getSettlementLocations_playerHasOneSettlement_returnListOfOneLocation() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.SETTLEMENT);
-        List<Location> expected = new ArrayList<>(List.of(location));
-        List<Location> actual = player.getSettlementLocations();
-        assertEquals(expected, actual);
+    public void getSettlementLocations_playerHasOneSettlement_returnListOfOneVertex() {
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.SETTLEMENT);
 
+        List<Vertex> expected = List.of(vertex);
+        List<Vertex> actual = player.getSettlementLocations();
+
+        assertEquals(expected, actual);
     }
 
     // TC39
     @Test
-    public void getSettlementLocations_playerHasTwoSettlements_returnListOfTwoLocations() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
-        player.addIntersection(location1, Building.SETTLEMENT);
-        player.addIntersection(location2, Building.SETTLEMENT);
-        List<Location> expected = new ArrayList<>(List.of(location1, location2));
-        List<Location> actual = player.getSettlementLocations();
-        assertEquals(expected, actual);
+    public void getSettlementLocations_playerHasTwoSettlements_returnListOfTwoVertices() {
+        Vertex vertex1 = board.getVertices().get(0);
+        Vertex vertex2 = board.getVertices().get(1);
+
+        player.addIntersection(vertex1, Building.SETTLEMENT);
+        player.addIntersection(vertex2, Building.SETTLEMENT);
+
+        List<Vertex> expected = List.of(vertex1, vertex2);
+        List<Vertex> actual = player.getSettlementLocations();
+
+        assertEquals(expected.size(), actual.size());
+        assertTrue(actual.containsAll(expected));
     }
 
     // TC40
@@ -400,39 +408,18 @@ public class PlayerTest {
     // TC41
     @Test
     public void getRoadCount_playerHasOneRoad_returnOne() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.ROAD);
-        int expected = 1;
-        int actual = player.getRoadCount();
-        assertEquals(expected, actual);
+        Edge edge = board.getEdges().get(0);
+        player.addRoad(edge);
+
+        assertEquals(1, player.getRoadCount());
     }
 
     // TC42
     @Test
     public void getRoadCount_playerHas15Roads_return15() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
-        Location location3 = EasyMock.createMock(Location.class);
-        Location location4 = EasyMock.createMock(Location.class);
-        Location location5 = EasyMock.createMock(Location.class);
-        Location location6 = EasyMock.createMock(Location.class);
-        Location location7 = EasyMock.createMock(Location.class);
-        Location location8 = EasyMock.createMock(Location.class);
-        Location location9 = EasyMock.createMock(Location.class);
-        Location location10 = EasyMock.createMock(Location.class);
-        Location location11 = EasyMock.createMock(Location.class);
-        Location location12 = EasyMock.createMock(Location.class);
-        Location location13 = EasyMock.createMock(Location.class);
-        Location location14 = EasyMock.createMock(Location.class);
-        Location location15 = EasyMock.createMock(Location.class);
-        List<Location> roadLocations = List.of(
-            location1, location2, location3, location4, location5,
-            location6, location7, location8, location9, location10,
-            location11, location12, location13, location14, location15
-        );
-
-        for (Location location : roadLocations) {
-            player.addIntersection(location, Building.ROAD);
+        for (int i = 0; i < 15; i++) {
+            Edge edge = board.getEdges().get(i);
+            player.addRoad(edge);
         }
 
         int expected = 15;
@@ -444,60 +431,198 @@ public class PlayerTest {
     // TC43
     @Test
     public void getRoadLocations_playerHasZeroRoads_returnEmptyList() {
-        List<Location> actual = player.getRoadLocations();
+        List<Edge> actual = player.getRoadLocations();
         assertTrue(actual.isEmpty());
     }
 
     // TC44
     @Test
-    public void getRoadLocations_playerHasOneRoad_returnListOfOneLocation() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.ROAD);
-        List<Location> expected = new ArrayList<>(List.of(location));
-        List<Location> actual = player.getRoadLocations();
+    public void getRoadLocations_playerHasOneRoad_returnListOfOneEdge() {
+        Edge edge = board.getEdges().get(0);
+        player.addRoad(edge);
+
+        List<Edge> expected = List.of(edge);
+        List<Edge> actual = player.getRoadLocations();
+
         assertEquals(expected, actual);
     }
 
     // TC45
     @Test
-    public void getRoadLocations_playerHasTwoRoads_returnListOfTwoLocations() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
-        player.addIntersection(location1, Building.ROAD);
-        player.addIntersection(location2, Building.ROAD);
-        List<Location> expected = new ArrayList<>(List.of(location1, location2));
-        List<Location> actual = player.getRoadLocations();
-        assertEquals(expected, actual);
+    public void getRoadLocations_playerHasTwoRoads_returnListOfTwoEdges() {
+        Edge edge1 = board.getEdges().get(0);
+        Edge edge2 = board.getEdges().get(1);
+
+        player.addRoad(edge1);
+        player.addRoad(edge2);
+
+        List<Edge> expected = List.of(edge1, edge2);
+        List<Edge> actual = player.getRoadLocations();
+
+        assertEquals(expected.size(), actual.size());
+        assertTrue(actual.containsAll(expected));
     }
 
     // TC46
     @Test
-    public void addIntersection_validLocationAndRoad_updatesPlayer() {
-        Location location = EasyMock.createMock(Location.class);
+    public void addRoad_validEdge_updatesPlayer() {
+        Edge edge = board.getEdges().get(0);
 
-        player.addIntersection(location, Building.ROAD);
+        player.addRoad(edge);
 
         assertEquals(1, player.getRoadCount());
-        assertTrue(player.getRoadLocations().contains(location));
+        assertTrue(player.getRoadLocations().contains(edge));
     }
 
     // TC47
     @Test
-    public void addIntersection_nullLocation_throwsNullPointerException() {
+    public void addRoad_edgeIsNull_throwsNullPointerException() {
         assertThrows(
             NullPointerException.class,
-            () -> player.addIntersection(null, Building.ROAD)
+            () -> player.addRoad(null)
         );
     }
 
     // TC48
     @Test
     public void addIntersection_nullBuilding_throwsNullPointerException() {
-        Location location = EasyMock.createMock(Location.class);
+        Vertex vertex = board.getVertices().get(0);
 
         assertThrows(
             NullPointerException.class,
-            () -> player.addIntersection(location, null)
+            () -> player.addIntersection(vertex, null)
         );
+    }
+
+    // TC49
+    @Test
+    public void addIntersection_validVertexAndCity_updatesPlayer() {
+        Vertex vertex = board.getVertices().get(0);
+
+        player.addIntersection(vertex, Building.CITY);
+
+        assertEquals(1, player.getCityCount());
+        assertEquals(List.of(vertex), player.getCityLocations());
+    }
+
+    // TC50
+    @Test
+    public void addIntersection_validVertexAndSettlement_updatesPlayer() {
+        Vertex vertex = board.getVertices().get(0);
+
+        player.addIntersection(vertex, Building.SETTLEMENT);
+
+        assertEquals(1, player.getSettlementCount());
+        assertEquals(List.of(vertex), player.getSettlementLocations());
+    }
+
+    // TC51
+    @Test
+    public void addIntersection_nullVertex_throwsNullPointerException() {
+        assertThrows(
+            NullPointerException.class,
+            () -> player.addIntersection(null, Building.CITY)
+        );
+    }
+
+    // TC52
+    @Test
+    public void addIntersection_buildingIsRoad_throwsIllegalArgumentException() {
+        Vertex vertex = board.getVertices().get(0);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> player.addIntersection(vertex, Building.ROAD)
+        );
+    }
+
+    // TC53
+    @Test
+    public void addIntersection_vertexHasSettlement_upgradeToCity() {
+        Vertex vertex = board.getVertices().get(0);
+
+        player.addIntersection(vertex, Building.SETTLEMENT);
+        player.addIntersection(vertex, Building.CITY);
+
+        assertEquals(0, player.getSettlementCount());
+        assertEquals(1, player.getCityCount());
+
+        assertTrue(player.getSettlementLocations().isEmpty());
+        assertEquals(List.of(vertex), player.getCityLocations());
+    }
+
+    // TC54
+    @Test
+    public void addRoad_sameEdgeAddedTwice_roadCountRemainsOne() {
+        Edge edge = board.getEdges().get(0);
+
+        player.addRoad(edge);
+        player.addRoad(edge);
+
+        int expected = 1;
+        int actual = player.getRoadCount();
+
+        assertEquals(expected, actual);
+        assertEquals(List.of(edge), player.getRoadLocations());
+    }
+
+    // TC55
+    @Test
+    public void constructor_twoPlayers_buildingOwnershipIsIndependent() {
+        Player secondPlayer = new Player("Bob", PlayerColor.BLUE);
+
+        Vertex vertex = board.getVertices().get(0);
+        Edge edge = board.getEdges().get(0);
+
+        player.addIntersection(vertex, Building.CITY);
+        player.addRoad(edge);
+
+        assertEquals(1, player.getCityCount());
+        assertEquals(1, player.getRoadCount());
+
+        assertEquals(0, secondPlayer.getCityCount());
+        assertEquals(0, secondPlayer.getRoadCount());
+
+        assertTrue(secondPlayer.getCityLocations().isEmpty());
+        assertTrue(secondPlayer.getRoadLocations().isEmpty());
+    }
+
+    // TC56
+    @Test
+    public void getCityLocations_modifyReturnedList_doesNotModifyPlayer() {
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.CITY);
+
+        List<Vertex> locations = player.getCityLocations();
+        locations.clear();
+
+        assertEquals(1, player.getCityCount());
+        assertEquals(List.of(vertex), player.getCityLocations());
+    }
+
+    // TC57
+    @Test
+    public void getSettlementLocations_modifyReturnedList_doesNotModifyPlayer() {
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.SETTLEMENT);
+
+        List<Vertex> locations = player.getSettlementLocations();
+        locations.clear();
+
+        assertEquals(1, player.getSettlementCount());
+        assertEquals(List.of(vertex), player.getSettlementLocations());
+    }
+   
+    // TC58
+    @Test
+    public void getRoadLocations_modifyReturnedList_doesNotModifyPlayer() {
+        Edge edge = board.getEdges().get(0);
+        player.addRoad(edge);
+
+        List<Edge> locations = player.getRoadLocations();
+        locations.clear();
+
+        assertEquals(1, player.getRoadCount());
+        assertEquals(List.of(edge), player.getRoadLocations());
     }
 }

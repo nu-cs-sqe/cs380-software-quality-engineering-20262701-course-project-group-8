@@ -7,157 +7,178 @@ public class Player {
     public Player(String name, PlayerColor color);
     public String getName();
     public PlayerColor getColor();
-    public void addResource(Resource resource, int amount);
-    public void removeResource(Resource resource, int amount);
-    public int getResourceCount(Resource resource);
+    public void addResource(ResourceType resource, int amount);
+    public void removeResource(ResourceType resource, int amount);
+    public int getResourceCount(ResourceType resource);
     public void addVictoryPoints(int points);
     public int getVictoryPoints();
     public int getCityCount();
-    public List<Location> getCityLocations();
+    public List<Vertex> getCityLocations();
     public int getSettlementCount();
-    public List<Location> getSettlementLocations();
+    public List<Vertex> getSettlementLocations();
     public int getRoadCount();
-    public List<Location> getRoadLocations();
-    public void addIntersection(Location location, Building building);
+    public List<Edge> getRoadLocations();
+    public void addIntersection(Vertex vertex, Building building);
+    public void addRoad(Edge edge);
 }
 ```
 
-- `Player(String name, PlayerColor color)` creates a player with a non-null, non-blank name and valid player color. Rejects `null` with `NullPointerException` and blank names with `IllegalArgumentException`.
-- `getName()` returns the player's name.
-- `getColor()` returns the player's color.
-- `addResource(Resource resource, int amount)` adds resources to the player's inventory. Rejects null resources with `NullPointerException` and nonpositive amounts with `IllegalArgumentException`.
-- `removeResource(Resource resource, int amount)` removes resources from the player's inventory. Rejects null resources with `NullPointerException`, nonpositive amounts with `IllegalArgumentException`, and insufficient resources with `IllegalStateException`.
-- `getResourceCount(Resource resource)` returns the quantity of a specified resource. Rejects null resources with `NullPointerException`.
+- `Player(String name, PlayerColor color)` constructs a player with the supplied name and color. Rejects null names and colors with `NullPointerException`.
+- `getName()` and `getColor()` return the stored name and color.
+- `addResource(ResourceType resource, int amount)` adds resources. Rejects null resources with `NullPointerException` and nonpositive amounts with `IllegalArgumentException`.
+- `removeResource(ResourceType resource, int amount)` removes resources. Rejects null resources with `NullPointerException`, nonpositive amounts with `IllegalArgumentException`, and insufficient resources with `IllegalStateException`.
+- `getResourceCount(ResourceType resource)` returns the number of resources of the specified type. Rejects null resources with `NullPointerException`.
 - `addVictoryPoints(int points)` increases the player's victory points. Rejects nonpositive amounts with `IllegalArgumentException`.
-- `getVictoryPoints()` returns the player's current victory points.
-- `getCityCount()` returns the number of cities owned by the player.
-- `getCityLocations()` returns an array containing the locations of all cities owned by the player.
-- `getSettlementCount()` returns the number of settlements owned by the player.
-- `getSettlementLocations()` returns an array containing the locations of all settlements owned by the player.
-- `getRoadCount()` returns the number of roads owned by the player.
-- `getRoadLocations()` returns an array containing the locations of all roads owned by the player.
-- `addIntersection(Location location, Building building)` adds the specified building to the player's intersections without exposing the mutable `Intersections` object. Rejects null locations and null buildings with `NullPointerException`.
+- `getVictoryPoints()` returns the current victory point total.
+- `getCityCount()` and `getSettlementCount()` return the number of cities and settlements owned by the player, respectively.
+- `getCityLocations()` and `getSettlementLocations()` return defensive copies of lists of vertices occupied by the player's cities and settlements, respectively. An empty list is returned if no matching buildings exist.
+- `getRoadCount()` returns the number of unique roads owned by the player.
+- `getRoadLocations()` returns a defensive copy of the list of edges occupied by the player's roads, or an empty list if none exist.
+- `addIntersection(Vertex vertex, Building building)` delegates to `Intersections` to associate a city or settlement with a vertex. Rejects null vertices and buildings with `NullPointerException` and `Building.ROAD` with `IllegalArgumentException`. A building at the same vertex is replaced rather than counted twice.
+- `addRoad(Edge edge)` delegates to `Intersections` to record a road. Rejects null edges with `NullPointerException`. Duplicate edges do not increase the road count.
 
 ## Current Project Assumptions
 
-- Each player has a name and a color.
-- `PlayerColor` is an enum representing available player colors.
-- `Resource` is an enum containing `BRICK`, `LUMBER`, `ORE`, `GRAIN`, and `WOOL`.
-- Players initially have 0 resources and 0 victory points.
-- Players initially own 0 cities, settlements, and roads.
-- Resource quantities, victory points, and building counts cannot be negative.
-- Resource additions and victory-point additions cannot cause integer overflow.
-- A player cannot spend more resources than they own.
-- A player wins upon reaching 10 victory points, but 10 is not a maximum score.
-- Each player can own at most 4 cities, 5 settlements, and 15 roads, based on standard Catan piece supplies.
-- Each owned city, settlement, and road has a corresponding `Location` representation.
-- Location arrays are empty when the player owns no structures of that type.
-- Location arrays never return `null`.
-- The order of locations in the arrays is unspecified.
+- Each player owns an independent `ResourceHand` and `Intersections` instance.
+- `PlayerColor` and `ResourceType` are enums.
+- Players initially own zero resources, victory points, cities, settlements, and roads.
+- Settlements and cities occupy `Vertex` objects; roads occupy `Edge` objects. `Board` manages topology.
+- `Intersections` is responsible for building storage, counts, duplicate handling, and argument validation for building operations.
+- Player placement methods track ownership; board membership, inter-player occupancy conflicts, placement legality, resource costs, and piece limits are outside this refactor.
+- The legal piece-supply boundaries are 0–4 cities, 0–5 settlements, and 0–15 roads. They are not upper limits enforced by `Player` or `Intersections` in this design.
+- Returned location lists are non-null defensive copies. Their order is unspecified.
+- Replacing a settlement with a city at the same vertex changes ownership counts but does not itself award victory points or charge resources.
+- Ten victory points is a winning threshold, not a maximum score.
+- Resource and point tests assume arithmetic stays within the representable integer range. Blank-name validation and overflow handling appeared in the previous BVA but are not established by the current `Player` implementation; retain them as separate follow-up requirements rather than implementing them during this coordinate migration.
 
-## Step 1–3: Analysis
+## Step 1-3: Analysis
 
 ### Method: `Player(String name, PlayerColor color)`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `name` | Pointer / String | `null`, empty, blank, valid non-blank |
-| Input | `color` | Pointer | `null`, valid non-null |
-| Output | Player construction or exception | Cases | Player created, `NullPointerException`, `IllegalArgumentException` |
+| Input | `name` | Pointer / String | `null`, non-null (blank-name behavior deferred) |
+| Input | `color` | Pointer | `null`, non-null |
+| Output | Player construction or exception | Cases | Player created, `NullPointerException` |
 
 ### Method: `getName()`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Output | Player's name | String | Valid non-blank name |
+| Output | Player's name | String | Stored name |
 
 ### Method: `getColor()`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Output | Player's color | Cases | Valid `PlayerColor` enum constant |
+| Output | Player's color | Enumeration | Stored `PlayerColor` |
 
-### Method: `addResource(Resource resource, int amount)`
-
-| | Description | Category | Boundary Values |
-|---|---|---|---|
-| Input | `resource` | Pointer | `null`, valid non-null |
-| Input | `amount` | Number | [1, Integer.MAX_VALUE] |
-| Output | Resource inventory updated or exception | Cases | Resources added, `NullPointerException`, `IllegalArgumentException`, overflow exception |
-
-### Method: `removeResource(Resource resource, int amount)`
+### Method: `addResource(ResourceType resource, int amount)`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `resource` | Pointer | `null`, valid non-null |
-| Input | `amount` | Number | [1, current resource count] |
-| Output | Resource inventory updated or exception | Cases | Resources removed, `NullPointerException`, `IllegalArgumentException`, `IllegalStateException` |
+| Input | `resource` | Pointer / Enumeration | `null`, non-null resource type |
+| Input | `amount` | Integer | -1, 0, 1 (overflow deferred) |
+| Input | Current quantity | Integer | 0, 1, multiple |
+| Output | Inventory update or exception | Cases | Resources added, `NullPointerException`, `IllegalArgumentException` |
 
-### Method: `getResourceCount(Resource resource)`
+### Method: `removeResource(ResourceType resource, int amount)`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `resource` | Pointer | `null`, valid non-null |
-| Output | Quantity of specified resource | Number / Cases | [0, Integer.MAX_VALUE], `NullPointerException` |
+| Input | `resource` | Pointer / Enumeration | `null`, non-null resource type |
+| Input | `amount` | Integer | -1, 0, 1, current quantity, current quantity + 1 |
+| Output | Inventory update or exception | Cases | Resources removed, `NullPointerException`, `IllegalArgumentException`, `IllegalStateException` |
+
+### Method: `getResourceCount(ResourceType resource)`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `resource` | Pointer / Enumeration | `null`, non-null resource type |
+| Output | Resource quantity or exception | Cases | 0, 1, multiple, `NullPointerException` |
 
 ### Method: `addVictoryPoints(int points)`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `points` | Number | [1, Integer.MAX_VALUE] |
-| Output | Victory points updated or exception | Cases | Points increased, `IllegalArgumentException`, overflow exception |
+| Input | `points` | Integer | -1, 0, 1 (overflow deferred) |
+| Input | Current points | Integer | 0, 9, 10 (winning threshold) |
+| Output | Points updated or exception | Cases | Points increased, `IllegalArgumentException` |
 
 ### Method: `getVictoryPoints()`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Output | Current victory point total | Number | [0, Integer.MAX_VALUE] |
+| Output | Victory point total | Integer | 0, 10 (winning threshold) |
 
 ### Method: `getCityCount()`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Output | Number of cities owned by the player | Number | [0, 4] |
+| Input | Number of owned cities | Legal-state interval [0, 4] | 0, 1, 4 |
+| Output | Number of cities | Integer | 0, 1, 4 |
 
 ### Method: `getCityLocations()`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Output | Array of locations containing the player's cities | Collection | Empty array, one location, multiple locations |
+| Input | Number of owned cities | Integer | 0, 1, multiple |
+| Output | City vertices | Collection | Empty `List<Vertex>`, singleton list, multiple vertices |
 
 ### Method: `getSettlementCount()`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Output | Number of settlements owned by the player | Number | [0, 5] |
+| Input | Number of owned settlements | Legal-state interval [0, 5] | 0, 1, 5 |
+| Output | Number of settlements | Integer | 0, 1, 5 |
 
 ### Method: `getSettlementLocations()`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Output | Array of locations containing the player's settlements | Collection | Empty array, one location, multiple locations |
+| Input | Number of owned settlements | Integer | 0, 1, multiple |
+| Output | Settlement vertices | Collection | Empty `List<Vertex>`, singleton list, multiple vertices |
 
 ### Method: `getRoadCount()`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Output | Number of roads owned by the player | Number | [0, 15] |
+| Input | Number of owned roads | Legal-state interval [0, 15] | 0, 1, 15 |
+| Output | Number of unique roads | Integer | 0, 1, 15 |
 
 ### Method: `getRoadLocations()`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Output | Array of locations containing the player's roads | Collection | Empty array, one location, multiple locations |
+| Input | Number of owned roads | Integer | 0, 1, multiple |
+| Output | Road edges | Collection | Empty `List<Edge>`, singleton list, multiple edges |
 
-### Method: `addIntersection(Location location, Building building)`
+### Method: `addIntersection(Vertex vertex, Building building)`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `location` | Pointer | `null`, valid non-null `Location` |
-| Input | `building` | Pointer / enum | `null`, valid `Building` (`ROAD`, `SETTLEMENT`, `CITY`) |
-| Output | Player's intersection data updated or exception | Cases | Building added, `NullPointerException` |
+| Input | `vertex` | Pointer | `null`, non-null |
+| Input | `building` | Pointer / Enumeration | `null`, `CITY`, `SETTLEMENT`, `ROAD` |
+| Input | Vertex occupancy | Cases | Unoccupied, occupied by a settlement before city upgrade |
+| Output | Ownership updated or exception | Cases | Building added or replaced, `NullPointerException`, `IllegalArgumentException` |
+
+### Method: `addRoad(Edge edge)`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `edge` | Pointer | `null`, non-null |
+| Input | Edge ownership | Cases | Unoccupied by player, already owned by player |
+| Output | Ownership updated or exception | Cases | Road added, duplicate ignored, `NullPointerException` |
 
 ## Step 4: Test Cases
+
+### Implementation Status
+
+- :white_check_mark: Existing test present on `main` and unchanged by the coordinate migration (not a claim that it was rerun).
+- :arrows_counterclockwise: Existing test requiring migration, correction, or verification against changed production code.
+- :x: New test not yet implemented.
+
+The original test numbers are retained. TC 2–3 were absent from the existing test suite and remain reserved. TC 46–47 migrate from road placement via `addIntersection` to `addRoad`.
 
 ### Method under test: `Player(String name, PlayerColor color)`
 
@@ -166,6 +187,7 @@ public class Player {
 | Test Case 1 | `name = null`, `color = RED` | `NullPointerException` | :white_check_mark: |
 | Test Case 4 | `name = "Alice"`, `color = null` | `NullPointerException` | :white_check_mark: |
 | Test Case 5 | `name = "Alice"`, `color = RED` | Player created successfully | :white_check_mark: |
+| Test Case 55 | Two players exist; first player receives a city and a road | Second player's building and road collections remain empty | :white_check_mark: |
 
 ### Method under test: `getName()`
 
@@ -179,34 +201,34 @@ public class Player {
 |---|---|---|---|
 | Test Case 7 | Player constructed with color `RED` | `PlayerColor.RED` | :white_check_mark: |
 
-### Method under test: `addResource(Resource resource, int amount)`
+### Method under test: `addResource(ResourceType resource, int amount)`
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
 | Test Case 8 | `resource = null`, `amount = 1` | `NullPointerException` | :white_check_mark: |
 | Test Case 9 | `resource = WOOL`, `amount = -1` | `IllegalArgumentException` | :white_check_mark: |
 | Test Case 10 | `resource = WOOL`, `amount = 0` | `IllegalArgumentException` | :white_check_mark: |
-| Test Case 11 | resource = WOOL, amount = 1, Player has 0 wool | Wool quantity becomes 1 | :white_check_mark: |
-| Test Case 12 | resource = WOOL, amount = 1, Player has 1 wool | Wool quantity becomes 2 | :white_check_mark: |
+| Test Case 11 | Player has 0 wool; add 1 wool | Wool quantity becomes 1 | :white_check_mark: |
+| Test Case 12 | Player has 1 wool; add 1 wool | Wool quantity becomes 2 | :white_check_mark: |
 
-### Method under test: `removeResource(Resource resource, int amount)`
+### Method under test: `removeResource(ResourceType resource, int amount)`
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
 | Test Case 13 | `resource = null`, `amount = 1` | `NullPointerException` | :white_check_mark: |
-| Test Case 14 | resource = WOOL, amount = -1, Player has 2 wool | `IllegalArgumentException` | :white_check_mark: |
-| Test Case 15 | resource = WOOL, amount = 0, Player has 2 wool| `IllegalArgumentException` | :white_check_mark: |
-| Test Case 16 | resource = WOOL, amount = 1, Player has 2 wool | Wool quantity becomes 1 | :white_check_mark: |
-| Test Case 17 | resource = WOOL, amount = 2, Player has 2 wool| Wool quantity becomes 0 | :white_check_mark: |
-| Test Case 18 | resource = WOOL, amount = 3, Player has 2 wool| `IllegalStateException` | :white_check_mark: |
+| Test Case 14 | Player has 2 wool; remove -1 wool | `IllegalArgumentException` | :white_check_mark: |
+| Test Case 15 | Player has 2 wool; remove 0 wool | `IllegalArgumentException` | :white_check_mark: |
+| Test Case 16 | Player has 2 wool; remove 1 wool | Wool quantity becomes 1 | :white_check_mark: |
+| Test Case 17 | Player has 2 wool; remove 2 wool | Wool quantity becomes 0 | :white_check_mark: |
+| Test Case 18 | Player has 2 wool; remove 3 wool | `IllegalStateException` | :white_check_mark: |
 
-### Method under test: `getResourceCount(Resource resource)`
+### Method under test: `getResourceCount(ResourceType resource)`
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
 | Test Case 19 | `resource = null` | `NullPointerException` | :white_check_mark: |
-| Test Case 20 | resource = BRICK, Player has 0 brick | 0 | :white_check_mark: |
-| Test Case 21 | resource = BRICK, Player has 1 brick | 1 | :white_check_mark: |
+| Test Case 20 | Player has 0 brick; request `BRICK` | 0 | :white_check_mark: |
+| Test Case 21 | Player has 1 brick; request `BRICK` | 1 | :white_check_mark: |
 
 ### Method under test: `addVictoryPoints(int points)`
 
@@ -214,7 +236,7 @@ public class Player {
 |---|---|---|---|
 | Test Case 22 | `points = -1`, current points = 0 | `IllegalArgumentException` | :white_check_mark: |
 | Test Case 23 | `points = 0`, current points = 0 | `IllegalArgumentException` | :white_check_mark: |
-| Test Case 24 | `points = 1`, Player has 0 victory points| Victory points become 1 | :white_check_mark: |
+| Test Case 24 | `points = 1`, current points = 0 | Victory points become 1 | :white_check_mark: |
 | Test Case 25 | `points = 1`, current points = 9 | Victory points become 10 | :white_check_mark: |
 
 ### Method under test: `getVictoryPoints()`
@@ -230,15 +252,15 @@ public class Player {
 |---|---|---|---|
 | Test Case 28 | Player owns 0 cities | 0 | :white_check_mark: |
 | Test Case 29 | Player owns 1 city | 1 | :white_check_mark: |
-| Test Case 30 | Player owns 4 cities | 4 | :white_check_mark: |
+| Test Case 30 | Player owns 4 cities at distinct vertices | 4 | :white_check_mark: |
 
 ### Method under test: `getCityLocations()`
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| Test Case 31 | Player owns 0 cities | Empty `Location[]` | :white_check_mark: |
-| Test Case 32 | Player owns 1 city | Array containing one location | :white_check_mark: |
-| Test Case 33 | Player owns 2 cities | Array containing both locations | :white_check_mark: |
+| Test Case 31 | Player owns 0 cities | Empty `List<Vertex>` | :white_check_mark: |
+| Test Case 32 | Player owns 1 city | List containing its vertex | :white_check_mark: |
+| Test Case 33 | Player owns 2 cities at distinct vertices | List containing both vertices, regardless of order | :white_check_mark: |
 
 ### Method under test: `getSettlementCount()`
 
@@ -246,15 +268,15 @@ public class Player {
 |---|---|---|---|
 | Test Case 34 | Player owns 0 settlements | 0 | :white_check_mark: |
 | Test Case 35 | Player owns 1 settlement | 1 | :white_check_mark: |
-| Test Case 36 | Player owns 5 settlements | 5 | :white_check_mark: |
+| Test Case 36 | Player owns 5 settlements at distinct vertices | 5 | :white_check_mark: |
 
 ### Method under test: `getSettlementLocations()`
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| Test Case 37 | Player owns 0 settlements | Empty `Location[]` | :white_check_mark: |
-| Test Case 38 | Player owns 1 settlement | Array containing one location | :white_check_mark: |
-| Test Case 39 | Player owns 2 settlements| Array containing both locations | :white_check_mark: |
+| Test Case 37 | Player owns 0 settlements | Empty `List<Vertex>` | :white_check_mark: |
+| Test Case 38 | Player owns 1 settlement | List containing its vertex | :white_check_mark: |
+| Test Case 39 | Player owns 2 settlements at distinct vertices | List containing both vertices, regardless of order | :white_check_mark: |
 
 ### Method under test: `getRoadCount()`
 
@@ -262,20 +284,48 @@ public class Player {
 |---|---|---|---|
 | Test Case 40 | Player owns 0 roads | 0 | :white_check_mark: |
 | Test Case 41 | Player owns 1 road | 1 | :white_check_mark: |
-| Test Case 42 | Player owns 15 roads | 15 | :white_check_mark: |
+| Test Case 42 | Player owns 15 distinct roads | 15 | :white_check_mark: |
 
 ### Method under test: `getRoadLocations()`
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| Test Case 43 | Player owns 0 roads | Empty `Location[]` | :white_check_mark: |
-| Test Case 44 | Player owns 1 road at a valid location | Array containing one location | :white_check_mark: |
-| Test Case 45 | Player owns 2 roads at valid locations | Array containing both locations | :white_check_mark: |
+| Test Case 43 | Player owns 0 roads | Empty `List<Edge>` | :white_check_mark: |
+| Test Case 44 | Player owns 1 road | List containing its edge | :white_check_mark: |
+| Test Case 45 | Player owns 2 distinct roads | List containing both edges, regardless of order | :white_check_mark: |
 
-### Method under test: `addIntersection(Location location, Building building)`
+### Method under test: `addIntersection(Vertex vertex, Building building)`
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| Test Case 46 | Valid `Location`, `building = ROAD` | Player has 1 road at the supplied location | :white_check_mark: |
-| Test Case 47 | `location = null`, `building = ROAD` | `NullPointerException` | :white_check_mark: |
-| Test Case 48 | Valid `Location`, `building = null` | `NullPointerException` | :white_check_mark: |
+| Test Case 48 | Non-null vertex, `building = null` | `NullPointerException` | :white_check_mark: |
+| Test Case 49 | Unoccupied vertex, `building = CITY` | Player owns one city at the vertex | :white_check_mark: |
+| Test Case 50 | Unoccupied vertex, `building = SETTLEMENT` | Player owns one settlement at the vertex | :white_check_mark: |
+| Test Case 51 | `vertex = null`, `building = CITY` | `NullPointerException` | :white_check_mark: |
+| Test Case 52 | Non-null vertex, `building = ROAD` | `IllegalArgumentException` | :white_check_mark: |
+| Test Case 53 | Player owns a settlement at a vertex; city added at same vertex | Settlement count becomes 0; city count becomes 1 | :white_check_mark: |
+
+### Method under test: `addRoad(Edge edge)`
+
+| | State of the System | Expected Output | Implemented? |
+|---|---|---|---|
+| Test Case 46 | Valid edge, no prior road | Player owns one road at the supplied edge | :white_check_mark: |
+| Test Case 47 | `edge = null` | `NullPointerException` | :white_check_mark: |
+| Test Case 54 | Same edge added twice | Road count remains 1 | :white_check_mark: |
+
+## Deferred Requirements
+
+- Blank and empty player-name rejection: previously specified, but not implemented by the current constructor. Confirm the requirement separately.
+- Integer overflow behavior for resources and victory points: confirm the intended exception and responsibility before adding dedicated tests.
+- Placement legality and piece-supply enforcement: test in the game/rules layer when those responsibilities are implemented.
+
+This document describes the final public API. Temporary method names used during TDD are not part of the final design.
+
+
+### Encapsulation Tests
+
+| | State of the System | Expected Output | Implemented? |
+|---|---|---|---|
+| Test Case 56 | Player owns one city; caller clears returned city locations list | Player still owns one city at the original vertex | :white_check_mark: |
+| Test Case 57 | Player owns one settlement; caller clears returned settlement locations list | Player still owns one settlement at the original vertex | :white_check_mark: |
+| Test Case 58 | Player owns one road; caller clears returned road locations list | Player still owns one road at the original edge | :white_check_mark: |

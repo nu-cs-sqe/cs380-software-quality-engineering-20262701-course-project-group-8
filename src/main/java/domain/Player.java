@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.Objects;
 
 public class Player {
-    private String name;
-    private PlayerColor color;
-    private ResourceHand resourceHand;
+    private final String name;
+    private final PlayerColor color;
+    private final ResourceHand resourceHand;
     private int victoryPoints;
-    private Intersections intersections;
+    private final Intersections intersections;
     private static final String NAME_CANNOT_BE_NULL_MESSAGE = 
                         "Error: Name cannot be a null value";
     private static final String COLOR_CANNOT_BE_NULL_MESSAGE = 
@@ -72,35 +72,39 @@ public class Player {
         victoryPoints += points;
     }
 
+    public void addRoad(Edge edge) {
+        intersections.addRoad(edge);
+    }
+
     public int getVictoryPoints() {
         return victoryPoints;
     }
     
     public int getCityCount() {
-        return intersections.getBuildingCount(Building.CITY);
+        return intersections.getVertexBuildingCount(Building.CITY);
     }
 
-    public List<Location> getCityLocations() {
-        return intersections.getBuildingLocations(Building.CITY);
+    public List<Vertex> getCityLocations() {
+        return intersections.getVertexBuildingLocations(Building.CITY);
     }
 
     public int getSettlementCount() {
-        return intersections.getBuildingCount(Building.SETTLEMENT);
+        return intersections.getVertexBuildingCount(Building.SETTLEMENT);
     }
 
-    public List<Location> getSettlementLocations() {
-        return intersections.getBuildingLocations(Building.SETTLEMENT);
+    public List<Vertex> getSettlementLocations() {
+        return intersections.getVertexBuildingLocations(Building.SETTLEMENT);
     }
 
     public int getRoadCount() {
-        return intersections.getBuildingCount(Building.ROAD);
+        return intersections.getRoadCount();
     }
 
-    public List<Location> getRoadLocations() {
-        return intersections.getBuildingLocations(Building.ROAD);
+    public List<Edge> getRoadLocations() {
+        return intersections.getRoadLocations();
     }
 
-    public void addIntersection(Location location, Building building) {
-        intersections.addBuilding(location, building);
-    }   
+    public void addIntersection(Vertex vertex, Building building) {
+        intersections.addBuilding(vertex, building);
+    }
 }
