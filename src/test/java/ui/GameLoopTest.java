@@ -465,6 +465,21 @@ public class GameLoopTest {
         }
     }
 
+    // TC44
+    @Test
+    public void runSetup_vertexTouchingOneHex_optionShowsOnlyThatHex() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String block = output.substring(
+            output.indexOf("A, choose a corner for your settlement:"),
+            output.indexOf("A, choose a road:"));
+        assertTrue(block.lines().anyMatch(line -> line.equals("3. FORESTS 3")));
+    }
+
     // TC19
     @Test
     public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {

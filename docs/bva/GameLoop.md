@@ -288,13 +288,13 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 ### Method under test: `describeVertex(Game game, Vertex vertex)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 44 | The vertex touches one hex | The option text contains that terrain and its number | :x: |
-| Test Case 45 | The vertex touches three hexes | The three `TERRAIN number` phrases are joined by `, ` | :x: |
+| Test Case 44 | Same board as Test Case 40; the third listed vertex touches one hex | That option line is exactly `3. FORESTS 3`, with no separator | :white_check_mark: |
+| Test Case 45 | The vertex touches three hexes | The three `TERRAIN number` phrases are joined by `, ` | implemented in Test Case 40 |
 
 ### Method under test: `describeEdge(Game game, Edge edge)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 46 | The edge has two endpoints | The option text contains both endpoint descriptions separated by ` \| ` | :x: |
+| Test Case 46 | The edge has two endpoints | The option text contains both endpoint descriptions separated by ` \| ` | implemented in Test Case 42 |
 
 ### Method under test: `printStatus(Messages messages, Player player)`
 |              | State of the System | Expected output | Implemented? |
