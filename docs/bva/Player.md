@@ -228,7 +228,7 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 |---|---|---|---|
 | Test Case 19 | `resource = null` | `NullPointerException` | :white_check_mark: |
 | Test Case 20 | Player has 0 brick; request `BRICK` | 0 | :white_check_mark: |
-| Test Case 21 | Player has 1 brick; request `BRICK` | 1 | :arrows_counterclockwise: |
+| Test Case 21 | Player has 1 brick; request `BRICK` | 1 | :white_check_mark: |
 
 ### Method under test: `addVictoryPoints(int points)`
 

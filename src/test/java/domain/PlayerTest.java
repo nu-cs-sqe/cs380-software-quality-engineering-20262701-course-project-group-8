@@ -194,9 +194,12 @@ public class PlayerTest {
 
     // TC21
     @Test
-    public void getResourceCount_resourceIsBrick_playerHasZeroBrickInSupply_returnZero() {
-        int expected = 0;
+    public void getResourceCount_playerHasOneBrick_returnOne() {
+        player.addResource(ResourceType.BRICK, 1);
+
+        int expected = 1;
         int actual = player.getResourceCount(ResourceType.BRICK);
+
         assertEquals(expected, actual);
     }
 
