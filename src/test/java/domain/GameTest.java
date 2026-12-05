@@ -650,6 +650,58 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC49
+    @Test
+    public void distributeResources_paysBuildingsOnTheRolledNumberAndSkipsSeven() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex vertex = vertex(0);
+        Edge road = touching(vertex);
+        Hex hex = hex(TerrainType.FORESTS, 8);
+        Hex other = hex(TerrainType.HILLS, 5);
+        List<Vertex> owned = new ArrayList<>();
+        int[] hand = stubHand(alice, ResourceType.LUMBER);
+        stubBoard(board, List.of(vertex), List.of(road), List.of(hex, other));
+        expect(board.getHexes()).andStubReturn(List.of(hex));
+        expect(board.getVerticesAt(hex)).andStubReturn(List.of(vertex));
+        expect(board.getHexesProducingResource(8)).andReturn(List.of(hex));
+        stubLocations(alice, owned);
+        stubLocations(bob, List.of());
+        stubLocations(cara, List.of());
+        recordSettlement(alice, vertex, owned);
+        alice.addRoad(road);
+        expect(bank.hasResource(ResourceType.LUMBER, 1)).andReturn(true);
+        bank.giveResource(ResourceType.LUMBER, 1);
+        expectPayout(alice, ResourceType.LUMBER, hand);
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Hex rolled = producingHex(game);
+        Vertex site = game.getBoard().getVerticesAt(rolled).get(0);
+        game.placeSettlement(site);
+        game.placeRoad(game.legalSetupRoads().get(0));
+        game.completeSetup();
+
+        int before = total(alice);
+        int roll = rolled.getNumberDisc();
+        game.distributeResources(roll);
+        int produced = 0;
+        for (Hex touching : game.getBoard().getHexesAt(site)) {
+            if (touching.producesResource(roll)) {
+                produced++;
+            }
+        }
+
+        assertTrue(produced >= 1);
+        assertEquals(before + produced, total(alice));
+        game.distributeResources(7);
+        assertEquals(before + produced, total(alice));
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();
@@ -705,6 +757,15 @@ public class GameTest {
 
     private static Hex hex(TerrainType type, int number) {
         return new Hex(type, number, new HexCoordinate(0, 0));
+    }
+
+    private static Hex producingHex(Game game) {
+        for (Hex tile : game.getBoard().getHexes()) {
+            if (tile.getTerrainType() != TerrainType.DESERTS && tile.getNumberDisc() != 7) {
+                return tile;
+            }
+        }
+        throw new AssertionError("No producing hex");
     }
 
     private static Vertex producingSite(Game game) {

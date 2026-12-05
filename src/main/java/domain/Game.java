@@ -10,6 +10,7 @@ public final class Game {
     private static final int MAX_PLAYERS = 4;
     private static final int SECOND_SETUP_ROUND = 1;
     private static final int SETUP_ROUNDS = 2;
+    private static final int NO_PRODUCTION_ROLL = 7;
 
     private final List<Player> players;
     private final Board board;
@@ -219,6 +220,38 @@ public final class Game {
     private static boolean touches(Edge edge, Vertex vertex) {
         return edge.getEndpoints().get(0).equals(vertex)
             || edge.getEndpoints().get(1).equals(vertex);
+    }
+
+    public void distributeResources(int roll) {
+        if (roll == NO_PRODUCTION_ROLL) {
+            return;
+        }
+        for (Hex hex : board.getHexesProducingResource(roll)) {
+            payHex(hex);
+        }
+    }
+
+    private void payHex(Hex hex) {
+        ResourceType type = resourceOf(hex.getTerrainType());
+        if (type == null) {
+            return;
+        }
+        for (Vertex vertex : board.getVerticesAt(hex)) {
+            Player owner = ownerOf(vertex);
+            if (owner != null && bank.hasResource(type, 1)) {
+                bank.giveResource(type, 1);
+                owner.addResource(type, 1);
+            }
+        }
+    }
+
+    private Player ownerOf(Vertex vertex) {
+        for (Player player : players) {
+            if (player.getSettlementLocations().contains(vertex)) {
+                return player;
+            }
+        }
+        return null;
     }
 
     public void completeSetup() {
