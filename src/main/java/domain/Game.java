@@ -9,6 +9,7 @@ public final class Game {
     private static final int MIN_PLAYERS = 2;
     private static final int MAX_PLAYERS = 4;
     private static final int SECOND_SETUP_ROUND = 1;
+    private static final int SETUP_ROUNDS = 2;
 
     private final List<Player> players;
     private final Board board;
@@ -100,6 +101,10 @@ public final class Game {
 
     public Player getSetupPlayer() {
         return roundOrder().get(setupIndex);
+    }
+
+    public boolean isSetupFinished() {
+        return phase == GamePhase.SETUP && setupRound >= SETUP_ROUNDS;
     }
 
     public List<Vertex> legalSetupSettlements() {

@@ -612,6 +612,44 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC48
+    @Test
+    public void setup_eachPlayerEndsWithTwoSettlementsTwoRoadsAndTwoPoints() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        List<Player> players = List.of(alice, bob, cara);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Edge road = touching(site);
+        stubBoard(board, List.of(site), List.of(road), List.of());
+        for (Player player : players) {
+            stubLocations(player, List.of());
+            expect(player.getSettlementCount()).andStubReturn(2);
+            expect(player.getRoadCount()).andStubReturn(2);
+            expect(player.getCityCount()).andStubReturn(0);
+            expect(player.getVictoryPoints()).andStubReturn(2);
+            expectTurn(player, site, road);
+            expectTurn(player, site, road);
+        }
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(players, board, bank);
+        while (!game.isSetupFinished()) {
+            game.placeSettlement(game.legalSetupSettlements().get(0));
+            game.placeRoad(game.legalSetupRoads().get(0));
+        }
+
+        for (Player player : players) {
+            assertEquals(2, player.getSettlementCount());
+            assertEquals(2, player.getRoadCount());
+            assertEquals(0, player.getCityCount());
+            assertEquals(2, player.getVictoryPoints());
+        }
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();
