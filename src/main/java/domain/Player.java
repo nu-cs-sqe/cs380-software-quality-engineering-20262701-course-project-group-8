@@ -89,7 +89,7 @@ public class Player {
     }
 
     public int getSettlementCount() {
-        return intersections.getBuildingCount(Building.SETTLEMENT);
+        return intersections.getVertexBuildingCount(Building.SETTLEMENT);
     }
 
     public List<Location> getSettlementLocations() {

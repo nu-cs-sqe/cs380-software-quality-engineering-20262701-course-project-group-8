@@ -340,28 +340,26 @@ public class PlayerTest {
     // TC35
     @Test
     public void getSettlementCount_playerHasOneSettlement_returnOne() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.SETTLEMENT);
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.SETTLEMENT);
+
         int expected = 1;
         int actual = player.getSettlementCount();
+
         assertEquals(expected, actual);
     }
 
     // TC36
     @Test
     public void getSettlementCount_playerHasFiveSettlements_returnFive() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
-        Location location3 = EasyMock.createMock(Location.class);
-        Location location4 = EasyMock.createMock(Location.class);
-        Location location5 = EasyMock.createMock(Location.class);
-        player.addIntersection(location1, Building.SETTLEMENT);
-        player.addIntersection(location2, Building.SETTLEMENT);
-        player.addIntersection(location3, Building.SETTLEMENT);
-        player.addIntersection(location4, Building.SETTLEMENT);
-        player.addIntersection(location5, Building.SETTLEMENT);
+        for (int i = 0; i < 5; i++) {
+            Vertex vertex = board.getVertices().get(i);
+            player.addIntersection(vertex, Building.SETTLEMENT);
+        }
+
         int expected = 5;
         int actual = player.getSettlementCount();
+
         assertEquals(expected, actual);
     }
 

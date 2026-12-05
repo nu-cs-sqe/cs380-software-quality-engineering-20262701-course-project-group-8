@@ -266,9 +266,9 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| Test Case 34 | Player owns 0 settlements | 0 | :arrows_counterclockwise: |
-| Test Case 35 | Player owns 1 settlement | 1 | :arrows_counterclockwise: |
-| Test Case 36 | Player owns 5 settlements at distinct vertices | 5 | :arrows_counterclockwise: |
+| Test Case 34 | Player owns 0 settlements | 0 | :white_check_mark: |
+| Test Case 35 | Player owns 1 settlement | 1 | :white_check_mark: |
+| Test Case 36 | Player owns 5 settlements at distinct vertices | 5 | :white_check_mark: |
 
 ### Method under test: `getSettlementLocations()`
 
