@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.Objects;
 
 public class Player {
-    private  String name;
-    private PlayerColor color;
-    private ResourceHand resourceHand;
+    private final String name;
+    private final PlayerColor color;
+    private final ResourceHand resourceHand;
     private int victoryPoints;
-    private Intersections intersections;
+    private final Intersections intersections;
     private static final String NAME_CANNOT_BE_NULL_MESSAGE = 
                         "Error: Name cannot be a null value";
     private static final String COLOR_CANNOT_BE_NULL_MESSAGE = 
