@@ -493,4 +493,15 @@ public class PlayerTest {
             () -> player.addIntersection(vertex, null)
         );
     }
+
+    // TC49
+    @Test
+    public void addIntersection_validVertexAndCity_updatesPlayer() {
+        Vertex vertex = board.getVertices().get(0);
+
+        player.addIntersection(vertex, Building.CITY);
+
+        assertEquals(1, player.getCityCount());
+        assertEquals(List.of(vertex), player.getCityLocations());
+    }
 }
