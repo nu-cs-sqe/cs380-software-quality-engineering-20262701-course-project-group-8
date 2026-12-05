@@ -352,6 +352,19 @@ public class GameLoopTest {
         assertTrue(status < output.indexOf("1. End turn"));
     }
 
+    // TC24
+    @Test
+    public void run_setupSettlementZeroPastListAndText_printsInvalidThreeTimesThenPlaces() {
+        GameLoop loop = loopWithInput("1\n3\nA\nB\nC\n" + "0\n55\nabc\n"
+            + "1\n".repeat(12) + "2\n");
+
+        assertDoesNotThrow(loop::run);
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(3, countOccurrences(output, "Enter a number from the list."));
+        assertTrue(output.contains("A: 1 victory points."));
+    }
+
     // TC19
     @Test
     public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {

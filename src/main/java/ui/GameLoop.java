@@ -61,18 +61,24 @@ public final class GameLoop {
         Player player = game.getSetupPlayer();
         out.println(messages.format("setup.settlement", player.getName()));
         List<Vertex> sites = game.legalSetupSettlements();
-        game.placeSettlement(sites.get(readListedChoice() - 1));
+        game.placeSettlement(sites.get(readListedChoice(messages, sites.size()) - 1));
         printStatus(messages, player);
     }
 
     private void chooseSetupRoad(Game game, Messages messages) {
         out.println(messages.format("setup.road", game.getSetupPlayer().getName()));
         List<Edge> sites = game.legalSetupRoads();
-        game.placeRoad(sites.get(readListedChoice() - 1));
+        game.placeRoad(sites.get(readListedChoice(messages, sites.size()) - 1));
     }
 
-    private int readListedChoice() {
-        return parseNumber(in.nextLine());
+    private int readListedChoice(Messages messages, int optionCount) {
+        while (true) {
+            int choice = parseNumber(in.nextLine());
+            if (choice >= 1 && choice <= optionCount) {
+                return choice;
+            }
+            out.println(messages.get("setup.invalid"));
+        }
     }
 
     public Messages chooseLanguage() {
