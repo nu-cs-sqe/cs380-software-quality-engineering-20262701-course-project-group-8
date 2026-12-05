@@ -91,6 +91,9 @@ public final class Game {
         if (phase != GamePhase.SETUP) {
             throw new IllegalStateException("Error: No setup placement is waiting");
         }
+        if (vertex == null) {
+            throw new IllegalArgumentException("Error: Vertex does not belong to this board");
+        }
     }
 
     public void completeSetup() {

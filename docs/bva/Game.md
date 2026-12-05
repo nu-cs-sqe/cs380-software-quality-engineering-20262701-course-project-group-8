@@ -202,7 +202,7 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 42 | `placeSettlement` before `startGame` | `IllegalStateException` |:white_check_mark:|
-| Test Case 43 | `placeSettlement(null)` during setup | `IllegalArgumentException` |:x:|
+| Test Case 43 | `placeSettlement(null)` during setup | `IllegalArgumentException` |:white_check_mark:|
 | Test Case 44 | `placeRoad` before the settlement | `IllegalStateException` |:x:|
 | Test Case 45 | Settlement on a corner adjacent to an existing settlement | `IllegalArgumentException`; the next player still has 0 settlements |:x:|
 | Test Case 46 | Road that does not touch the settlement just placed | `IllegalArgumentException`; that player still has 0 roads |:x:|

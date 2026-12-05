@@ -467,6 +467,25 @@ public class GameTest {
         verify(board, bank);
     }
 
+    // TC43
+    @Test
+    public void placeSettlement_nullVertex_throwsIllegalArgumentException() {
+        List<Player> players = createPlayers(3);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        replay(board, bank);
+        Game game = startedGame(players, board, bank);
+
+        assertThrows(IllegalArgumentException.class, () -> game.placeSettlement(null));
+        verify(board, bank);
+    }
+
+    private static Game startedGame(List<Player> players, Board board, Bank bank) {
+        Game game = new Game(players, board, bank);
+        game.startGame();
+        return game;
+    }
+
     private static Vertex vertex(int n) {
         return new Vertex(
             new HexCoordinate(n, 0),
