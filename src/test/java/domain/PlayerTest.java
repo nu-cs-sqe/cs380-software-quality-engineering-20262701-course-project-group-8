@@ -612,5 +612,17 @@ public class PlayerTest {
         assertEquals(1, player.getSettlementCount());
         assertEquals(List.of(vertex), player.getSettlementLocations());
     }
-    
+   
+    // TC58
+    @Test
+    public void getRoadLocations_modifyReturnedList_doesNotModifyPlayer() {
+        Edge edge = board.getEdges().get(0);
+        player.addRoad(edge);
+
+        List<Edge> locations = player.getRoadLocations();
+        locations.clear();
+
+        assertEquals(1, player.getRoadCount());
+        assertEquals(List.of(edge), player.getRoadLocations());
+    }
 }
