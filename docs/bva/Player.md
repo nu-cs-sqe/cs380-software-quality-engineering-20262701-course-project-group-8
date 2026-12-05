@@ -310,7 +310,7 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
 | Test Case 46 | Valid edge, no prior road | Player owns one road at the supplied edge | :arrows_counterclockwise: |
-| Test Case 47 | `edge = null` | `NullPointerException` | :arrows_counterclockwise: |
+| Test Case 47 | `edge = null` | `NullPointerException` | :white_check_mark: |
 | Test Case 54 | Same edge added twice | Road count remains 1 | :x: |
 
 ## Deferred Requirements

@@ -486,10 +486,10 @@ public class PlayerTest {
 
     // TC47
     @Test
-    public void addIntersection_nullLocation_throwsNullPointerException() {
+    public void addRoad_edgeIsNull_throwsNullPointerException() {
         assertThrows(
             NullPointerException.class,
-            () -> player.addIntersection(null, Building.ROAD)
+            () -> player.addRoad(null)
         );
     }
 

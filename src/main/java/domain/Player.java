@@ -72,6 +72,10 @@ public class Player {
         victoryPoints += points;
     }
 
+    public void addRoad(Edge edge) {
+        intersections.addRoad(edge);
+    }
+
     public int getVictoryPoints() {
         return victoryPoints;
     }
