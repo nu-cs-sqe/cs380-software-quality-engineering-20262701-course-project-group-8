@@ -292,36 +292,41 @@ public class PlayerTest {
 
         assertEquals(expected, actual);
     }
-    
+
     // TC31
     @Test
     public void getCityLocations_playerHasZeroCities_returnEmptyList() {
-        List<Location> actual = player.getCityLocations();
+        List<Vertex> actual = player.getCityLocations();
+
         assertTrue(actual.isEmpty());
     }
 
     // TC32
     @Test
-    public void getCityLocations_playerHasOneCity_returnListConsistingOfOneCity() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.CITY);
-        List<Location> expected = new ArrayList<>(List.of(location));
-        List<Location> actual = player.getCityLocations();
+    public void getCityLocations_playerHasOneCity_returnListOfOneVertex() {
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.CITY);
+
+        List<Vertex> expected = List.of(vertex);
+        List<Vertex> actual = player.getCityLocations();
+
         assertEquals(expected, actual);
     }
 
     // TC33
     @Test
-    public void getCityLocations_playerHasTwoCities_returnListOfTwoElements() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
+    public void getCityLocations_playerHasTwoCities_returnListOfTwoVertices() {
+        Vertex vertex1 = board.getVertices().get(0);
+        Vertex vertex2 = board.getVertices().get(1);
 
-        player.addIntersection(location1, Building.CITY);
-        player.addIntersection(location2, Building.CITY);
+        player.addIntersection(vertex1, Building.CITY);
+        player.addIntersection(vertex2, Building.CITY);
 
-        List<Location> expected = new ArrayList<>(List.of(location1, location2));
-        List<Location> actual = player.getCityLocations();
-        assertEquals(expected, actual);
+        List<Vertex> expected = List.of(vertex1, vertex2);
+        List<Vertex> actual = player.getCityLocations();
+
+        assertEquals(expected.size(), actual.size());
+        assertTrue(actual.containsAll(expected));
     }
 
     // TC34

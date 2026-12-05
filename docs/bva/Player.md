@@ -258,9 +258,9 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| Test Case 31 | Player owns 0 cities | Empty `List<Vertex>` | :arrows_counterclockwise: |
-| Test Case 32 | Player owns 1 city | List containing its vertex | :arrows_counterclockwise: |
-| Test Case 33 | Player owns 2 cities at distinct vertices | List containing both vertices, regardless of order | :arrows_counterclockwise: |
+| Test Case 31 | Player owns 0 cities | Empty `List<Vertex>` | :white_check_mark: |
+| Test Case 32 | Player owns 1 city | List containing its vertex | :white_check_mark: |
+| Test Case 33 | Player owns 2 cities at distinct vertices | List containing both vertices, regardless of order | :white_check_mark: |
 
 ### Method under test: `getSettlementCount()`
 
