@@ -300,7 +300,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 47 | Player `A` has 0 of each resource and 0 victory points; a turn begins | `turn.status` shows `A`, `0` points, and `0` for brick, lumber, ore, grain, and wool | :white_check_mark: |
-| Test Case 48 | Player `A` has `WINNING_POINTS` and at least one of each resource | `turn.status` shows those points and resource counts before the menu | :x: |
+| Test Case 48 | Player `A` has `WINNING_POINTS` and at least one of each resource | `turn.status` shows those points and resource counts before the menu | :white_check_mark: |
 
 ### Method under test: `readListedChoice(Messages messages, int optionCount)`
 |              | State of the System | Expected output | Implemented? |

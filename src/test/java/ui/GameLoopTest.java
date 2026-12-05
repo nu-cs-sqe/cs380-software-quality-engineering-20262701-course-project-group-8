@@ -14,6 +14,7 @@ import domain.GamePhase;
 import domain.GameRules;
 import domain.Player;
 import domain.PlayerColor;
+import domain.ResourceType;
 import localization.LanguageCatalog;
 import localization.LanguageSelector;
 import localization.Messages;
@@ -324,6 +325,29 @@ public class GameLoopTest {
         String output = out.toString(StandardCharsets.UTF_8);
         int status = output.indexOf(
             "A: 0 victory points. Brick 0, lumber 0, ore 0, grain 0, wool 0.");
+        assertTrue(status >= 0);
+        assertTrue(status < output.indexOf("1. End turn"));
+    }
+
+    // TC48
+    @Test
+    public void playTurn_winningPointsAndEveryResource_printsCountsInOrderBeforeMenu() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addVictoryPoints(GameRules.WINNING_POINTS);
+        a.addResource(ResourceType.BRICK, 1);
+        a.addResource(ResourceType.LUMBER, 2);
+        a.addResource(ResourceType.ORE, 3);
+        a.addResource(ResourceType.GRAIN, 4);
+        a.addResource(ResourceType.WOOL, 5);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int status = output.indexOf(
+            "A: 10 victory points. Brick 1, lumber 2, ore 3, grain 4, wool 5.");
         assertTrue(status >= 0);
         assertTrue(status < output.indexOf("1. End turn"));
     }
