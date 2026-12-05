@@ -276,6 +276,18 @@ public final class Game {
         return sites;
     }
 
+    public List<Vertex> legalSettlements() {
+        List<Vertex> sites = new ArrayList<>();
+        for (Edge road : getCurrentPlayer().getRoadLocations()) {
+            for (Vertex end : road.getEndpoints()) {
+                if (!tooClose(end) && !sites.contains(end)) {
+                    sites.add(end);
+                }
+            }
+        }
+        return sites;
+    }
+
     private boolean roadTaken(Edge edge) {
         for (Player player : players) {
             if (player.getRoadLocations().contains(edge)) {

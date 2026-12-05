@@ -844,6 +844,31 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC54
+    @Test
+    public void legalSettlements_onlyRoadEndsNextToOwnSettlement_returnsEmptyList() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Vertex end = vertex(1);
+        Edge road = new Edge(site, end);
+        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(end));
+        expect(board.getAdjacentVertices(end)).andStubReturn(List.of(site));
+        stubPlayingPieces(alice, List.of(site), List.of(road));
+        stubPlayingPieces(bob, List.of(), List.of());
+        stubPlayingPieces(cara, List.of(), List.of());
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        game.completeSetup();
+
+        assertEquals(List.of(), game.legalSettlements());
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();
