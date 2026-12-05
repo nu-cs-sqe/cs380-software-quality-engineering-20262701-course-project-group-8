@@ -820,6 +820,30 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC53
+    @Test
+    public void legalRoads_edgeHasAnotherPlayersRoad_doesNotListThatEdge() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Edge free = new Edge(site, vertex(1));
+        Edge taken = new Edge(vertex(2), site);
+        stubBoard(board, List.of(), List.of(free, taken), List.of());
+        stubPlayingPieces(alice, List.of(site), List.of());
+        stubPlayingPieces(bob, List.of(), List.of(taken));
+        stubPlayingPieces(cara, List.of(), List.of());
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        game.completeSetup();
+
+        assertEquals(List.of(free), game.legalRoads());
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();

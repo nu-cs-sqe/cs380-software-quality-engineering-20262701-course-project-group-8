@@ -269,11 +269,20 @@ public final class Game {
         Player player = getCurrentPlayer();
         List<Edge> sites = new ArrayList<>();
         for (Edge edge : board.getEdges()) {
-            if (touchesAny(edge, player.getSettlementLocations())) {
+            if (!roadTaken(edge) && touchesAny(edge, player.getSettlementLocations())) {
                 sites.add(edge);
             }
         }
         return sites;
+    }
+
+    private boolean roadTaken(Edge edge) {
+        for (Player player : players) {
+            if (player.getRoadLocations().contains(edge)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean touchesAny(Edge edge, List<Vertex> vertices) {
