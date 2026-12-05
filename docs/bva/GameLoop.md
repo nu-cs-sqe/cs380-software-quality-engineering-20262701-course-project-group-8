@@ -283,7 +283,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 42 | Same board as Test Case 40; `A` places the first listed settlement | The first road option line is `1. FORESTS 3, HILLS 4 \| FORESTS 3, HILLS 4, HILLS 5`, the description of the first legal road | :white_check_mark: |
-| Test Case 43 | The road list has several edges | Option numbers run from `1` through the list size | :x: |
+| Test Case 43 | The road list has several edges | Option numbers run from `1` through the list size | :white_check_mark: |
 
 ### Method under test: `describeVertex(Game game, Vertex vertex)`
 |              | State of the System | Expected output | Implemented? |

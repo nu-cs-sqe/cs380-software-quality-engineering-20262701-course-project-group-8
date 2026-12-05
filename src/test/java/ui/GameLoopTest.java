@@ -444,6 +444,27 @@ public class GameLoopTest {
         assertTrue(roads.contains("1. FORESTS 3, HILLS 4 | FORESTS 3, HILLS 4, HILLS 5"));
     }
 
+    // TC43
+    @Test
+    public void runSetup_firstRoadOfThree_numbersOptionsOneThroughThree() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String block = output.substring(
+            output.indexOf("A, choose a road:"),
+            output.indexOf("B, choose a corner for your settlement:"));
+        List<String> options = block.lines()
+            .filter(line -> line.matches("\\d+\\. .*"))
+            .collect(Collectors.toList());
+        assertEquals(3, options.size());
+        for (int i = 0; i < options.size(); i++) {
+            assertTrue(options.get(i).startsWith((i + 1) + ". "));
+        }
+    }
+
     // TC19
     @Test
     public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {
