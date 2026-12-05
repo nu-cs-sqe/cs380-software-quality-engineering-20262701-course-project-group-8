@@ -527,10 +527,53 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC46
+    @Test
+    public void placeRoad_notTouchingNewSettlement_throwsIllegalArgumentException() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Edge road = touching(site);
+        Edge rejected = new Edge(vertex(2), vertex(3));
+        stubBoard(board, List.of(site), List.of(road, rejected), List.of());
+        stubLocations(alice, List.of());
+        stubLocations(bob, List.of());
+        stubLocations(cara, List.of());
+        expect(alice.getRoadCount()).andStubReturn(0);
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        game.placeSettlement(game.legalSetupSettlements().get(0));
+        Edge illegal = null;
+        for (Edge edge : game.getBoard().getEdges()) {
+            if (!game.legalSetupRoads().contains(edge)) {
+                illegal = edge;
+                break;
+            }
+        }
+
+        Edge chosen = illegal;
+        assertThrows(IllegalArgumentException.class, () -> game.placeRoad(chosen));
+        assertEquals(0, game.getSetupPlayer().getRoadCount());
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();
         return game;
+    }
+
+    private static void stubBoard(Board board, List<Vertex> vertices, List<Edge> edges, List<Hex> hexes) {
+        expect(board.getVertices()).andStubReturn(vertices);
+        expect(board.getAdjacentVertices(isA(Vertex.class))).andStubReturn(List.of());
+        expect(board.getEdges()).andStubReturn(edges);
+        expect(board.getHexesAt(isA(Vertex.class))).andStubReturn(hexes);
     }
 
     private static void stubLocations(Player player, List<Vertex> owned) {

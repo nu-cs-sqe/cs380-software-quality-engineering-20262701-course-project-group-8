@@ -51,6 +51,10 @@ public final class Game {
         return this.phase;
     }
 
+    public Board getBoard() {
+        return board;
+    }
+
     public Player getCurrentPlayer() {
         if (phase == GamePhase.NOT_STARTED || phase == GamePhase.SETUP) {
             return null;
