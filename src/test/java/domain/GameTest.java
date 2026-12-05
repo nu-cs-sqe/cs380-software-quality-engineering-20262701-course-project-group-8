@@ -896,6 +896,34 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC57
+    @Test
+    public void legalRoads_settlementWithOneRoad_listsEdgesAtRoadEndButNotTheRoad() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Vertex middle = vertex(1);
+        Vertex far = vertex(2);
+        Edge road = new Edge(site, middle);
+        Edge besideSite = new Edge(site, vertex(3));
+        Edge extend = new Edge(middle, far);
+        Edge away = new Edge(far, vertex(4));
+        stubBoard(board, List.of(), List.of(road, besideSite, extend, away), List.of());
+        stubPlayingPieces(alice, List.of(site), List.of(road));
+        stubPlayingPieces(bob, List.of(), List.of());
+        stubPlayingPieces(cara, List.of(), List.of());
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        game.completeSetup();
+
+        assertEquals(List.of(besideSite, extend), game.legalRoads());
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();

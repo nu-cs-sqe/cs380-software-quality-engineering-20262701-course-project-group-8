@@ -266,14 +266,22 @@ public final class Game {
     }
 
     public List<Edge> legalRoads() {
-        Player player = getCurrentPlayer();
+        List<Vertex> anchors = roadAnchors(getCurrentPlayer());
         List<Edge> sites = new ArrayList<>();
         for (Edge edge : board.getEdges()) {
-            if (!roadTaken(edge) && touchesAny(edge, player.getSettlementLocations())) {
+            if (!roadTaken(edge) && touchesAny(edge, anchors)) {
                 sites.add(edge);
             }
         }
         return sites;
+    }
+
+    private static List<Vertex> roadAnchors(Player player) {
+        List<Vertex> anchors = new ArrayList<>(player.getSettlementLocations());
+        for (Edge road : player.getRoadLocations()) {
+            anchors.addAll(road.getEndpoints());
+        }
+        return anchors;
     }
 
     public List<Vertex> legalSettlements() {
