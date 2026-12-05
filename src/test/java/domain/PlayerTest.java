@@ -524,4 +524,15 @@ public class PlayerTest {
             () -> player.addIntersection(null, Building.CITY)
         );
     }
+
+    // TC52
+    @Test
+    public void addIntersection_buildingIsRoad_throwsIllegalArgumentException() {
+        Vertex vertex = board.getVertices().get(0);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> player.addIntersection(vertex, Building.ROAD)
+        );
+    }
 }

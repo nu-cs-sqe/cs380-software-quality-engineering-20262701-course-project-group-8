@@ -302,7 +302,7 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | Test Case 49 | Unoccupied vertex, `building = CITY` | Player owns one city at the vertex | :white_check_mark: |
 | Test Case 50 | Unoccupied vertex, `building = SETTLEMENT` | Player owns one settlement at the vertex | :white_check_mark: |
 | Test Case 51 | `vertex = null`, `building = CITY` | `NullPointerException` | :white_check_mark: |
-| Test Case 52 | Non-null vertex, `building = ROAD` | `IllegalArgumentException` | :x: |
+| Test Case 52 | Non-null vertex, `building = ROAD` | `IllegalArgumentException` | :white_check_mark: |
 | Test Case 53 | Player owns a settlement at a vertex; city added at same vertex | Settlement count becomes 0; city count becomes 1 | :x: |
 
 ### Method under test: `addRoad(Edge edge)`
