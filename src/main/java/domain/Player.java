@@ -81,7 +81,7 @@ public class Player {
     }
     
     public int getCityCount() {
-        return intersections.getBuildingCount(Building.CITY);
+        return intersections.getVertexBuildingCount(Building.CITY);
     }
 
     public List<Location> getCityLocations() {
@@ -106,5 +106,9 @@ public class Player {
 
     public void addIntersection(Location location, Building building) {
         intersections.addBuilding(location, building);
-    }   
+    }
+    
+    public void addIntersection(Vertex vertex, Building building) {
+        intersections.addBuilding(vertex, building);
+    }
 }

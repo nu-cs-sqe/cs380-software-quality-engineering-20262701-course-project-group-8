@@ -270,31 +270,29 @@ public class PlayerTest {
     // TC29
     @Test
     public void getCityCount_playerHasOneCity_returnOne() {
-        Location location = EasyMock.createMock(Location.class);
-        player.addIntersection(location, Building.CITY);
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.CITY);
+
         int expected = 1;
         int actual = player.getCityCount();
+
         assertEquals(expected, actual);
     }
 
     // TC30
     @Test
     public void getCityCount_playerHasFourCities_returnFour() {
-        Location location1 = EasyMock.createMock(Location.class);
-        Location location2 = EasyMock.createMock(Location.class);
-        Location location3 = EasyMock.createMock(Location.class);
-        Location location4 = EasyMock.createMock(Location.class);
-
-        player.addIntersection(location1, Building.CITY);
-        player.addIntersection(location2, Building.CITY);
-        player.addIntersection(location3, Building.CITY);
-        player.addIntersection(location4, Building.CITY);
+        for (int i = 0; i < 4; i++) {
+            Vertex vertex = board.getVertices().get(i);
+            player.addIntersection(vertex, Building.CITY);
+        }
 
         int expected = 4;
         int actual = player.getCityCount();
+
         assertEquals(expected, actual);
     }
-
+    
     // TC31
     @Test
     public void getCityLocations_playerHasZeroCities_returnEmptyList() {
