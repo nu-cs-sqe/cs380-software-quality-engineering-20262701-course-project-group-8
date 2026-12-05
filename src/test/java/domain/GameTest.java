@@ -924,6 +924,35 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC58
+    @Test
+    public void legalSettlements_roadEndHasAnotherPlayersSettlement_doesNotListThatVertex() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Vertex middle = vertex(1);
+        Vertex taken = vertex(2);
+        Vertex free = vertex(3);
+        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(middle));
+        expect(board.getAdjacentVertices(middle)).andStubReturn(List.of(site, taken, free));
+        expect(board.getAdjacentVertices(taken)).andStubReturn(List.of(middle));
+        expect(board.getAdjacentVertices(free)).andStubReturn(List.of(middle));
+        stubPlayingPieces(alice, List.of(site), List.of(
+            new Edge(site, middle), new Edge(middle, taken), new Edge(middle, free)));
+        stubPlayingPieces(bob, List.of(taken), List.of());
+        stubPlayingPieces(cara, List.of(), List.of());
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        game.completeSetup();
+
+        assertEquals(List.of(free), game.legalSettlements());
+        verify(alice, bob, cara, board, bank);
+    }
+
     // TC56
     @Test
     public void buildRoad_edgeNotInLegalRoads_throwsIllegalArgumentExceptionAndPaysNothing() {
