@@ -320,3 +320,12 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 - Placement legality and piece-supply enforcement: test in the game/rules layer when those responsibilities are implemented.
 
 This document describes the final public API. Temporary method names used during TDD are not part of the final design.
+
+
+### Encapsulation Tests
+
+| | State of the System | Expected Output | Implemented? |
+|---|---|---|---|
+| Test Case 56 | Player owns one city; caller clears returned city locations list | Player still owns one city at the original vertex | :x: |
+| Test Case 57 | Player owns one settlement; caller clears returned settlement locations list | Player still owns one settlement at the original vertex | :x: |
+| Test Case 58 | Player owns one road; caller clears returned road locations list | Player still owns one road at the original edge | :x: |
