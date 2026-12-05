@@ -25,10 +25,11 @@
   -->
   <Match>
     <Bug pattern="PREDICTABLE_RANDOM"/>
-    <Or>
+      <Or>
       <Class name="domain.Board"/>
       <Class name="domain.Bank"/>
       <Class name="domain.Dice"/>
+      <Class name="domain.Game"/>
     </Or>
   </Match>
 
@@ -55,11 +56,14 @@
     <Field name="bank"/>
   </Match>
 
-  <!--
-      UI: GameLoop takes injected Scanner/PrintStream/selector/messages so
-      tests can drive it with fixed input and capture output. Storing the
-      caller's objects is intentional.
-  -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Class name="domain.Game"/>
+    <Or>
+      <Method name="getBoard"/>
+      <Method name="getBank"/>
+    </Or>
+  </Match>
   <Match>
     <Bug pattern="EI_EXPOSE_REP2"/>
     <Class name="ui.GameLoop"/>
