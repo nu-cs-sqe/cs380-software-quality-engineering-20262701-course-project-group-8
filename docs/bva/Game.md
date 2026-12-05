@@ -5,13 +5,30 @@
 ```java
 public class Game {
     public Game(List<Player> players)
+    public Game(List<Player> players, Random random)
     public void startGame()
     public GamePhase getPhase()
+    public Board getBoard()
+    public Bank getBank()
     public Player getCurrentPlayer()
+    public Player getSetupPlayer()
+    public boolean isAwaitingRoad()
+    public boolean isSetupFinished()
+    public List<Vertex> legalSetupSettlements()
+    public List<Edge> legalSetupRoads()
+    public void placeSettlement(Vertex vertex)
+    public void placeRoad(Edge edge)
+    public void completeSetup()
+    public void distributeResources(int roll)
+    public List<Edge> legalRoads()
+    public List<Vertex> legalSettlements()
+    public List<Vertex> legalCities()
+    public void buildRoad(Edge edge)
+    public void buildSettlement(Vertex vertex)
+    public void buildCity(Vertex vertex)
     public void advanceTurn()
     public void endGame(Player winner)
     public Player getWinner()
-    public void completeSetup()
 }
 ```
 
@@ -23,7 +40,10 @@ public class Game {
 - `endGame(Player winner)` ends the game and records the winning player. The winner must belong to the game. The game must already have started and must not already be finished.
 - `getWinner()` returns the winning player after the game ends. Before the game ends, it returns `null`.
 - `GamePhase` is an enum representing the lifecycle of the game: `NOT_STARTED`, `SETUP`, `PLAYING`, and `FINISHED`.
-- `completeSetup()` transitions between `GamePhase`.
+- `completeSetup()` transitions between `GamePhase`. The console places every starting piece before it calls this. The method itself still moves `SETUP` to `PLAYING` so the lifecycle tests can enter play without a full placement.
+- During `SETUP`, `getCurrentPlayer()` stays `null`. `getSetupPlayer()` is the player who places next. Turn order is the order of the player list: the first round walks that list, and the second round walks it in reverse. `GameLoop` shuffles the list before it builds the game.
+- Each setup turn places one settlement, then one road that touches that settlement. A settlement cannot sit on or beside another settlement or city. The second settlement pays one resource for each adjacent non-desert hex. Each settlement is worth 1 victory point.
+- After setup, `distributeResources(int)` pays 1 resource for a settlement and 2 for a city on every hex whose number was rolled. A roll of 7 pays nothing. `buildRoad`, `buildSettlement`, and `buildCity` spend the usual costs and follow the distance rule, road connection, and city-upgrade rule.
 - Invalid lifecycle operations throw `IllegalStateException`. Invalid player arguments throw `IllegalArgumentException`.
 
 ## Step 1-3: Analysis
@@ -174,3 +194,20 @@ public class Game {
 | Test Case 39 | Game is in the setup phase (`SETUP`) | Game phase changes to `PLAYING` |:white_check_mark:|
 | Test Case 40 | Game is already in the playing phase (`PLAYING`) | `IllegalStateException` is thrown; phase remains `PLAYING` |:white_check_mark:|
 | Test Case 41 | Game has finished (`FINISHED`) | `IllegalStateException` is thrown; phase remains `FINISHED` |:white_check_mark:|
+
+### Method under test: setup placement
+
+Covered by `GameTest`. The board is created from a seeded `Random`.
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 42 | `placeSettlement` before `startGame` | `IllegalStateException` |:x:|
+| Test Case 43 | `placeSettlement(null)` during setup | `IllegalArgumentException` |:x:|
+| Test Case 44 | `placeRoad` before the settlement | `IllegalStateException` |:x:|
+| Test Case 45 | Settlement on a corner adjacent to an existing settlement | `IllegalArgumentException`; the next player still has 0 settlements |:x:|
+| Test Case 46 | Road that does not touch the settlement just placed | `IllegalArgumentException`; that player still has 0 roads |:x:|
+| Test Case 47 | Three players place the first round, then the first player of the reverse round places a second settlement | First-round placements add no resources and 1 victory point. The next setup player is the last player. The second settlement adds one resource per adjacent non-desert hex |:x:|
+| Test Case 48 | Setup runs until `isSetupFinished` | Each player has 2 settlements, 2 roads, 0 cities, and 2 victory points |:x:|
+| Test Case 49 | One settlement is on a numbered hex, then `completeSetup`, then that number is distributed, then 7 is distributed | The owner gains one resource per producing hex on that corner. The roll of 7 adds nothing |:x:|
+| Test Case 50 | During play, the current player pays for two roads, a connected settlement, and a city upgrade | Roads, settlement, and city are recorded and victory points increase. The hand is empty after the city |:x:|
+| Test Case 51 | During play, `buildRoad` when the player has no resources | `IllegalStateException`; the road count stays 1 |:x:|
