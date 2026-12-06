@@ -210,6 +210,9 @@ public final class Game {
         if (terrain == TerrainType.MOUNTAINS) {
             return ResourceType.ORE;
         }
+        if (terrain == TerrainType.FIELDS) {
+            return ResourceType.GRAIN;
+        }
         return null;
     }
 

@@ -1023,6 +1023,12 @@ public class GameTest {
         assertRollPays(TerrainType.MOUNTAINS, ResourceType.ORE);
     }
 
+    // TC62
+    @Test
+    public void distributeResources_rolledFields_paysOneGrain() {
+        assertRollPays(TerrainType.FIELDS, ResourceType.GRAIN);
+    }
+
     private static void assertRollPays(TerrainType terrain, ResourceType resource) {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
