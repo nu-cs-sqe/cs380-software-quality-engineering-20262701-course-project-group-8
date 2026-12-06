@@ -207,6 +207,9 @@ public final class Game {
         if (terrain == TerrainType.HILLS) {
             return ResourceType.BRICK;
         }
+        if (terrain == TerrainType.MOUNTAINS) {
+            return ResourceType.ORE;
+        }
         return null;
     }
 
