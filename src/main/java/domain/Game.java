@@ -15,6 +15,8 @@ public final class Game {
     private static final int CITY_ORE = 3;
     private static final int CITY_GRAIN = 2;
     private static final int BANK_TRADE_OFFER = 4;
+    private static final int SETTLEMENT_PRODUCTION = 1;
+    private static final int CITY_PRODUCTION = 2;
 
     private final List<Player> players;
     private final Board board;
@@ -261,25 +263,40 @@ public final class Game {
 
     private void payHex(Hex hex) {
         ResourceType type = resourceOf(hex.getTerrainType());
+
         if (type == null) {
             return;
         }
+
         for (Vertex vertex : board.getVerticesAt(hex)) {
-            Player owner = ownerOf(vertex);
-            if (owner != null && bank.hasResource(type, 1)) {
-                bank.giveResource(type, 1);
-                owner.addResource(type, 1);
+            payVertex(vertex, type);
+        }
+    }
+
+    private void payVertex(Vertex vertex, ResourceType type) {
+        for (Player player : players) {
+            int amount = productionAmount(player, vertex);
+
+            if (amount > 0) {
+                if (bank.hasResource(type, amount)) {
+                    bank.giveResource(type, amount);
+                    player.addResource(type, amount);
+                }
+                return;
             }
         }
     }
 
-    private Player ownerOf(Vertex vertex) {
-        for (Player player : players) {
-            if (player.getSettlementLocations().contains(vertex)) {
-                return player;
-            }
+    private int productionAmount(Player player, Vertex vertex) {
+        if (player.getSettlementLocations().contains(vertex)) {
+            return SETTLEMENT_PRODUCTION;
         }
-        return null;
+
+        if (player.getCityLocations().contains(vertex)) {
+            return CITY_PRODUCTION;
+        }
+
+        return 0;
     }
 
     public List<Edge> legalRoads() {
