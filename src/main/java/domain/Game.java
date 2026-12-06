@@ -306,15 +306,33 @@ public final class Game {
             .sum();
 
         if (!bank.hasResource(type, total)) {
+            if (claims.size() == 1) {
+                payRemainingResources(type, claims);
+            }
             return;
         }
 
         for (Map.Entry<Player, Integer> claim : claims.entrySet()) {
-            bank.giveResource(type, claim.getValue());
-            claim.getKey().addResource(type, claim.getValue());
+            payResource(claim.getKey(), type, claim.getValue());
         }
     }
-    
+
+    private void payRemainingResources(ResourceType type,
+        Map<Player, Integer> claims) {
+        int remaining = bank.getResourceCount(type);
+
+        if (remaining > 0) {
+            Player player = claims.keySet().iterator().next();
+            payResource(player, type, remaining);
+        }
+    }
+
+    private void payResource(Player player,
+        ResourceType type, int amount) {
+        bank.giveResource(type, amount);
+        player.addResource(type, amount);
+    }
+        
     private int productionAmount(Player player, Vertex vertex) {
         if (player.getSettlementLocations().contains(vertex)) {
             return SETTLEMENT_PRODUCTION;
