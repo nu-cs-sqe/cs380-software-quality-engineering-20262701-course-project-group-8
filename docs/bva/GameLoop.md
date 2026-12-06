@@ -258,7 +258,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 ### Method under test: `choosePlaySettlement(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 32 | `legalSettlements()` is empty; input `4` then `2` | `turn.cannot` is printed; the game quits on `2` | :x: |
+| Test Case 32 | `legalSettlements()` is empty; input `4` then `2` | `turn.cannot` is printed; the game quits on `2` | :white_check_mark: |
 | Test Case 33 | One legal vertex, and the player can pay; input `4` then `1` | That settlement is added and `turn.built` is printed | :x: |
 | Test Case 34 | A legal vertex exists, and the player cannot pay; input `4` then `1` | `turn.cannot` is printed; the settlement count is unchanged | :x: |
 
