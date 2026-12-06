@@ -384,7 +384,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 69 | Input `5`, then later `1` | The offered resource is wool and the requested resource is brick | covered by Test Case 55 |
-| Test Case 70 | Input `0`, then `6`, then `abc`, then `2` | `setup.invalid` is printed three times; the resource is lumber | :x: |
+| Test Case 70 | Input `0`, then `6`, then `abc`, then `2` | `setup.invalid` is printed three times; the resource is lumber | :white_check_mark: |
 
 ### Method under test: `readPositiveAmount(Messages messages)`
 |              | State of the System | Expected output | Implemented? |
