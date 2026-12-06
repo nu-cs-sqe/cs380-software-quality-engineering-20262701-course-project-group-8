@@ -95,7 +95,7 @@
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 2 | Four players are created, then one player receives one resource, one settlement, one city, one road, one development card, and one victory point | Colors are unique. Every total starts at 0 and becomes 1 | :x: |
+| Test Case 2 | Four players are created, then one player receives one resource, one settlement, one city, one road, one development card, and one victory point | Colors are unique. Every total starts at 0 and becomes 1 | :white_check_mark: |
 
 ### Feature under test: F3
 

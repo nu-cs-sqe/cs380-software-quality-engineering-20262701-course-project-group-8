@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -9,6 +10,7 @@ public class Player {
     private final ResourceHand resourceHand;
     private int victoryPoints;
     private final Intersections intersections;
+    private final List<DevelopmentCard> developmentCards;
     private static final String NAME_CANNOT_BE_NULL_MESSAGE = 
                         "Error: Name cannot be a null value";
     private static final String COLOR_CANNOT_BE_NULL_MESSAGE = 
@@ -25,6 +27,7 @@ public class Player {
         this.resourceHand = new ResourceHand();
         this.victoryPoints = 0;
         this.intersections = new Intersections();
+        this.developmentCards = new ArrayList<>();
     }
 
     public String getName() {
@@ -74,6 +77,15 @@ public class Player {
 
     public void addRoad(Edge edge) {
         intersections.addRoad(edge);
+    }
+
+    public void addDevelopmentCard(DevelopmentCard card) {
+        Objects.requireNonNull(card, "Error: Development card cannot be a null value");
+        developmentCards.add(card);
+    }
+
+    public int getDevelopmentCardCount() {
+        return developmentCards.size();
     }
 
     public int getVictoryPoints() {

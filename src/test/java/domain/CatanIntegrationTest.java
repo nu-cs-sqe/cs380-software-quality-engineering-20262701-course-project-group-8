@@ -38,6 +38,68 @@ public class CatanIntegrationTest {
         assertTokensAndRobber(board, hexes);
     }
 
+    // TC2, F2
+    @Test
+    public void f2_tracksPlayersPiecesAndPoints() {
+        PlayerColor[] colors = PlayerColor.values();
+        Player[] players = new Player[colors.length];
+        for (int i = 0; i < colors.length; i++) {
+            players[i] = new Player("P" + i, colors[i]);
+            assertZero(players[i]);
+        }
+        assertUniqueColors(players);
+
+        Player player = players[0];
+        player.addResource(ResourceType.LUMBER, 1);
+        player.addIntersection(vertex(0), Building.SETTLEMENT);
+        player.addIntersection(vertex(2), Building.CITY);
+        player.addRoad(new Edge(vertex(0), vertex(1)));
+        player.addDevelopmentCard(new DevelopmentCard(DevelopmentCardType.KNIGHT, 0));
+        player.addVictoryPoints(1);
+
+        assertEquals(1, totalResources(player));
+        assertEquals(1, player.getSettlementCount());
+        assertEquals(1, player.getCityCount());
+        assertEquals(1, player.getRoadCount());
+        assertEquals(1, player.getDevelopmentCardCount());
+        assertEquals(1, player.getVictoryPoints());
+        for (int i = 1; i < players.length; i++) {
+            assertZero(players[i]);
+        }
+    }
+
+    private static void assertUniqueColors(Player[] players) {
+        for (int i = 0; i < players.length; i++) {
+            for (int j = i + 1; j < players.length; j++) {
+                assertFalse(players[i].getColor().equals(players[j].getColor()));
+            }
+        }
+    }
+
+    private static void assertZero(Player player) {
+        assertEquals(0, totalResources(player));
+        assertEquals(0, player.getSettlementCount());
+        assertEquals(0, player.getCityCount());
+        assertEquals(0, player.getRoadCount());
+        assertEquals(0, player.getDevelopmentCardCount());
+        assertEquals(0, player.getVictoryPoints());
+    }
+
+    private static int totalResources(Player player) {
+        int total = 0;
+        for (ResourceType type : ResourceType.values()) {
+            total += player.getResourceCount(type);
+        }
+        return total;
+    }
+
+    private static Vertex vertex(int n) {
+        return new Vertex(
+            new HexCoordinate(n, 0),
+            new HexCoordinate(n, 1),
+            new HexCoordinate(n + 1, 0));
+    }
+
     private static int count(List<Hex> hexes, TerrainType terrain) {
         int total = 0;
         for (Hex hex : hexes) {
