@@ -227,7 +227,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 20 | Three players, no pieces yet; twelve `1`s | Each player has 2 settlements and 2 roads, then the game enters `PLAYING` | implemented in Test Case 19 |
-| Test Case 21 | First round has just finished | The next settlement prompt is for the last player in the shuffled list | :x: |
+| Test Case 21 | The game's player list is `A`, `B`, `C`; every setup choice is `1` | Settlement prompts come in the order `A`, `B`, `C`, `C`, `B`, `A`: after the first round, the last player in the list places next | :white_check_mark: |
 
 ### Method under test: `chooseSetupSettlement(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |

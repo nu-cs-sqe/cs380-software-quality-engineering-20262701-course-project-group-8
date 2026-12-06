@@ -707,6 +707,22 @@ public class GameLoopTest {
         assertEquals(2, a.getSettlementCount());
     }
 
+    // TC21
+    @Test
+    public void runSetup_afterFirstRound_lastPlayerPlacesNextInReverseOrder() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        List<String> order = output.lines()
+            .filter(line -> line.endsWith(", choose a corner for your settlement:"))
+            .map(line -> line.substring(0, line.indexOf(',')))
+            .collect(Collectors.toList());
+        assertEquals(List.of("A", "B", "C", "C", "B", "A"), order);
+    }
+
     // TC23
     @Test
     public void runSetup_firstSettlementLastIndex_placesLastListedVertex() {
