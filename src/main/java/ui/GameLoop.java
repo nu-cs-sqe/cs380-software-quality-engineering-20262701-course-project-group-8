@@ -202,7 +202,12 @@ public final class GameLoop {
     }
 
     private void tryBuild(Messages messages, Player player, Runnable build) {
-        build.run();
+        try {
+            build.run();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            out.println(messages.get(CANNOT_BUILD));
+            return;
+        }
         out.println(messages.get("turn.built"));
         printStatus(messages, player);
     }

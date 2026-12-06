@@ -95,6 +95,15 @@ public class GameLoopTest {
         return game;
     }
 
+    private static void emptyHand(Player player) {
+        for (ResourceType type : ResourceType.values()) {
+            int count = player.getResourceCount(type);
+            if (count > 0) {
+                player.removeResource(type, count);
+            }
+        }
+    }
+
     private static Random unshuffledRandom() {
         Random random = mock(Random.class);
         expect(random.nextInt(anyInt())).andStubReturn(0);
@@ -562,6 +571,23 @@ public class GameLoopTest {
         assertTrue(output.indexOf("A: ", built) > built);
         assertTrue(keepPlaying);
         assertEquals("B", game.getCurrentPlayer().getName());
+    }
+
+    // TC31
+    @Test
+    public void playTurn_buildRoadWhenNotAffordable_printsCannotAndKeepsRoads() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        emptyHand(a);
+        GameLoop loop = loopWithInput("3\n1\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Built."));
+        assertEquals(2, a.getRoadCount());
+        assertTrue(keepPlaying);
     }
 
     // TC19
