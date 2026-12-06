@@ -264,4 +264,4 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 60 | The rolled hex is `HILLS` and `A` has a settlement on it | The bank gives 1 `BRICK` to `A` | :white_check_mark: |
 | Test Case 61 | The rolled hex is `MOUNTAINS` and `A` has a settlement on it | The bank gives 1 `ORE` to `A` | :white_check_mark: |
 | Test Case 62 | The rolled hex is `FIELDS` and `A` has a settlement on it | The bank gives 1 `GRAIN` to `A` | :white_check_mark: |
-| Test Case 63 | The rolled hex is `PASTURES` and `A` has a settlement on it | The bank gives 1 `WOOL` to `A` | :x: |
+| Test Case 63 | The rolled hex is `PASTURES` and `A` has a settlement on it | The bank gives 1 `WOOL` to `A` | :white_check_mark: |

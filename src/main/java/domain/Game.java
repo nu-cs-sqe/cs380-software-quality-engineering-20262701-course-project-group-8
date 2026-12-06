@@ -213,6 +213,9 @@ public final class Game {
         if (terrain == TerrainType.FIELDS) {
             return ResourceType.GRAIN;
         }
+        if (terrain == TerrainType.PASTURES) {
+            return ResourceType.WOOL;
+        }
         return null;
     }
 

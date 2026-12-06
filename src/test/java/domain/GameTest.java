@@ -1029,6 +1029,12 @@ public class GameTest {
         assertRollPays(TerrainType.FIELDS, ResourceType.GRAIN);
     }
 
+    // TC63
+    @Test
+    public void distributeResources_rolledPastures_paysOneWool() {
+        assertRollPays(TerrainType.PASTURES, ResourceType.WOOL);
+    }
+
     private static void assertRollPays(TerrainType terrain, ResourceType resource) {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
