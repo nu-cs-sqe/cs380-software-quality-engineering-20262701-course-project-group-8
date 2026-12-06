@@ -44,20 +44,28 @@ public class GameRules {
     public boolean canAfford(ResourceHand hand, PurchaseType type) {
         Objects.requireNonNull(hand);
         Objects.requireNonNull(type);
-        for (Map.Entry<ResourceType, Integer> entry : COSTS.get(type).entrySet()) {
+
+        for (Map.Entry<ResourceType, Integer> entry
+                : costOf(type).entrySet()) {
+
             if (hand.getCount(entry.getKey()) < entry.getValue()) {
                 return false;
             }
         }
+
         return true;
     }
 
     public void payCost(ResourceHand hand, Bank bank, PurchaseType type) {
         Objects.requireNonNull(bank);
+
         if (!canAfford(hand, type)) {
             throw new IllegalStateException("Hand cannot afford " + type);
         }
-        for (Map.Entry<ResourceType, Integer> entry : COSTS.get(type).entrySet()) {
+
+        for (Map.Entry<ResourceType, Integer> entry
+                : costOf(type).entrySet()) {
+
             hand.remove(entry.getKey(), entry.getValue());
             bank.receiveResource(entry.getKey(), entry.getValue());
         }
