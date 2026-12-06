@@ -224,7 +224,7 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 49 | `costOf(ROAD)` | Map containing 1 BRICK and 1 LUMBER | :white_check_mark: |
-| Test Case 50 | `costOf(SETTLEMENT)` | Map containing 1 BRICK, 1 LUMBER, 1 WOOL, and 1 GRAIN | :x: |
+| Test Case 50 | `costOf(SETTLEMENT)` | Map containing 1 BRICK, 1 LUMBER, 1 WOOL, and 1 GRAIN | :white_check_mark: |
 | Test Case 51 | `costOf(CITY)` | Map containing 3 ORE and 2 GRAIN | :x: |
 | Test Case 52 | `costOf(DEVELOPMENT_CARD)` | Map containing 1 ORE, 1 WOOL, and 1 GRAIN | :x: |
 | Test Case 53 | `costOf(null)` | `NullPointerException` | :x: |
