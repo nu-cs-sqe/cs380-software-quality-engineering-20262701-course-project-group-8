@@ -1612,6 +1612,47 @@ public class GameTest {
         verify(board);
     }
 
+    // TC79
+    @Test
+    public void distributeResources_emptyBank_paysNothing() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex citySite = vertex(0);
+        Hex rolled = hex(TerrainType.FORESTS, 6);
+
+        alice.addIntersection(citySite, Building.CITY);
+
+        bank.giveResource(ResourceType.LUMBER, 19);
+        cara.addResource(ResourceType.LUMBER, 19);
+
+        expect(board.getHexesProducingResource(6))
+            .andReturn(List.of(rolled));
+
+        expect(board.getVerticesAt(rolled))
+            .andReturn(List.of(citySite));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertDoesNotThrow(() -> game.distributeResources(6));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bob.getResourceCount(ResourceType.LUMBER));
+        assertEquals(19, cara.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
+    }
+
     private static int count(int[] lumber, int[] grain) {
         ResourceType type = (ResourceType) getCurrentArguments()[0];
         if (type == ResourceType.LUMBER) {
