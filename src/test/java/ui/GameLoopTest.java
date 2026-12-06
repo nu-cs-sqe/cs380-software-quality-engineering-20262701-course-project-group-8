@@ -637,6 +637,24 @@ public class GameLoopTest {
         assertEquals(3, a.getSettlementCount());
     }
 
+    // TC34
+    @Test
+    public void playTurn_buildSettlementWhenNotAffordable_printsCannotAndKeepsSettlements() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        extendRoadsToSettlementSpot(game, a);
+        emptyHand(a);
+        GameLoop loop = loopWithInput("4\n1\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("A, choose a corner for your settlement:"));
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Built."));
+        assertEquals(2, a.getSettlementCount());
+    }
+
     // TC19
     @Test
     public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {

@@ -260,7 +260,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 |--------------|---------------------|-----------------|--------------|
 | Test Case 32 | `legalSettlements()` is empty; input `4` then `2` | `turn.cannot` is printed; the game quits on `2` | :white_check_mark: |
 | Test Case 33 | Same board as Test Case 40 after setup; `A`'s roads are extended until a legal vertex exists, and `A` is given 1 brick, lumber, wool, and grain; input `4`, then `1`, then `2` | The first listed vertex gets a settlement and `turn.built` is printed | :white_check_mark: |
-| Test Case 34 | A legal vertex exists, and the player cannot pay; input `4` then `1` | `turn.cannot` is printed; the settlement count is unchanged | :x: |
+| Test Case 34 | A legal vertex exists, and the player cannot pay; input `4` then `1` | `turn.cannot` is printed; the settlement count is unchanged | :white_check_mark: |
 
 ### Method under test: `choosePlayCity(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
