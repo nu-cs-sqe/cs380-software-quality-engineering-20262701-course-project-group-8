@@ -307,3 +307,12 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 70 | `A` has 3 `LUMBER` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |
 | Test Case 71 | `A` has 4 `LUMBER` and the bank has 0 `GRAIN` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |
 | Test Case 72 | `A` has 4 `LUMBER` and the bank already holds 19 `LUMBER` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |
+
+### Method under test: `distributeResources(int roll)` city production
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 73 | Player owns a city adjacent to a producing forest hex | Player receives 2 lumber; bank loses 2 lumber | :x: |
+| Test Case 74 | Player owns a city adjacent to a hex whose number does not match the dice roll | Player receives no resources | :x: |
+| Test Case 75 | Player owns a city adjacent to a producing hex occupied by the robber | Player receives no resources | :x: |
+| Test Case 76 | Player owns a city and another player owns a settlement adjacent to the same producing hex; bank has sufficient resources | City owner receives 2 resources; settlement owner receives 1 resource | :x: |
