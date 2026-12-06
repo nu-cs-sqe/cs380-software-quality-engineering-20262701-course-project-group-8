@@ -363,7 +363,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 ### Method under test: `chooseBankTrade(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 61 | `A` has 4 lumber. The bank is given away 4 lumber first, so it holds 15 lumber and 19 grain. Input is `7`, lumber `2`, grain `4`, then `1` | `A` has 0 lumber and 1 grain. The bank has 19 lumber and 18 grain. `turn.traded` is printed | :x: |
+| Test Case 61 | `A` has 4 lumber. The bank is given away 4 lumber first, so it holds 15 lumber and 19 grain. Input is `7`, lumber `2`, grain `4`, then `1` | `A` has 0 lumber and 1 grain. The bank has 19 lumber and 18 grain. `turn.traded` is printed | :white_check_mark: |
 | Test Case 62 | `A` has 3 lumber. The bank holds 15 lumber and has grain. Input is `7`, `2`, `4` | `turn.cannot` is printed. `A` still has 3 lumber and the bank is unchanged | :x: |
 | Test Case 63 | `A` has 4 lumber. The bank has 0 grain and room for lumber. Input is `7`, `2`, `4` | `turn.cannot` is printed. `A` still has 4 lumber and the bank still has 0 grain | :x: |
 | Test Case 64 | `A` has 4 lumber. The bank still holds 19 lumber and has grain. Input is `7`, `2`, `4` | `turn.cannot` is printed. `A` still has 4 lumber and the bank still holds 19 lumber | :x: |
