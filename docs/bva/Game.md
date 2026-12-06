@@ -325,4 +325,4 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 78 | Only one player requires 2 lumber; bank has 1 lumber | Player receives 1 lumber; bank has 0 lumber | :white_check_mark: |
 | Test Case 79 | Player requires resources; bank has none | Player receives no resources | :white_check_mark: |
 | Test Case 80 | Multiple producing hexes require the same resource; bank cannot satisfy total demand from multiple players | No player receives that resource | :white_check_mark: |
-| Test Case 81 | Bank has insufficient lumber but sufficient brick for all claims | Lumber is not distributed; brick is distributed normally | :x: |
+| Test Case 81 | Bank has insufficient lumber but sufficient brick for all claims | Lumber is not distributed; brick is distributed normally | :white_check_mark: |
