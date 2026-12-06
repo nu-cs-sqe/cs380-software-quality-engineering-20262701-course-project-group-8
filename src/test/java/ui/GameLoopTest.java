@@ -655,6 +655,22 @@ public class GameLoopTest {
         assertEquals(2, a.getSettlementCount());
     }
 
+    // TC35
+    @Test
+    public void playTurn_buildCityWithNoSettlements_printsCannotThenQuits() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("5\n2\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("choose a corner for your settlement:"));
+        assertTrue(output.contains("Goodbye!"));
+        assertFalse(keepPlaying);
+    }
+
     // TC19
     @Test
     public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {
