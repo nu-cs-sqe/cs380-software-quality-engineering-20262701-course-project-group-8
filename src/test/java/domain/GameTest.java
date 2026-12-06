@@ -1301,6 +1301,35 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC71
+    @Test
+    public void tradeWithBank_bankHasNoGrain_throwsAndLeavesHandAndBankUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceLumber = {4};
+        int[] aliceGrain = {0};
+        int[] bankLumber = {15};
+        int[] bankGrain = {0};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(aliceLumber, aliceGrain));
+        expect(bank.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(bankLumber, bankGrain));
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        assertThrows(IllegalStateException.class,
+            () -> game.tradeWithBank(alice, ResourceType.LUMBER, ResourceType.GRAIN));
+
+        assertEquals(4, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
+        assertEquals(15, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bank.getResourceCount(ResourceType.GRAIN));
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static int count(int[] lumber, int[] grain) {
         ResourceType type = (ResourceType) getCurrentArguments()[0];
         if (type == ResourceType.LUMBER) {
