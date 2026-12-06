@@ -2,6 +2,8 @@ package domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Map;
+
 import org.junit.jupiter.api.Test;
 
 public class GameRulesTest {
@@ -430,5 +432,16 @@ public class GameRulesTest {
     public void isWinner_tenVictoryPoints_returnsTrue() {
         GameRules rules = new GameRules();
         assertTrue(rules.isWinner(10));
+    }
+
+    // TC 49
+    @Test
+    public void costOf_road_returnsCorrectCost() {
+        Map<ResourceType, Integer> expected = Map.of(
+            ResourceType.BRICK, 1,
+            ResourceType.LUMBER, 1
+        );
+
+        assertEquals(expected, GameRules.costOf(PurchaseType.ROAD));
     }
 }

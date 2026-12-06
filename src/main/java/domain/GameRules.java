@@ -37,6 +37,10 @@ public class GameRules {
         return handSize / 2;
     }
 
+    static Map<ResourceType, Integer> costOf(PurchaseType type) {
+        return COSTS.get(type);
+    }
+
     public boolean canAfford(ResourceHand hand, PurchaseType type) {
         Objects.requireNonNull(hand);
         Objects.requireNonNull(type);
