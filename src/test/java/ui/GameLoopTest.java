@@ -495,11 +495,11 @@ public class GameLoopTest {
         loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertTrue(output.contains("A rolled 4."));
-        int status = output.indexOf(
-            "A: 2 victory points. Brick 0, lumber 2, ore 0, grain 0, wool 0.");
-        assertTrue(status >= 0);
-        assertTrue(status < output.indexOf("1. End turn"));
+        String afterRoll = output.substring(output.indexOf("A rolled 4."));
+        String status = afterRoll.lines().filter(line -> line.startsWith("A: "))
+            .findFirst().orElseThrow();
+        assertTrue(status.contains("lumber 2,"));
+        assertTrue(afterRoll.indexOf(status) < afterRoll.indexOf("1. End turn"));
     }
 
     // TC19

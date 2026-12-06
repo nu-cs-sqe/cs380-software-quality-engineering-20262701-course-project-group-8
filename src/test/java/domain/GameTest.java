@@ -1011,6 +1011,37 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC60
+    @Test
+    public void distributeResources_rolledHills_paysOneBrick() {
+        assertRollPays(TerrainType.HILLS, ResourceType.BRICK);
+    }
+
+    private static void assertRollPays(TerrainType terrain, ResourceType resource) {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        Vertex site = vertex(0);
+        Hex rolled = hex(terrain, 6);
+        expect(board.getHexesProducingResource(6)).andReturn(List.of(rolled));
+        expect(board.getVerticesAt(rolled)).andReturn(List.of(site));
+        stubLocations(alice, List.of(site));
+        stubLocations(bob, List.of());
+        stubLocations(cara, List.of());
+        expect(bank.hasResource(resource, 1)).andReturn(true);
+        bank.giveResource(resource, 1);
+        alice.addResource(resource, 1);
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        game.completeSetup();
+        game.distributeResources(6);
+
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();

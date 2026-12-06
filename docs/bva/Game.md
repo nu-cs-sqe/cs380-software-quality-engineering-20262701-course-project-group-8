@@ -137,6 +137,13 @@ public class Game {
 | Input | player's resources | Cases | enough, not enough |
 | Output | piece built, or an exception | Cases | built and paid; `IllegalArgumentException` with nothing paid; `IllegalStateException` |
 
+### Method: `distributeResources(int roll)`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | terrain of the rolled hex | Enum | `FORESTS`, `HILLS`, `MOUNTAINS`, `FIELDS`, `PASTURES` |
+| Output | resource paid to the owner | Cases | `FORESTS` -> `LUMBER`, `HILLS` -> `BRICK`, `MOUNTAINS` -> `ORE`, `FIELDS` -> `GRAIN`, `PASTURES` -> `WOOL` |
+
 ## Step 4: Test Cases
 
 ### Method under test: `Game(List<Player> players)`
@@ -249,3 +256,12 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 57 | Current player has a settlement and one road from it | `legalRoads()` does not list that road's edge, and lists the edges touching that road's far end |:white_check_mark:|
 | Test Case 58 | A vertex two steps from every settlement already has another player's settlement | `legalSettlements()` does not list that vertex |:white_check_mark:|
 | Test Case 59 | `buildSettlement` on a vertex not in `legalSettlements()` with enough resources | `IllegalArgumentException`; the hand and settlement count are unchanged |:white_check_mark:|
+
+### Method under test: `distributeResources(int roll)` resource types
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 60 | The rolled hex is `HILLS` and `A` has a settlement on it | The bank gives 1 `BRICK` to `A` | :white_check_mark: |
+| Test Case 61 | The rolled hex is `MOUNTAINS` and `A` has a settlement on it | The bank gives 1 `ORE` to `A` | :x: |
+| Test Case 62 | The rolled hex is `FIELDS` and `A` has a settlement on it | The bank gives 1 `GRAIN` to `A` | :x: |
+| Test Case 63 | The rolled hex is `PASTURES` and `A` has a settlement on it | The bank gives 1 `WOOL` to `A` | :x: |
