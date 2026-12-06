@@ -2,6 +2,7 @@ package ui;
 
 import static org.easymock.EasyMock.anyInt;
 import static org.easymock.EasyMock.expect;
+import static org.easymock.EasyMock.getCurrentArguments;
 import static org.easymock.EasyMock.mock;
 import static org.easymock.EasyMock.replay;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -42,10 +43,22 @@ public class GameLoopTest {
     }
 
     private GameLoop loopWithInput(String input, Dice dice) {
+        return loopWithInput(input, dice, keepOrderRandom());
+    }
+
+    private GameLoop loopWithInput(String input, Dice dice, Random random) {
         out = new ByteArrayOutputStream();
         return new GameLoop(new Scanner(input),
             new PrintStream(out, true, StandardCharsets.UTF_8),
-            loopSelector(), english(), dice, new GameRules());
+            loopSelector(), english(), dice, new GameRules(), random);
+    }
+
+    private static Random keepOrderRandom() {
+        Random random = mock(Random.class);
+        expect(random.nextInt(anyInt()))
+            .andStubAnswer(() -> (Integer) getCurrentArguments()[0] - 1);
+        replay(random);
+        return random;
     }
 
     private static LanguageSelector loopSelector() {
@@ -705,6 +718,21 @@ public class GameLoopTest {
         assertFalse(output.contains("Built."));
         assertEquals(0, a.getCityCount());
         assertEquals(2, a.getSettlementCount());
+    }
+
+    // TC52
+    @Test
+    public void run_randomMovesSecondPlayerFirst_firstSettlementPromptIsForThatPlayer() {
+        GameLoop loop = loopWithInput("1\n3\nA\nB\nC\n" + "1\n".repeat(12) + "2\n",
+            diceRolling(8), unshuffledRandom());
+
+        loop.run();
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String first = output.lines()
+            .filter(line -> line.endsWith(", choose a corner for your settlement:"))
+            .findFirst().orElseThrow();
+        assertEquals("B, choose a corner for your settlement:", first);
     }
 
     // TC21

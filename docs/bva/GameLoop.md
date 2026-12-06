@@ -7,7 +7,7 @@ package ui;
 
 public final class GameLoop {
     public GameLoop(Scanner in, PrintStream out, LanguageSelector selector,
-                    Messages defaultMessages, Dice dice, GameRules rules)
+                    Messages defaultMessages, Dice dice, GameRules rules, Random random)
     public Messages chooseLanguage()
     public List<Player> readPlayers(Messages messages)
     public boolean playTurn(Game game, Messages messages)
@@ -36,6 +36,7 @@ Test setup:
 - `selector` is created from `languages_two.properties` with test bundles `loop_en` / `loop_ja` in `src/test/resources/i18n/`
 - `defaultMessages` is the `loop_en` bundle
 - `dice` uses a stub `Random` so `roll()` always returns 8
+- `random` is a stub whose `nextInt(n)` returns `n - 1`, so shuffling keeps the entered order
 - Players are named `A`, `B`, `C`, `D`
 
 Rules:
@@ -46,7 +47,7 @@ Rules:
   - `2` (quit): print `game.goodbye`, return `false`.
   - `3` / `4` / `5`: build a road, settlement, or city from the legal list. An empty list or an unaffordable build prints `turn.cannot` and stays on the menu.
   - Anything else -> print `turn.invalid`, show the menu again.
-- `run()` = `chooseLanguage` -> `readPlayers` -> shuffle that list -> `new Game` -> `startGame` -> `runSetup` -> `completeSetup` -> call `playTurn` until it returns `false`.
+- `run()` = `chooseLanguage` -> `readPlayers` -> shuffle that list with `random` -> `new Game` -> `startGame` -> `runSetup` -> `completeSetup` -> call `playTurn` until it returns `false`.
 - `runSetup()` repeats until `isSetupFinished()`. Each pass calls `chooseSetupSettlement()` and then `chooseSetupRoad()`, because every setup turn places one settlement followed by one road. Each player places 2 settlements and 2 roads: the first round follows the shuffled list, and the second round walks it in reverse.
 - `chooseSetupSettlement()` prints `setup.settlement` and one `setup.option` per `legalSetupSettlements()` entry, reads a listed choice, places that settlement, then prints `turn.status`.
 - `chooseSetupRoad()` does the same for `legalSetupRoads()` with `setup.road`, then places that road.
@@ -85,6 +86,7 @@ Rules:
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | full input script | Cases | choose language -> 3 players -> twelve setup choices -> quit on first turn |
+| Input | `random` used to shuffle the players | Cases | keeps the entered order, moves another player first |
 | Output | console text | Cases | setup prompts, then the turn, in the chosen language |
 
 ### Method: `runSetup(Game game, Messages messages)`
@@ -222,6 +224,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 19 | input `"2\n3\nA\nB\nC"` then twelve `1`s (one per setup settlement or road) then `"2"` | Output shows the `ja` player prompts, the settlement prompt, a turn line in `ja`, then `game.goodbye` in `ja`; `run()` returns normally. Turn order is shuffled, so the first turn is not always `A` | :white_check_mark: |
+| Test Case 52 | Players entered as `A`, `B`, `C`; `random.nextInt` always returns `0`, so the shuffled list is `B`, `C`, `A`; twelve `1`s then `2` | The first settlement prompt is for `B` | :white_check_mark: |
 
 ### Method under test: `runSetup(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |

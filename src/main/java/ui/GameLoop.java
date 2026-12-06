@@ -11,7 +11,9 @@ import domain.ResourceType;
 import domain.Vertex;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 import java.util.Scanner;
 import localization.LanguageSelector;
 import localization.Messages;
@@ -33,20 +35,24 @@ public final class GameLoop {
     private final Messages defaultMessages;
     private final Dice dice;
     private final GameRules rules;
+    private final Random random;
 
     public GameLoop(Scanner in, PrintStream out, LanguageSelector selector,
-                    Messages defaultMessages, Dice dice, GameRules rules) {
+                    Messages defaultMessages, Dice dice, GameRules rules, Random random) {
         this.in = in;
         this.out = out;
         this.selector = selector;
         this.defaultMessages = defaultMessages;
         this.dice = dice;
         this.rules = rules;
+        this.random = random;
     }
 
     public void run() {
         Messages messages = chooseLanguage();
-        Game game = new Game(readPlayers(messages));
+        List<Player> players = readPlayers(messages);
+        Collections.shuffle(players, random);
+        Game game = new Game(players);
         game.startGame();
         runSetup(game, messages);
         game.completeSetup();
