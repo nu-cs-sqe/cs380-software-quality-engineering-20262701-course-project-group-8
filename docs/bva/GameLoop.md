@@ -252,7 +252,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 29 | `legalRoads()` is empty; input `3` then `1` | `turn.cannot` is printed; no road option is read; ending the turn still advances | :white_check_mark: |
-| Test Case 30 | One legal road, and the player can pay; input `3` then `1` then `1` | That road is added, `turn.built` is printed, and the turn advances only after `1` | :x: |
+| Test Case 30 | Same board as Test Case 40 after setup with every choice `1`; `A` has a legal road and is given 1 brick and 1 lumber; input `3` then `1` then `1` | The first listed road is added, `turn.built` and then `turn.status` are printed, and the turn advances only after the last `1` | :white_check_mark: |
 | Test Case 31 | A legal road exists, and the player cannot pay; input `3` then `1` | `turn.cannot` is printed; the road count is unchanged | :x: |
 
 ### Method under test: `choosePlaySettlement(Game game, Messages messages)`

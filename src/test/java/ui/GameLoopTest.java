@@ -88,6 +88,13 @@ public class GameLoopTest {
         return game;
     }
 
+    private Game playingSeededGame() {
+        Game game = seededSetupGame();
+        loopWithInput("1\n".repeat(12)).runSetup(game, english());
+        game.completeSetup();
+        return game;
+    }
+
     private static Random unshuffledRandom() {
         Random random = mock(Random.class);
         expect(random.nextInt(anyInt())).andStubReturn(0);
@@ -534,6 +541,27 @@ public class GameLoopTest {
         assertFalse(output.contains("choose a road:"));
         assertTrue(keepPlaying);
         assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC30
+    @Test
+    public void playTurn_buildRoadWhenAffordable_addsRoadPrintsBuiltThenStatus() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        a.addResource(ResourceType.BRICK, 1);
+        a.addResource(ResourceType.LUMBER, 1);
+        GameLoop loop = loopWithInput("3\n1\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int built = output.indexOf("Built.");
+        assertEquals(3, a.getRoadCount());
+        assertTrue(output.contains("A, choose a road:"));
+        assertTrue(built >= 0);
+        assertTrue(output.indexOf("A: ", built) > built);
+        assertTrue(keepPlaying);
+        assertEquals("B", game.getCurrentPlayer().getName());
     }
 
     // TC19

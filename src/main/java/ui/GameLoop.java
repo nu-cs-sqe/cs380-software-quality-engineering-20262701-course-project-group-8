@@ -189,9 +189,22 @@ public final class GameLoop {
     }
 
     private void choosePlayRoad(Game game, Messages messages) {
-        if (game.legalRoads().isEmpty()) {
+        List<Edge> sites = game.legalRoads();
+        if (sites.isEmpty()) {
             out.println(messages.get(CANNOT_BUILD));
+            return;
         }
+        Player player = game.getCurrentPlayer();
+        out.println(messages.format("setup.road", player.getName()));
+        printEdges(game, messages, sites);
+        Edge edge = sites.get(readListedChoice(messages, sites.size()) - 1);
+        tryBuild(messages, player, () -> game.buildRoad(edge));
+    }
+
+    private void tryBuild(Messages messages, Player player, Runnable build) {
+        build.run();
+        out.println(messages.get("turn.built"));
+        printStatus(messages, player);
     }
 
     private void choosePlaySettlement(Game game, Messages messages) {
