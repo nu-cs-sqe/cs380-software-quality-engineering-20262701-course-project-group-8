@@ -16,6 +16,7 @@ import domain.GameRules;
 import domain.Player;
 import domain.PlayerColor;
 import domain.ResourceType;
+import domain.Vertex;
 import localization.LanguageCatalog;
 import localization.LanguageSelector;
 import localization.Messages;
@@ -704,6 +705,20 @@ public class GameLoopTest {
         assertFalse(output.contains("Built."));
         assertEquals(0, a.getCityCount());
         assertEquals(2, a.getSettlementCount());
+    }
+
+    // TC23
+    @Test
+    public void runSetup_firstSettlementLastIndex_placesLastListedVertex() {
+        Game game = seededSetupGame();
+        Player a = game.getSetupPlayer();
+        List<Vertex> sites = game.legalSetupSettlements();
+        Vertex last = sites.get(sites.size() - 1);
+        GameLoop loop = loopWithInput(sites.size() + "\n" + "1\n".repeat(11));
+
+        loop.runSetup(game, english());
+
+        assertTrue(a.getSettlementLocations().contains(last));
     }
 
     // TC19

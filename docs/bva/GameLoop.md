@@ -233,7 +233,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 22 | Legal settlement list is non-empty; input `1` | `setup.settlement` and the numbered options are printed; the first vertex is placed; `turn.status` is printed | implemented in Test Case 19 |
-| Test Case 23 | Legal settlement list has more than one vertex; input is the last index | That vertex is placed | :x: |
+| Test Case 23 | Legal settlement list has more than one vertex; input is the last index | That vertex is placed | :white_check_mark: |
 | Test Case 24 | Input `0`, then a number past the list, then `abc`, then `1` | `setup.invalid` is printed three times; the first vertex is placed | :white_check_mark: |
 
 ### Method under test: `chooseSetupRoad(Game game, Messages messages)`
