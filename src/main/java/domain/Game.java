@@ -359,6 +359,9 @@ public final class Game {
 
     public void trade(Player giver, ResourceType give, int giveAmount,
             Player receiver, ResourceType receive, int receiveAmount) {
+        if (!players.contains(giver)) {
+            throw new IllegalArgumentException("Error: Giver must be a player in this game");
+        }
         if (giveAmount < 1) {
             throw new IllegalArgumentException("Error: Trade amount must be at least 1");
         }
