@@ -95,6 +95,17 @@ public class GameLoopTest {
         return game;
     }
 
+    private static void extendRoadsToSettlementSpot(Game game, Player player) {
+        while (game.legalSettlements().isEmpty()) {
+            player.addRoad(game.legalRoads().get(0));
+        }
+    }
+
+    private static void giveFromBank(Game game, Player player, ResourceType type, int amount) {
+        game.getBank().giveResource(type, amount);
+        player.addResource(type, amount);
+    }
+
     private static void emptyHand(Player player) {
         for (ResourceType type : ResourceType.values()) {
             int count = player.getResourceCount(type);
@@ -557,8 +568,8 @@ public class GameLoopTest {
     public void playTurn_buildRoadWhenAffordable_addsRoadPrintsBuiltThenStatus() {
         Game game = playingSeededGame();
         Player a = game.getCurrentPlayer();
-        a.addResource(ResourceType.BRICK, 1);
-        a.addResource(ResourceType.LUMBER, 1);
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
         GameLoop loop = loopWithInput("3\n1\n1\n");
 
         boolean keepPlaying = loop.playTurn(game, english());
@@ -604,6 +615,26 @@ public class GameLoopTest {
         assertFalse(output.contains("choose a corner for your settlement:"));
         assertTrue(output.contains("Goodbye!"));
         assertFalse(keepPlaying);
+    }
+
+    // TC33
+    @Test
+    public void playTurn_buildSettlementWhenAffordable_addsSettlementAndPrintsBuilt() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        extendRoadsToSettlementSpot(game, a);
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        giveFromBank(game, a, ResourceType.WOOL, 1);
+        giveFromBank(game, a, ResourceType.GRAIN, 1);
+        GameLoop loop = loopWithInput("4\n1\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("A, choose a corner for your settlement:"));
+        assertTrue(output.contains("Built."));
+        assertEquals(3, a.getSettlementCount());
     }
 
     // TC19

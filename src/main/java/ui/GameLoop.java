@@ -213,9 +213,16 @@ public final class GameLoop {
     }
 
     private void choosePlaySettlement(Game game, Messages messages) {
-        if (game.legalSettlements().isEmpty()) {
+        List<Vertex> sites = game.legalSettlements();
+        if (sites.isEmpty()) {
             out.println(messages.get(CANNOT_BUILD));
+            return;
         }
+        Player player = game.getCurrentPlayer();
+        out.println(messages.format("setup.settlement", player.getName()));
+        printVertices(game, messages, sites);
+        Vertex vertex = sites.get(readListedChoice(messages, sites.size()) - 1);
+        tryBuild(messages, player, () -> game.buildSettlement(vertex));
     }
 
     private void choosePlayCity(Game game, Messages messages) {
