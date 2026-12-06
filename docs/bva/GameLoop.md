@@ -251,7 +251,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 ### Method under test: `choosePlayRoad(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 29 | `legalRoads()` is empty; input `3` then `1` | `turn.cannot` is printed; no road option is read; ending the turn still advances | :x: |
+| Test Case 29 | `legalRoads()` is empty; input `3` then `1` | `turn.cannot` is printed; no road option is read; ending the turn still advances | :white_check_mark: |
 | Test Case 30 | One legal road, and the player can pay; input `3` then `1` then `1` | That road is added, `turn.built` is printed, and the turn advances only after `1` | :x: |
 | Test Case 31 | A legal road exists, and the player cannot pay; input `3` then `1` | `turn.cannot` is printed; the road count is unchanged | :x: |
 
