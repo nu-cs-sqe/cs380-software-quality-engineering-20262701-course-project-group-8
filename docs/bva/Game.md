@@ -306,4 +306,4 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 69 | `A` has exactly 4 `LUMBER`. The bank has `GRAIN` and 15 `LUMBER` | `A` has 0 `LUMBER` and 1 more `GRAIN`. The bank has 19 `LUMBER` and 1 less `GRAIN` | :white_check_mark: |
 | Test Case 70 | `A` has 3 `LUMBER` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |
 | Test Case 71 | `A` has 4 `LUMBER` and the bank has 0 `GRAIN` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |
-| Test Case 72 | `A` has 4 `LUMBER` and the bank already holds 19 `LUMBER` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :x: |
+| Test Case 72 | `A` has 4 `LUMBER` and the bank already holds 19 `LUMBER` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |
