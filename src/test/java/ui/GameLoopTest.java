@@ -671,6 +671,24 @@ public class GameLoopTest {
         assertFalse(keepPlaying);
     }
 
+    // TC36
+    @Test
+    public void playTurn_buildCityWhenAffordable_upgradesSettlementAndPrintsBuilt() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        giveFromBank(game, a, ResourceType.ORE, 3);
+        giveFromBank(game, a, ResourceType.GRAIN, 2);
+        GameLoop loop = loopWithInput("5\n1\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("A, choose a corner for your settlement:"));
+        assertTrue(output.contains("Built."));
+        assertEquals(1, a.getCityCount());
+        assertEquals(1, a.getSettlementCount());
+    }
+
     // TC19
     @Test
     public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {

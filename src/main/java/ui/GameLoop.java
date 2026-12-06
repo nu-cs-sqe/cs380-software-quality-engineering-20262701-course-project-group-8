@@ -25,6 +25,7 @@ public final class GameLoop {
     private static final String BUILD_SETTLEMENT = "4";
     private static final String BUILD_CITY = "5";
     private static final String CANNOT_BUILD = "turn.cannot";
+    private static final String SETTLEMENT_PROMPT = "setup.settlement";
 
     private final Scanner in;
     private final PrintStream out;
@@ -64,7 +65,7 @@ public final class GameLoop {
 
     private void chooseSetupSettlement(Game game, Messages messages) {
         Player player = game.getSetupPlayer();
-        out.println(messages.format("setup.settlement", player.getName()));
+        out.println(messages.format(SETTLEMENT_PROMPT, player.getName()));
         List<Vertex> sites = game.legalSetupSettlements();
         printVertices(game, messages, sites);
         game.placeSettlement(sites.get(readListedChoice(messages, sites.size()) - 1));
@@ -219,16 +220,23 @@ public final class GameLoop {
             return;
         }
         Player player = game.getCurrentPlayer();
-        out.println(messages.format("setup.settlement", player.getName()));
+        out.println(messages.format(SETTLEMENT_PROMPT, player.getName()));
         printVertices(game, messages, sites);
         Vertex vertex = sites.get(readListedChoice(messages, sites.size()) - 1);
         tryBuild(messages, player, () -> game.buildSettlement(vertex));
     }
 
     private void choosePlayCity(Game game, Messages messages) {
-        if (game.getCurrentPlayer().getSettlementLocations().isEmpty()) {
+        Player player = game.getCurrentPlayer();
+        List<Vertex> sites = player.getSettlementLocations();
+        if (sites.isEmpty()) {
             out.println(messages.get(CANNOT_BUILD));
+            return;
         }
+        out.println(messages.format(SETTLEMENT_PROMPT, player.getName()));
+        printVertices(game, messages, sites);
+        Vertex vertex = sites.get(readListedChoice(messages, sites.size()) - 1);
+        tryBuild(messages, player, () -> game.buildCity(vertex));
     }
 
     private void printStatus(Messages messages, Player player) {
