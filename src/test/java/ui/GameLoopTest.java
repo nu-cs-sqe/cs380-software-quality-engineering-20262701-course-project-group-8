@@ -1,6 +1,8 @@
 package ui;
 
+import static org.easymock.EasyMock.anyInt;
 import static org.easymock.EasyMock.expect;
+import static org.easymock.EasyMock.getCurrentArguments;
 import static org.easymock.EasyMock.mock;
 import static org.easymock.EasyMock.replay;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -14,6 +16,8 @@ import domain.GamePhase;
 import domain.GameRules;
 import domain.Player;
 import domain.PlayerColor;
+import domain.ResourceType;
+import domain.Vertex;
 import localization.LanguageCatalog;
 import localization.LanguageSelector;
 import localization.Messages;
@@ -35,10 +39,26 @@ public class GameLoopTest {
     private ByteArrayOutputStream out;
 
     private GameLoop loopWithInput(String input) {
+        return loopWithInput(input, diceRolling(8));
+    }
+
+    private GameLoop loopWithInput(String input, Dice dice) {
+        return loopWithInput(input, dice, keepOrderRandom());
+    }
+
+    private GameLoop loopWithInput(String input, Dice dice, Random random) {
         out = new ByteArrayOutputStream();
         return new GameLoop(new Scanner(input),
             new PrintStream(out, true, StandardCharsets.UTF_8),
-            loopSelector(), english(), diceRollingEight(), new GameRules());
+            loopSelector(), english(), dice, new GameRules(), random);
+    }
+
+    private static Random keepOrderRandom() {
+        Random random = mock(Random.class);
+        expect(random.nextInt(anyInt()))
+            .andStubAnswer(() -> (Integer) getCurrentArguments()[0] - 1);
+        replay(random);
+        return random;
     }
 
     private static LanguageSelector loopSelector() {
@@ -46,9 +66,9 @@ public class GameLoopTest {
         return new LanguageSelector(catalog, LOOP_BUNDLE);
     }
 
-    private static Dice diceRollingEight() {
+    private static Dice diceRolling(int total) {
         Random random = mock(Random.class);
-        expect(random.nextInt(6)).andReturn(3).anyTimes();
+        expect(random.nextInt(6)).andReturn(total / 2 - 1).anyTimes();
         replay(random);
         return new Dice(random);
     }
@@ -72,6 +92,48 @@ public class GameLoopTest {
         game.startGame();
         game.completeSetup();
         return game;
+    }
+
+    private static Game seededSetupGame() {
+        Game game = new Game(List.of(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE)),
+            unshuffledRandom());
+        game.startGame();
+        return game;
+    }
+
+    private Game playingSeededGame() {
+        Game game = seededSetupGame();
+        loopWithInput("1\n".repeat(12)).runSetup(game, english());
+        game.completeSetup();
+        return game;
+    }
+
+    private static void extendRoadsToSettlementSpot(Game game, Player player) {
+        while (game.legalSettlements().isEmpty()) {
+            player.addRoad(game.legalRoads().get(0));
+        }
+    }
+
+    private static void giveFromBank(Game game, Player player, ResourceType type, int amount) {
+        game.getBank().giveResource(type, amount);
+        player.addResource(type, amount);
+    }
+
+    private static void emptyHand(Player player) {
+        for (ResourceType type : ResourceType.values()) {
+            int count = player.getResourceCount(type);
+            if (count > 0) {
+                player.removeResource(type, count);
+            }
+        }
+    }
+
+    private static Random unshuffledRandom() {
+        Random random = mock(Random.class);
+        expect(random.nextInt(anyInt())).andStubReturn(0);
+        replay(random);
+        return random;
     }
 
     // TC1
@@ -312,17 +374,411 @@ public class GameLoopTest {
         assertEquals(a, game.getWinner());
     }
 
+    // TC47
+    @Test
+    public void playTurn_emptyHandAndNoPoints_printsZeroStatusBeforeMenu() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int status = output.indexOf(
+            "A: 0 victory points. Brick 0, lumber 0, ore 0, grain 0, wool 0.");
+        assertTrue(status >= 0);
+        assertTrue(status < output.indexOf("1. End turn"));
+    }
+
+    // TC48
+    @Test
+    public void playTurn_winningPointsAndEveryResource_printsCountsInOrderBeforeMenu() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addVictoryPoints(GameRules.WINNING_POINTS);
+        a.addResource(ResourceType.BRICK, 1);
+        a.addResource(ResourceType.LUMBER, 2);
+        a.addResource(ResourceType.ORE, 3);
+        a.addResource(ResourceType.GRAIN, 4);
+        a.addResource(ResourceType.WOOL, 5);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int status = output.indexOf(
+            "A: 10 victory points. Brick 1, lumber 2, ore 3, grain 4, wool 5.");
+        assertTrue(status >= 0);
+        assertTrue(status < output.indexOf("1. End turn"));
+    }
+
+    // TC24
+    @Test
+    public void run_setupSettlementZeroPastListAndText_printsInvalidThreeTimesThenPlaces() {
+        GameLoop loop = loopWithInput("1\n3\nA\nB\nC\n" + "0\n55\nabc\n"
+            + "1\n".repeat(12) + "2\n");
+
+        assertDoesNotThrow(loop::run);
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(3, countOccurrences(output, "Enter a number from the list."));
+        assertTrue(output.contains("A: 1 victory points."));
+    }
+
+    // TC26
+    @Test
+    public void run_setupRoadNotNumericThenOne_printsInvalidOnceThenPlacesRoad() {
+        GameLoop loop = loopWithInput("1\n3\nA\nB\nC\n" + "1\nxyz\n"
+            + "1\n".repeat(11) + "2\n");
+
+        assertDoesNotThrow(loop::run);
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int roadPrompt = output.indexOf("A, choose a road:");
+        int invalid = output.indexOf("Enter a number from the list.");
+        int nextPlayer = output.indexOf("B, choose a corner for your settlement:");
+        assertEquals(1, countOccurrences(output, "Enter a number from the list."));
+        assertTrue(roadPrompt < invalid);
+        assertTrue(invalid < nextPlayer);
+    }
+
+    // TC40
+    @Test
+    public void runSetup_seededBoard_firstOptionDescribesFirstLegalVertex() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("1. FORESTS 3, HILLS 4, HILLS 5"));
+    }
+
+    // TC41
+    @Test
+    public void runSetup_firstSettlementOfFiftyFour_numbersOptionsOneThroughFiftyFour() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String block = output.substring(
+            output.indexOf("A, choose a corner for your settlement:"),
+            output.indexOf("A, choose a road:"));
+        List<String> options = block.lines()
+            .filter(line -> line.matches("\\d+\\. .*"))
+            .collect(Collectors.toList());
+        assertEquals(54, options.size());
+        for (int i = 0; i < options.size(); i++) {
+            assertTrue(options.get(i).startsWith((i + 1) + ". "));
+        }
+    }
+
+    // TC42
+    @Test
+    public void runSetup_seededBoard_firstRoadOptionDescribesBothEndpoints() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String roads = output.substring(output.indexOf("A, choose a road:"));
+        assertTrue(roads.contains("1. FORESTS 3, HILLS 4 | FORESTS 3, HILLS 4, HILLS 5"));
+    }
+
+    // TC43
+    @Test
+    public void runSetup_firstRoadOfThree_numbersOptionsOneThroughThree() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String block = output.substring(
+            output.indexOf("A, choose a road:"),
+            output.indexOf("B, choose a corner for your settlement:"));
+        List<String> options = block.lines()
+            .filter(line -> line.matches("\\d+\\. .*"))
+            .collect(Collectors.toList());
+        assertEquals(3, options.size());
+        for (int i = 0; i < options.size(); i++) {
+            assertTrue(options.get(i).startsWith((i + 1) + ". "));
+        }
+    }
+
+    // TC44
+    @Test
+    public void runSetup_vertexTouchingOneHex_optionShowsOnlyThatHex() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String block = output.substring(
+            output.indexOf("A, choose a corner for your settlement:"),
+            output.indexOf("A, choose a road:"));
+        assertTrue(block.lines().anyMatch(line -> line.equals("3. FORESTS 3")));
+    }
+
+    // TC51
+    @Test
+    public void playTurn_rollMatchesForestBesideSettlement_paysLumberBeforeStatus() {
+        Game game = seededSetupGame();
+        loopWithInput("1\n".repeat(12)).runSetup(game, english());
+        game.completeSetup();
+        GameLoop loop = loopWithInput("1\n", diceRolling(4));
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String afterRoll = output.substring(output.indexOf("A rolled 4."));
+        String status = afterRoll.lines().filter(line -> line.startsWith("A: "))
+            .findFirst().orElseThrow();
+        assertTrue(status.contains("lumber 2,"));
+        assertTrue(afterRoll.indexOf(status) < afterRoll.indexOf("1. End turn"));
+    }
+
+    // TC27
+    @Test
+    public void playTurn_buildChoicesWithNoPieces_printCannotNotInvalid() {
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(new Player("A", PlayerColor.RED), b,
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("3\n4\n5\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(0, countOccurrences(output, "Invalid menu choice, try again."));
+        assertEquals(3, countOccurrences(output, "That build is not allowed."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC29
+    @Test
+    public void playTurn_buildRoadWithNoLegalRoads_printsCannotAndEndTurnStillAdvances() {
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(new Player("A", PlayerColor.RED), b,
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("3\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("choose a road:"));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC30
+    @Test
+    public void playTurn_buildRoadWhenAffordable_addsRoadPrintsBuiltThenStatus() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        GameLoop loop = loopWithInput("3\n1\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int built = output.indexOf("Built.");
+        assertEquals(3, a.getRoadCount());
+        assertTrue(output.contains("A, choose a road:"));
+        assertTrue(built >= 0);
+        assertTrue(output.indexOf("A: ", built) > built);
+        assertTrue(keepPlaying);
+        assertEquals("B", game.getCurrentPlayer().getName());
+    }
+
+    // TC31
+    @Test
+    public void playTurn_buildRoadWhenNotAffordable_printsCannotAndKeepsRoads() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        emptyHand(a);
+        GameLoop loop = loopWithInput("3\n1\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Built."));
+        assertEquals(2, a.getRoadCount());
+        assertTrue(keepPlaying);
+    }
+
+    // TC32
+    @Test
+    public void playTurn_buildSettlementWithNoLegalSpots_printsCannotThenQuits() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("4\n2\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("choose a corner for your settlement:"));
+        assertTrue(output.contains("Goodbye!"));
+        assertFalse(keepPlaying);
+    }
+
+    // TC33
+    @Test
+    public void playTurn_buildSettlementWhenAffordable_addsSettlementAndPrintsBuilt() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        extendRoadsToSettlementSpot(game, a);
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        giveFromBank(game, a, ResourceType.WOOL, 1);
+        giveFromBank(game, a, ResourceType.GRAIN, 1);
+        GameLoop loop = loopWithInput("4\n1\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("A, choose a corner for your settlement:"));
+        assertTrue(output.contains("Built."));
+        assertEquals(3, a.getSettlementCount());
+    }
+
+    // TC34
+    @Test
+    public void playTurn_buildSettlementWhenNotAffordable_printsCannotAndKeepsSettlements() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        extendRoadsToSettlementSpot(game, a);
+        emptyHand(a);
+        GameLoop loop = loopWithInput("4\n1\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("A, choose a corner for your settlement:"));
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Built."));
+        assertEquals(2, a.getSettlementCount());
+    }
+
+    // TC35
+    @Test
+    public void playTurn_buildCityWithNoSettlements_printsCannotThenQuits() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("5\n2\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("choose a corner for your settlement:"));
+        assertTrue(output.contains("Goodbye!"));
+        assertFalse(keepPlaying);
+    }
+
+    // TC36
+    @Test
+    public void playTurn_buildCityWhenAffordable_upgradesSettlementAndPrintsBuilt() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        giveFromBank(game, a, ResourceType.ORE, 3);
+        giveFromBank(game, a, ResourceType.GRAIN, 2);
+        GameLoop loop = loopWithInput("5\n1\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("A, choose a corner for your settlement:"));
+        assertTrue(output.contains("Built."));
+        assertEquals(1, a.getCityCount());
+        assertEquals(1, a.getSettlementCount());
+    }
+
+    // TC37
+    @Test
+    public void playTurn_buildCityWhenNotAffordable_printsCannotAndKeepsCities() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        emptyHand(a);
+        GameLoop loop = loopWithInput("5\n1\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Built."));
+        assertEquals(0, a.getCityCount());
+        assertEquals(2, a.getSettlementCount());
+    }
+
+    // TC52
+    @Test
+    public void run_randomMovesSecondPlayerFirst_firstSettlementPromptIsForThatPlayer() {
+        GameLoop loop = loopWithInput("1\n3\nA\nB\nC\n" + "1\n".repeat(12) + "2\n",
+            diceRolling(8), unshuffledRandom());
+
+        loop.run();
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String first = output.lines()
+            .filter(line -> line.endsWith(", choose a corner for your settlement:"))
+            .findFirst().orElseThrow();
+        assertEquals("B, choose a corner for your settlement:", first);
+    }
+
+    // TC21
+    @Test
+    public void runSetup_afterFirstRound_lastPlayerPlacesNextInReverseOrder() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        List<String> order = output.lines()
+            .filter(line -> line.endsWith(", choose a corner for your settlement:"))
+            .map(line -> line.substring(0, line.indexOf(',')))
+            .collect(Collectors.toList());
+        assertEquals(List.of("A", "B", "C", "C", "B", "A"), order);
+    }
+
+    // TC23
+    @Test
+    public void runSetup_firstSettlementLastIndex_placesLastListedVertex() {
+        Game game = seededSetupGame();
+        Player a = game.getSetupPlayer();
+        List<Vertex> sites = game.legalSetupSettlements();
+        Vertex last = sites.get(sites.size() - 1);
+        GameLoop loop = loopWithInput(sites.size() + "\n" + "1\n".repeat(11));
+
+        loop.runSetup(game, english());
+
+        assertTrue(a.getSettlementLocations().contains(last));
+    }
+
     // TC19
     @Test
     public void run_japaneseThreePlayersQuitFirstTurn_showsAllStepsInJapanese() {
-        GameLoop loop = loopWithInput("2\n3\nA\nB\nC\n2\n");
+        GameLoop loop = loopWithInput("2\n3\nA\nB\nC\n" + "1\n".repeat(12) + "2\n");
 
         assertDoesNotThrow(loop::run);
 
         String output = out.toString(StandardCharsets.UTF_8);
         assertTrue(output.contains("プレイヤーの人数は？（3～4）"));
         assertTrue(output.contains("プレイヤー1の名前："));
-        assertTrue(output.contains("Aさんの番です。"));
+        assertEquals(6, countOccurrences(output, "、開拓地の角を選んでください："));
+        assertEquals(6, countOccurrences(output, "、道を選んでください："));
+        int turn = output.indexOf("さんの番です。");
+        assertTrue(output.lastIndexOf("、道を選んでください：") < turn);
         assertTrue(output.contains("さようなら！"));
     }
 }
