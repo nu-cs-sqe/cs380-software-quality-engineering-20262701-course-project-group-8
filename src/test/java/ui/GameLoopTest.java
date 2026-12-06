@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import domain.Bank;
 import domain.Dice;
 import domain.Game;
 import domain.GamePhase;
@@ -573,6 +574,32 @@ public class GameLoopTest {
         String output = out.toString(StandardCharsets.UTF_8);
         assertEquals(0, countOccurrences(output, "Invalid menu choice, try again."));
         assertEquals(2, countOccurrences(output, "That build is not allowed."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC55
+    @Test
+    public void playTurn_twoWoolForOneBrick_swapsHandsAndLeavesBankUnchanged() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 2);
+        b.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int traded = output.indexOf("Traded.");
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, b.getResourceCount(ResourceType.BRICK));
+        assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.WOOL));
+        assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.BRICK));
+        assertTrue(traded >= 0);
+        assertTrue(output.indexOf("A: ", traded) > traded);
         assertTrue(keepPlaying);
         assertEquals(b, game.getCurrentPlayer());
     }
