@@ -267,7 +267,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 |--------------|---------------------|-----------------|--------------|
 | Test Case 35 | The current player has no settlements; input `5` then `2` | `turn.cannot` is printed; the game quits on `2` | :white_check_mark: |
 | Test Case 36 | The player has a settlement and can pay; input `5` then `1` | That settlement becomes a city and `turn.built` is printed | :white_check_mark: |
-| Test Case 37 | The player has a settlement and cannot pay; input `5` then `1` | `turn.cannot` is printed; the city count is unchanged | :x: |
+| Test Case 37 | The player has a settlement and cannot pay; input `5` then `1` | `turn.cannot` is printed; the city count is unchanged | :white_check_mark: |
 
 ### Method under test: `tryBuild(Messages messages, Player player, Runnable build)`
 |              | State of the System | Expected output | Implemented? |
