@@ -1760,6 +1760,7 @@ public class GameTest {
         verify(board);
     }
 
+
     private static int count(int[] lumber, int[] grain) {
         ResourceType type = (ResourceType) getCurrentArguments()[0];
         if (type == ResourceType.LUMBER) {

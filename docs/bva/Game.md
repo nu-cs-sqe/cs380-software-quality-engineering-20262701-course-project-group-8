@@ -326,3 +326,9 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 79 | Player requires resources; bank has none | Player receives no resources | :white_check_mark: |
 | Test Case 80 | Multiple producing hexes require the same resource; bank cannot satisfy total demand from multiple players | No player receives that resource | :white_check_mark: |
 | Test Case 81 | Bank has insufficient lumber but sufficient brick for all claims | Lumber is not distributed; brick is distributed normally | :white_check_mark: |
+
+### Method under test: `buildRoad(Edge edge)` resource payment
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 82 | Player has 1 brick and 0 lumber and attempts to build on a legal edge | IllegalStateException; player's resources, bank resources, and road count remain unchanged | :x: |
