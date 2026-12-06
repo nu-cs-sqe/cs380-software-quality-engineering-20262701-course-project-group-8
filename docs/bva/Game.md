@@ -316,3 +316,13 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 74 | Player owns a city adjacent to a hex whose number does not match the dice roll | Player receives no resources; bank remains unchanged | :white_check_mark: |
 | Test Case 75 | Player owns a city adjacent to a producing hex occupied by the robber | Player receives no resources | :white_check_mark: |
 | Test Case 76 | Player owns a city and another player owns a settlement adjacent to the same producing hex; bank has sufficient resources | City owner receives 2 resources; settlement owner receives 1 resource; bank loses 3 resources | :white_check_mark: |
+
+### Method under test: `distributeResources(int roll)` insufficient bank resources
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 77 | City and settlement owners require 3 lumber in total; bank has 2 lumber | Neither player receives lumber; bank retains 2 lumber | :white_check_mark: |
+| Test Case 78 | Only one player requires 2 lumber; bank has 1 lumber | Player receives 1 lumber; bank has 0 lumber | :x: |
+| Test Case 79 | Player requires resources; bank has none | Player receives no resources | :x: |
+| Test Case 80 | Multiple producing hexes require the same resource; bank cannot satisfy total demand from multiple players | No player receives that resource | :x: |
+| Test Case 81 | Bank has insufficient lumber but sufficient brick for all claims | Lumber is not distributed; brick is distributed normally | :x: |

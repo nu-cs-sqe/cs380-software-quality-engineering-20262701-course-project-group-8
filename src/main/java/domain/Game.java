@@ -2,7 +2,10 @@ package domain;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public final class Game {
@@ -256,12 +259,22 @@ public final class Game {
         if (roll == NO_PRODUCTION_ROLL) {
             return;
         }
+
+        Map<ResourceType, Map<Player, Integer>> claims =
+            new EnumMap<>(ResourceType.class);
+
         for (Hex hex : board.getHexesProducingResource(roll)) {
-            payHex(hex);
+            collectHexClaims(hex, claims);
+        }
+
+        for (Map.Entry<ResourceType, Map<Player, Integer>> entry
+                : claims.entrySet()) {
+            payClaims(entry.getKey(), entry.getValue());
         }
     }
 
-    private void payHex(Hex hex) {
+    private void collectHexClaims(Hex hex,
+        Map<ResourceType, Map<Player, Integer>> claims) {
         ResourceType type = resourceOf(hex.getTerrainType());
 
         if (type == null) {
@@ -269,24 +282,39 @@ public final class Game {
         }
 
         for (Vertex vertex : board.getVerticesAt(hex)) {
-            payVertex(vertex, type);
+            collectVertexClaim(vertex, type, claims);
         }
     }
 
-    private void payVertex(Vertex vertex, ResourceType type) {
+    private void collectVertexClaim(Vertex vertex, ResourceType type,
+            Map<ResourceType, Map<Player, Integer>> claims) {
         for (Player player : players) {
             int amount = productionAmount(player, vertex);
 
             if (amount > 0) {
-                if (bank.hasResource(type, amount)) {
-                    bank.giveResource(type, amount);
-                    player.addResource(type, amount);
-                }
+                claims.computeIfAbsent(type, key -> new LinkedHashMap<>())
+                    .merge(player, amount, Integer::sum);
                 return;
             }
         }
     }
 
+    private void payClaims(ResourceType type,
+        Map<Player, Integer> claims) {
+        int total = claims.values().stream()
+            .mapToInt(Integer::intValue)
+            .sum();
+
+        if (!bank.hasResource(type, total)) {
+            return;
+        }
+
+        for (Map.Entry<Player, Integer> claim : claims.entrySet()) {
+            bank.giveResource(type, claim.getValue());
+            claim.getKey().addResource(type, claim.getValue());
+        }
+    }
+    
     private int productionAmount(Player player, Vertex vertex) {
         if (player.getSettlementLocations().contains(vertex)) {
             return SETTLEMENT_PRODUCTION;

@@ -1511,14 +1511,11 @@ public class GameTest {
         expect(cara.getCityLocations())
             .andStubReturn(List.of());
 
-        expect(bank.hasResource(ResourceType.LUMBER, 2))
+        expect(bank.hasResource(ResourceType.LUMBER, 3))
             .andReturn(true);
 
         bank.giveResource(ResourceType.LUMBER, 2);
         alice.addResource(ResourceType.LUMBER, 2);
-
-        expect(bank.hasResource(ResourceType.LUMBER, 1))
-            .andReturn(true);
 
         bank.giveResource(ResourceType.LUMBER, 1);
         bob.addResource(ResourceType.LUMBER, 1);
@@ -1532,6 +1529,47 @@ public class GameTest {
         game.distributeResources(6);
 
         verify(alice, bob, cara, board, bank);
+    }
+
+    // TC77
+    @Test
+    public void distributeResources_multiplePlayersAndInsufficientBankResources_paysNobody() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex citySite = vertex(0);
+        Vertex settlementSite = vertex(2);
+        Hex rolled = hex(TerrainType.FORESTS, 6);
+
+        alice.addIntersection(citySite, Building.CITY);
+        bob.addIntersection(settlementSite, Building.SETTLEMENT);
+
+        bank.giveResource(ResourceType.LUMBER, 17);
+        cara.addResource(ResourceType.LUMBER, 17);
+
+        expect(board.getHexesProducingResource(6))
+            .andReturn(List.of(rolled));
+
+        expect(board.getVerticesAt(rolled))
+            .andReturn(List.of(citySite, settlementSite));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+        game.distributeResources(6);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bob.getResourceCount(ResourceType.LUMBER));
+        assertEquals(2, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
     }
 
     private static int count(int[] lumber, int[] grain) {
