@@ -357,6 +357,14 @@ public final class Game {
         player.addVictoryPoints(1);
     }
 
+    public void trade(Player giver, ResourceType give, int giveAmount,
+            Player receiver, ResourceType receive, int receiveAmount) {
+        giver.removeResource(give, giveAmount);
+        receiver.addResource(give, giveAmount);
+        receiver.removeResource(receive, receiveAmount);
+        giver.addResource(receive, receiveAmount);
+    }
+
     private void pay(Player player, ResourceType type, int amount) {
         player.removeResource(type, amount);
         bank.receiveResource(type, amount);

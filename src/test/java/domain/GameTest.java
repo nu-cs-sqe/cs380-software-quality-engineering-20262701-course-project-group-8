@@ -1060,6 +1060,65 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC64
+    @Test
+    public void trade_twoWoolForOneBrick_swapsHandsAndLeavesBankUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceWool = {2};
+        int[] aliceBrick = {0};
+        int[] bobWool = {0};
+        int[] bobBrick = {1};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(aliceWool, aliceBrick));
+        expect(bob.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(bobWool, bobBrick));
+        alice.removeResource(ResourceType.WOOL, 2);
+        expectLastCall().andAnswer(() -> {
+            aliceWool[0] = 0;
+            return null;
+        });
+        bob.addResource(ResourceType.WOOL, 2);
+        expectLastCall().andAnswer(() -> {
+            bobWool[0] = 2;
+            return null;
+        });
+        bob.removeResource(ResourceType.BRICK, 1);
+        expectLastCall().andAnswer(() -> {
+            bobBrick[0] = 0;
+            return null;
+        });
+        alice.addResource(ResourceType.BRICK, 1);
+        expectLastCall().andAnswer(() -> {
+            aliceBrick[0] = 1;
+            return null;
+        });
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        game.trade(alice, ResourceType.WOOL, 2, bob, ResourceType.BRICK, 1);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, bob.getResourceCount(ResourceType.BRICK));
+        verify(alice, bob, cara, board, bank);
+    }
+
+    private static int hand(int[] wool, int[] brick) {
+        ResourceType type = (ResourceType) getCurrentArguments()[0];
+        if (type == ResourceType.WOOL) {
+            return wool[0];
+        }
+        if (type == ResourceType.BRICK) {
+            return brick[0];
+        }
+        return 0;
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();
