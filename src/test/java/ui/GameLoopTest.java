@@ -604,6 +604,29 @@ public class GameLoopTest {
         assertEquals(b, game.getCurrentPlayer());
     }
 
+    // TC56
+    @Test
+    public void playTurn_tradeWithLastPlayerThenQuit_swapsHandsAndQuits() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        a.addResource(ResourceType.WOOL, 2);
+        c.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE), c);
+        GameLoop loop = loopWithInput("6\n2\n5\n2\n1\n1\n2\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, c.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, c.getResourceCount(ResourceType.BRICK));
+        assertTrue(output.contains("Traded."));
+        assertTrue(output.contains("Goodbye!"));
+        assertFalse(keepPlaying);
+        assertEquals(a, game.getCurrentPlayer());
+    }
+
     // TC29
     @Test
     public void playTurn_buildRoadWithNoLegalRoads_printsCannotAndEndTurnStillAdvances() {
