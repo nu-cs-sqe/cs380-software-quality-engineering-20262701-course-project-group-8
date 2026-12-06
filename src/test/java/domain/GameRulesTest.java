@@ -468,4 +468,16 @@ public class GameRulesTest {
 
         assertEquals(expected, GameRules.costOf(PurchaseType.CITY));
     }
+
+    // TC 52
+    @Test
+    public void costOf_developmentCard_returnsCorrectCost() {
+        Map<ResourceType, Integer> expected = Map.of(
+            ResourceType.ORE, 1,
+            ResourceType.WOOL, 1,
+            ResourceType.GRAIN, 1
+        );
+
+        assertEquals(expected, GameRules.costOf(PurchaseType.DEVELOPMENT_CARD));
+    }
 }
