@@ -26,6 +26,8 @@ public final class GameLoop {
     private static final String BUILD_ROAD = "3";
     private static final String BUILD_SETTLEMENT = "4";
     private static final String BUILD_CITY = "5";
+    private static final String TRADE = "6";
+    private static final String BANK_TRADE = "7";
     private static final String CANNOT_BUILD = "turn.cannot";
     private static final String SETTLEMENT_PROMPT = "setup.settlement";
 
@@ -87,13 +89,13 @@ public final class GameLoop {
 
     private void printVertices(Game game, Messages messages, List<Vertex> sites) {
         for (int i = 0; i < sites.size(); i++) {
-            out.println(messages.format("setup.option", i + 1, describeVertex(game, sites.get(i))));
+            printOption(messages, i + 1, describeVertex(game, sites.get(i)));
         }
     }
 
     private void printEdges(Game game, Messages messages, List<Edge> sites) {
         for (int i = 0; i < sites.size(); i++) {
-            out.println(messages.format("setup.option", i + 1, describeEdge(game, sites.get(i))));
+            printOption(messages, i + 1, describeEdge(game, sites.get(i)));
         }
     }
 
@@ -173,7 +175,8 @@ public final class GameLoop {
                 out.println(messages.get("game.goodbye"));
                 return false;
             }
-            if (!handleBuild(game, messages, choice)) {
+            if (!handleBuild(game, messages, choice)
+                    && !handleTrade(game, messages, choice)) {
                 out.println(messages.get("turn.invalid"));
             }
         }
@@ -193,6 +196,86 @@ public final class GameLoop {
             return true;
         }
         return false;
+    }
+
+    private boolean handleTrade(Game game, Messages messages, String choice) {
+        if (TRADE.equals(choice)) {
+            choosePlayerTrade(game, messages);
+            return true;
+        }
+        if (BANK_TRADE.equals(choice)) {
+            chooseBankTrade(game, messages);
+            return true;
+        }
+        return false;
+    }
+
+    private void choosePlayerTrade(Game game, Messages messages) {
+        Player giver = game.getCurrentPlayer();
+        Player receiver = readOtherPlayer(game, messages);
+        ResourceType give = readResource(messages);
+        int giveAmount = readPositiveAmount(messages);
+        ResourceType receive = readResource(messages);
+        int receiveAmount = readPositiveAmount(messages);
+        tryTrade(messages, giver, () -> game.trade(
+            giver, give, giveAmount, receiver, receive, receiveAmount));
+    }
+
+    private void chooseBankTrade(Game game, Messages messages) {
+        Player player = game.getCurrentPlayer();
+        ResourceType offer = readResource(messages);
+        ResourceType request = readResource(messages);
+        tryTrade(messages, player, () -> game.tradeWithBank(player, offer, request));
+    }
+
+    private void tryTrade(Messages messages, Player player, Runnable trade) {
+        try {
+            trade.run();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            out.println(messages.get(CANNOT_BUILD));
+            return;
+        }
+        out.println(messages.get("turn.traded"));
+        printStatus(messages, player);
+    }
+
+    private Player readOtherPlayer(Game game, Messages messages) {
+        Player current = game.getCurrentPlayer();
+        List<Player> others = new ArrayList<>();
+        for (Player player : game.getPlayers()) {
+            if (player != current) {
+                others.add(player);
+            }
+        }
+        out.println(messages.format("trade.player", current.getName()));
+        for (int i = 0; i < others.size(); i++) {
+            printOption(messages, i + 1, others.get(i).getName());
+        }
+        return others.get(readListedChoice(messages, others.size()) - 1);
+    }
+
+    private ResourceType readResource(Messages messages) {
+        ResourceType[] types = ResourceType.values();
+        out.println(messages.get("trade.resource"));
+        for (int i = 0; i < types.length; i++) {
+            printOption(messages, i + 1, types[i].toString());
+        }
+        return types[readListedChoice(messages, types.length) - 1];
+    }
+
+    private int readPositiveAmount(Messages messages) {
+        out.println(messages.get("trade.amount"));
+        while (true) {
+            int amount = parseNumber(in.nextLine());
+            if (amount >= 1) {
+                return amount;
+            }
+            out.println(messages.get("setup.invalid"));
+        }
+    }
+
+    private void printOption(Messages messages, int number, String text) {
+        out.println(messages.format("setup.option", number, text));
     }
 
     private void choosePlayRoad(Game game, Messages messages) {

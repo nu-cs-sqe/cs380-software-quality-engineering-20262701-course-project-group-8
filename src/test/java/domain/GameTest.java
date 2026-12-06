@@ -1060,6 +1060,327 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC64
+    @Test
+    public void trade_twoWoolForOneBrick_swapsHandsAndLeavesBankUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceWool = {2};
+        int[] aliceBrick = {0};
+        int[] bobWool = {0};
+        int[] bobBrick = {1};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(aliceWool, aliceBrick));
+        expect(bob.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(bobWool, bobBrick));
+        alice.removeResource(ResourceType.WOOL, 2);
+        expectLastCall().andAnswer(() -> {
+            aliceWool[0] = 0;
+            return null;
+        });
+        bob.addResource(ResourceType.WOOL, 2);
+        expectLastCall().andAnswer(() -> {
+            bobWool[0] = 2;
+            return null;
+        });
+        bob.removeResource(ResourceType.BRICK, 1);
+        expectLastCall().andAnswer(() -> {
+            bobBrick[0] = 0;
+            return null;
+        });
+        alice.addResource(ResourceType.BRICK, 1);
+        expectLastCall().andAnswer(() -> {
+            aliceBrick[0] = 1;
+            return null;
+        });
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        game.trade(alice, ResourceType.WOOL, 2, bob, ResourceType.BRICK, 1);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, bob.getResourceCount(ResourceType.BRICK));
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC65
+    @Test
+    public void trade_giverShortOneWool_throwsAndLeavesHandsUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceWool = {1};
+        int[] aliceBrick = {0};
+        int[] bobWool = {0};
+        int[] bobBrick = {1};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(aliceWool, aliceBrick));
+        expect(bob.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(bobWool, bobBrick));
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        assertThrows(IllegalStateException.class,
+            () -> game.trade(alice, ResourceType.WOOL, 2, bob, ResourceType.BRICK, 1));
+
+        assertEquals(1, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, bob.getResourceCount(ResourceType.BRICK));
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC66
+    @Test
+    public void trade_receiverHasNoBrick_throwsAndLeavesHandsUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceWool = {2};
+        int[] aliceBrick = {0};
+        int[] bobWool = {0};
+        int[] bobBrick = {0};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(aliceWool, aliceBrick));
+        expect(bob.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(bobWool, bobBrick));
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        assertThrows(IllegalStateException.class,
+            () -> game.trade(alice, ResourceType.WOOL, 2, bob, ResourceType.BRICK, 1));
+
+        assertEquals(2, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, bob.getResourceCount(ResourceType.BRICK));
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC67
+    @Test
+    public void trade_giveAmountZero_throwsAndLeavesHandsUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceWool = {2};
+        int[] aliceBrick = {0};
+        int[] bobWool = {0};
+        int[] bobBrick = {1};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(aliceWool, aliceBrick));
+        expect(bob.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(bobWool, bobBrick));
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        assertThrows(IllegalArgumentException.class,
+            () -> game.trade(alice, ResourceType.WOOL, 0, bob, ResourceType.BRICK, 1));
+
+        assertEquals(2, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, bob.getResourceCount(ResourceType.BRICK));
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC68
+    @Test
+    public void trade_outsiderGiver_throwsAndLeavesHandsUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceWool = {2};
+        int[] aliceBrick = {0};
+        int[] bobWool = {0};
+        int[] bobBrick = {1};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(aliceWool, aliceBrick));
+        expect(bob.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(bobWool, bobBrick));
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(bob, cara), board, bank);
+        assertThrows(IllegalArgumentException.class,
+            () -> game.trade(alice, ResourceType.WOOL, 2, bob, ResourceType.BRICK, 1));
+
+        assertEquals(2, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, bob.getResourceCount(ResourceType.BRICK));
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC69
+    @Test
+    public void tradeWithBank_fourLumberForOneGrain_updatesHandAndBank() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceLumber = {4};
+        int[] aliceGrain = {0};
+        int[] bankLumber = {15};
+        int[] bankGrain = {1};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(aliceLumber, aliceGrain));
+        expect(bank.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(bankLumber, bankGrain));
+        alice.removeResource(ResourceType.LUMBER, 4);
+        expectLastCall().andAnswer(() -> {
+            aliceLumber[0] = 0;
+            return null;
+        });
+        bank.receiveResource(ResourceType.LUMBER, 4);
+        expectLastCall().andAnswer(() -> {
+            bankLumber[0] = 19;
+            return null;
+        });
+        bank.giveResource(ResourceType.GRAIN, 1);
+        expectLastCall().andAnswer(() -> {
+            bankGrain[0] = 0;
+            return null;
+        });
+        alice.addResource(ResourceType.GRAIN, 1);
+        expectLastCall().andAnswer(() -> {
+            aliceGrain[0] = 1;
+            return null;
+        });
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        game.tradeWithBank(alice, ResourceType.LUMBER, ResourceType.GRAIN);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, alice.getResourceCount(ResourceType.GRAIN));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bank.getResourceCount(ResourceType.GRAIN));
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC70
+    @Test
+    public void tradeWithBank_threeLumber_throwsAndLeavesHandAndBankUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceLumber = {3};
+        int[] aliceGrain = {0};
+        int[] bankLumber = {15};
+        int[] bankGrain = {1};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(aliceLumber, aliceGrain));
+        expect(bank.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(bankLumber, bankGrain));
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        assertThrows(IllegalStateException.class,
+            () -> game.tradeWithBank(alice, ResourceType.LUMBER, ResourceType.GRAIN));
+
+        assertEquals(3, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
+        assertEquals(15, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, bank.getResourceCount(ResourceType.GRAIN));
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC71
+    @Test
+    public void tradeWithBank_bankHasNoGrain_throwsAndLeavesHandAndBankUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceLumber = {4};
+        int[] aliceGrain = {0};
+        int[] bankLumber = {15};
+        int[] bankGrain = {0};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(aliceLumber, aliceGrain));
+        expect(bank.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(bankLumber, bankGrain));
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        assertThrows(IllegalStateException.class,
+            () -> game.tradeWithBank(alice, ResourceType.LUMBER, ResourceType.GRAIN));
+
+        assertEquals(4, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
+        assertEquals(15, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bank.getResourceCount(ResourceType.GRAIN));
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC72
+    @Test
+    public void tradeWithBank_bankAlreadyFullOfLumber_throwsAndLeavesHandAndBankUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceLumber = {4};
+        int[] aliceGrain = {0};
+        int[] bankLumber = {19};
+        int[] bankGrain = {1};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(aliceLumber, aliceGrain));
+        expect(bank.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(bankLumber, bankGrain));
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        assertThrows(IllegalStateException.class,
+            () -> game.tradeWithBank(alice, ResourceType.LUMBER, ResourceType.GRAIN));
+
+        assertEquals(4, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, bank.getResourceCount(ResourceType.GRAIN));
+        verify(alice, bob, cara, board, bank);
+    }
+
+    private static int count(int[] lumber, int[] grain) {
+        ResourceType type = (ResourceType) getCurrentArguments()[0];
+        if (type == ResourceType.LUMBER) {
+            return lumber[0];
+        }
+        if (type == ResourceType.GRAIN) {
+            return grain[0];
+        }
+        return 0;
+    }
+
+    private static int hand(int[] wool, int[] brick) {
+        ResourceType type = (ResourceType) getCurrentArguments()[0];
+        if (type == ResourceType.WOOL) {
+            return wool[0];
+        }
+        if (type == ResourceType.BRICK) {
+            return brick[0];
+        }
+        return 0;
+    }
+
     private static Game startedGame(List<Player> players, Board board, Bank bank) {
         Game game = new Game(players, board, bank);
         game.startGame();

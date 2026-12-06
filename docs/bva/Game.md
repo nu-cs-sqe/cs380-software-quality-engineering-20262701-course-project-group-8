@@ -24,6 +24,9 @@ public class Game {
     public void buildRoad(Edge edge)
     public void buildSettlement(Vertex vertex)
     public void buildCity(Vertex vertex)
+    public void trade(Player giver, ResourceType give, int giveAmount,
+                      Player receiver, ResourceType receive, int receiveAmount)
+    public void tradeWithBank(Player player, ResourceType offer, ResourceType request)
     public void advanceTurn()
     public void endGame(Player winner)
     public Player getWinner()
@@ -45,6 +48,8 @@ public class Game {
 - `legalRoads()` lists, for the current player, every edge with no road on it where at least one endpoint has that player's settlement or city, or touches one of that player's roads. When no edge qualifies it returns an empty list.
 - `legalSettlements()` lists, for the current player, every vertex that passes the distance rule and touches one of that player's roads. When no vertex qualifies it returns an empty list.
 - `buildRoad` and `buildSettlement` throw `IllegalArgumentException` for a spot that is not in the matching legal list. They check the spot before taking any resources, so a rejected build leaves the hand unchanged.
+- `trade` exchanges resources between two players in this game. `giver` gives `giveAmount` of `give` and receives `receiveAmount` of `receive`. `receiver` does the opposite. The bank is unchanged. Both amounts must be at least 1, and each player must already hold what they give. A short hand throws `IllegalStateException` and leaves both hands unchanged.
+- `tradeWithBank` trades 4 of `offer` to the bank for 1 of `request`. The player must hold at least 4. The bank must hold at least 1 of `request` and must have room for 4 more of `offer` without passing `Bank.RESOURCE_SUPPLY` (19). A trade that fails one of those checks throws `IllegalStateException` and leaves the hand and the bank unchanged.
 - Invalid lifecycle operations throw `IllegalStateException`. Invalid player arguments throw `IllegalArgumentException`.
 
 ## Step 1-3: Analysis
@@ -136,6 +141,24 @@ public class Game {
 | Input | `edge` / `vertex` | Cases | in the legal list, not in the legal list |
 | Input | player's resources | Cases | enough, not enough |
 | Output | piece built, or an exception | Cases | built and paid; `IllegalArgumentException` with nothing paid; `IllegalStateException` |
+
+### Method: `trade(Player giver, ResourceType give, int giveAmount, Player receiver, ResourceType receive, int receiveAmount)`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `giveAmount`, `receiveAmount` | Interval [1, hand size] | 0, 1, exact hand size, hand size + 1 |
+| Input | each player's hand | Cases | can afford, one short |
+| Input | players | Pointer | both in the game, one outside the game |
+| Output | both hands, or an exception | Cases | amounts swapped; `IllegalStateException` with both hands unchanged; `IllegalArgumentException` |
+
+### Method: `tradeWithBank(Player player, ResourceType offer, ResourceType request)`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | offered cards | Interval; the rate is 4 | 3, 4, 5 |
+| Input | bank stock of `request` | Interval [0, 19] | 0, 1 |
+| Input | bank stock of `offer` | Interval; room for 4 more, up to 19 | 15, 16 |
+| Output | player hand and bank, or an exception | Cases | 4 given and 1 received; `IllegalStateException` with both unchanged |
 
 ### Method: `distributeResources(int roll)`
 
@@ -265,3 +288,22 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 61 | The rolled hex is `MOUNTAINS` and `A` has a settlement on it | The bank gives 1 `ORE` to `A` | :white_check_mark: |
 | Test Case 62 | The rolled hex is `FIELDS` and `A` has a settlement on it | The bank gives 1 `GRAIN` to `A` | :white_check_mark: |
 | Test Case 63 | The rolled hex is `PASTURES` and `A` has a settlement on it | The bank gives 1 `WOOL` to `A` | :white_check_mark: |
+
+### Method under test: `trade(Player giver, ResourceType give, int giveAmount, Player receiver, ResourceType receive, int receiveAmount)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 64 | `A` has 2 `WOOL` and `B` has 1 `BRICK` | `A` has 0 `WOOL` and 1 `BRICK`. `B` has 2 `WOOL` and 0 `BRICK`. The bank is unchanged | :white_check_mark: |
+| Test Case 65 | `A` has 1 `WOOL` and offers 2; `B` has 1 `BRICK` | `IllegalStateException`. Both hands stay unchanged | :white_check_mark: |
+| Test Case 66 | `A` has 2 `WOOL` and `B` has 0 `BRICK` | `IllegalStateException`. Both hands stay unchanged | :white_check_mark: |
+| Test Case 67 | `giveAmount` is 0 | `IllegalArgumentException`. Both hands stay unchanged | :white_check_mark: |
+| Test Case 68 | The giver is not a player in this game | `IllegalArgumentException`. Both hands stay unchanged | :white_check_mark: |
+
+### Method under test: `tradeWithBank(Player player, ResourceType offer, ResourceType request)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 69 | `A` has exactly 4 `LUMBER`. The bank has `GRAIN` and 15 `LUMBER` | `A` has 0 `LUMBER` and 1 more `GRAIN`. The bank has 19 `LUMBER` and 1 less `GRAIN` | :white_check_mark: |
+| Test Case 70 | `A` has 3 `LUMBER` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |
+| Test Case 71 | `A` has 4 `LUMBER` and the bank has 0 `GRAIN` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |
+| Test Case 72 | `A` has 4 `LUMBER` and the bank already holds 19 `LUMBER` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |

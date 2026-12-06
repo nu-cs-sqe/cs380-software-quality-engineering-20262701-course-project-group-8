@@ -14,6 +14,7 @@ public final class Game {
     private static final int NO_PRODUCTION_ROLL = 7;
     private static final int CITY_ORE = 3;
     private static final int CITY_GRAIN = 2;
+    private static final int BANK_TRADE_OFFER = 4;
 
     private final List<Player> players;
     private final Board board;
@@ -69,6 +70,10 @@ public final class Game {
 
     public Bank getBank() {
         return bank;
+    }
+
+    public List<Player> getPlayers() {
+        return players;
     }
 
     public Player getCurrentPlayer() {
@@ -355,6 +360,36 @@ public final class Game {
         pay(player, ResourceType.GRAIN, CITY_GRAIN);
         player.addIntersection(vertex, Building.CITY);
         player.addVictoryPoints(1);
+    }
+
+    public void trade(Player giver, ResourceType give, int giveAmount,
+            Player receiver, ResourceType receive, int receiveAmount) {
+        if (!players.contains(giver)) {
+            throw new IllegalArgumentException("Error: Giver must be a player in this game");
+        }
+        if (giveAmount < 1) {
+            throw new IllegalArgumentException("Error: Trade amount must be at least 1");
+        }
+        if (giver.getResourceCount(give) < giveAmount
+                || receiver.getResourceCount(receive) < receiveAmount) {
+            throw new IllegalStateException("Error: Player cannot afford this trade");
+        }
+        giver.removeResource(give, giveAmount);
+        receiver.addResource(give, giveAmount);
+        receiver.removeResource(receive, receiveAmount);
+        giver.addResource(receive, receiveAmount);
+    }
+
+    public void tradeWithBank(Player player, ResourceType offer, ResourceType request) {
+        if (player.getResourceCount(offer) < BANK_TRADE_OFFER
+                || bank.getResourceCount(request) < 1
+                || bank.getResourceCount(offer) + BANK_TRADE_OFFER > Bank.RESOURCE_SUPPLY) {
+            throw new IllegalStateException("Error: Player cannot afford this trade");
+        }
+        player.removeResource(offer, BANK_TRADE_OFFER);
+        bank.receiveResource(offer, BANK_TRADE_OFFER);
+        bank.giveResource(request, 1);
+        player.addResource(request, 1);
     }
 
     private void pay(Player player, ResourceType type, int amount) {

@@ -62,6 +62,7 @@
     <Or>
       <Method name="getBoard"/>
       <Method name="getBank"/>
+      <Method name="getPlayers"/>
     </Or>
   </Match>
   <Match>
