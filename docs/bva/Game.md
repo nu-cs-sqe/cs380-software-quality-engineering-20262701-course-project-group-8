@@ -294,7 +294,7 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 64 | `A` has 2 `WOOL` and `B` has 1 `BRICK` | `A` has 0 `WOOL` and 1 `BRICK`. `B` has 2 `WOOL` and 0 `BRICK`. The bank is unchanged | :white_check_mark: |
-| Test Case 65 | `A` has 1 `WOOL` and offers 2; `B` has 1 `BRICK` | `IllegalStateException`. Both hands stay unchanged | :x: |
+| Test Case 65 | `A` has 1 `WOOL` and offers 2; `B` has 1 `BRICK` | `IllegalStateException`. Both hands stay unchanged | :white_check_mark: |
 | Test Case 66 | `A` has 2 `WOOL` and `B` has 0 `BRICK` | `IllegalStateException`. Both hands stay unchanged | :x: |
 | Test Case 67 | `giveAmount` is 0 | `IllegalArgumentException`. Both hands stay unchanged | :x: |
 | Test Case 68 | The giver is not a player in this game | `IllegalArgumentException`. Both hands stay unchanged | :x: |
