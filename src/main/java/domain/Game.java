@@ -204,6 +204,18 @@ public final class Game {
         if (terrain == TerrainType.FORESTS) {
             return ResourceType.LUMBER;
         }
+        if (terrain == TerrainType.HILLS) {
+            return ResourceType.BRICK;
+        }
+        if (terrain == TerrainType.MOUNTAINS) {
+            return ResourceType.ORE;
+        }
+        if (terrain == TerrainType.FIELDS) {
+            return ResourceType.GRAIN;
+        }
+        if (terrain == TerrainType.PASTURES) {
+            return ResourceType.WOOL;
+        }
         return null;
     }
 
