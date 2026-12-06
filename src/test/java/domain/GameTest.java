@@ -1166,6 +1166,35 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC67
+    @Test
+    public void trade_giveAmountZero_throwsAndLeavesHandsUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceWool = {2};
+        int[] aliceBrick = {0};
+        int[] bobWool = {0};
+        int[] bobBrick = {1};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(aliceWool, aliceBrick));
+        expect(bob.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            hand(bobWool, bobBrick));
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        assertThrows(IllegalArgumentException.class,
+            () -> game.trade(alice, ResourceType.WOOL, 0, bob, ResourceType.BRICK, 1));
+
+        assertEquals(2, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, bob.getResourceCount(ResourceType.BRICK));
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static int hand(int[] wool, int[] brick) {
         ResourceType type = (ResourceType) getCurrentArguments()[0];
         if (type == ResourceType.WOOL) {

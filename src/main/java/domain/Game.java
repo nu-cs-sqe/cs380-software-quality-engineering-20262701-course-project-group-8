@@ -359,6 +359,9 @@ public final class Game {
 
     public void trade(Player giver, ResourceType give, int giveAmount,
             Player receiver, ResourceType receive, int receiveAmount) {
+        if (giveAmount < 1) {
+            throw new IllegalArgumentException("Error: Trade amount must be at least 1");
+        }
         if (giver.getResourceCount(give) < giveAmount
                 || receiver.getResourceCount(receive) < receiveAmount) {
             throw new IllegalStateException("Error: Player cannot afford this trade");
