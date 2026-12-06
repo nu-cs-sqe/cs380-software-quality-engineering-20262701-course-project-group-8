@@ -815,6 +815,26 @@ public class GameLoopTest {
         assertEquals(Bank.RESOURCE_SUPPLY - 1, game.getBank().getResourceCount(ResourceType.GRAIN));
     }
 
+    // TC71
+    @Test
+    public void playTurn_invalidAmountThenTwo_printsInvalidThreeTimesAndGivesTwoWool() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 2);
+        b.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n0\n-1\nabc\n2\n1\n1\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(3, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, b.getResourceCount(ResourceType.BRICK));
+    }
+
     // TC29
     @Test
     public void playTurn_buildRoadWithNoLegalRoads_printsCannotAndEndTurnStillAdvances() {

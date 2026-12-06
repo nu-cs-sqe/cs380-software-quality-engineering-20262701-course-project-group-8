@@ -389,7 +389,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 ### Method under test: `readPositiveAmount(Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 71 | Input `0`, then `-1`, then `abc`, then `2` | `setup.invalid` is printed three times; the amount used is 2 | :x: |
+| Test Case 71 | Input `0`, then `-1`, then `abc`, then `2` | `setup.invalid` is printed three times; the amount used is 2 | :white_check_mark: |
 | Test Case 72 | Input `1` | The amount used is 1 | :x: |
 
 ### Method under test: `printVertices(Game game, Messages messages, List<Vertex> sites)`
