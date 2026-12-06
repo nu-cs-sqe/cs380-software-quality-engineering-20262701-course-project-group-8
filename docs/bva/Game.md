@@ -12,7 +12,6 @@ public class Game {
     public Bank getBank()
     public Player getCurrentPlayer()
     public Player getSetupPlayer()
-    public boolean isAwaitingRoad()
     public boolean isSetupFinished()
     public List<Vertex> legalSetupSettlements()
     public List<Edge> legalSetupRoads()
@@ -22,7 +21,6 @@ public class Game {
     public void distributeResources(int roll)
     public List<Edge> legalRoads()
     public List<Vertex> legalSettlements()
-    public List<Vertex> legalCities()
     public void buildRoad(Edge edge)
     public void buildSettlement(Vertex vertex)
     public void buildCity(Vertex vertex)
@@ -44,6 +42,9 @@ public class Game {
 - During `SETUP`, `getCurrentPlayer()` stays `null`. `getSetupPlayer()` is the player who places next. Turn order is the order of the player list: the first round walks that list, and the second round walks it in reverse. `GameLoop` shuffles the list before it builds the game.
 - Each setup turn places one settlement, then one road that touches that settlement. A settlement cannot sit on or beside another settlement or city. The second settlement pays one resource for each adjacent non-desert hex. Each settlement is worth 1 victory point.
 - After setup, `distributeResources(int)` pays 1 resource for a settlement and 2 for a city on every hex whose number was rolled. A roll of 7 pays nothing. `buildRoad`, `buildSettlement`, and `buildCity` spend the usual costs and follow the distance rule, road connection, and city-upgrade rule.
+- `legalRoads()` lists, for the current player, every edge with no road on it where at least one endpoint has that player's settlement or city, or touches one of that player's roads. When no edge qualifies it returns an empty list.
+- `legalSettlements()` lists, for the current player, every vertex that passes the distance rule and touches one of that player's roads. When no vertex qualifies it returns an empty list.
+- `buildRoad` and `buildSettlement` throw `IllegalArgumentException` for a spot that is not in the matching legal list. They check the spot before taking any resources, so a rejected build leaves the hand unchanged.
 - Invalid lifecycle operations throw `IllegalStateException`. Invalid player arguments throw `IllegalArgumentException`.
 
 ## Step 1-3: Analysis
@@ -111,6 +112,30 @@ public class Game {
 |---|---|---|---|
 | Input | current game phase | Enum | `NOT_STARTED`, `SETUP`, `PLAYING`, `FINISHED` |
 | Output | updated game phase | Enum | `PLAYING`, unchanged phase when exception is thrown |
+
+### Method: `legalRoads()`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | current player's pieces | Collection | settlements only, settlements and roads |
+| Input | edges already taken | Collection | none, own road, another player's road |
+| Output | legal edges | Collection | empty, one or more edges |
+
+### Method: `legalSettlements()`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | road end distance from own settlement | Interval | 1 (too close), 2 (allowed) |
+| Input | vertex already taken | Boolean | free, occupied |
+| Output | legal vertices | Collection | empty, one or more vertices |
+
+### Method: `buildRoad(Edge edge)` / `buildSettlement(Vertex vertex)`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `edge` / `vertex` | Cases | in the legal list, not in the legal list |
+| Input | player's resources | Cases | enough, not enough |
+| Output | piece built, or an exception | Cases | built and paid; `IllegalArgumentException` with nothing paid; `IllegalStateException` |
 
 ## Step 4: Test Cases
 
@@ -210,4 +235,17 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 48 | Setup runs until `isSetupFinished` | Each player has 2 settlements, 2 roads, 0 cities, and 2 victory points |:white_check_mark:|
 | Test Case 49 | One settlement is on a numbered hex, then `completeSetup`, then that number is distributed, then 7 is distributed | The owner gains one resource per producing hex on that corner. The roll of 7 adds nothing |:white_check_mark:|
 | Test Case 50 | During play, the current player pays for two roads, a connected settlement, and a city upgrade | Roads, settlement, and city are recorded and victory points increase. The hand is empty after the city |:white_check_mark:|
-| Test Case 51 | During play, `buildRoad` when the player has no resources | `IllegalStateException`; the road count stays 1 |:white_chec_mark:|
+| Test Case 51 | During play, `buildRoad` when the player has no resources | `IllegalStateException`; the road count stays 1 |:white_check_mark:|
+
+### Method under test: legal builds
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 52 | Current player has one settlement and no roads | `legalRoads()` lists exactly the edges touching that settlement |:white_check_mark:|
+| Test Case 53 | An edge touching the settlement already has another player's road | `legalRoads()` does not list that edge |:white_check_mark:|
+| Test Case 54 | Current player's only road ends next to their own settlement | `legalSettlements()` is empty |:white_check_mark:|
+| Test Case 55 | Current player's road ends two steps away from every settlement | `legalSettlements()` lists that road end |:white_check_mark:|
+| Test Case 56 | `buildRoad` on an edge not in `legalRoads()` with enough resources | `IllegalArgumentException`; the hand and road count are unchanged |:white_check_mark:|
+| Test Case 57 | Current player has a settlement and one road from it | `legalRoads()` does not list that road's edge, and lists the edges touching that road's far end |:white_check_mark:|
+| Test Case 58 | A vertex two steps from every settlement already has another player's settlement | `legalSettlements()` does not list that vertex |:white_check_mark:|
+| Test Case 59 | `buildSettlement` on a vertex not in `legalSettlements()` with enough resources | `IllegalArgumentException`; the hand and settlement count are unchanged |:white_check_mark:|

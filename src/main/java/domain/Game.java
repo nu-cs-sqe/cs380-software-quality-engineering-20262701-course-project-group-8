@@ -265,7 +265,59 @@ public final class Game {
         return null;
     }
 
+    public List<Edge> legalRoads() {
+        List<Vertex> anchors = roadAnchors(getCurrentPlayer());
+        List<Edge> sites = new ArrayList<>();
+        for (Edge edge : board.getEdges()) {
+            if (!roadTaken(edge) && touchesAny(edge, anchors)) {
+                sites.add(edge);
+            }
+        }
+        return sites;
+    }
+
+    private static List<Vertex> roadAnchors(Player player) {
+        List<Vertex> anchors = new ArrayList<>(player.getSettlementLocations());
+        for (Edge road : player.getRoadLocations()) {
+            anchors.addAll(road.getEndpoints());
+        }
+        return anchors;
+    }
+
+    public List<Vertex> legalSettlements() {
+        List<Vertex> sites = new ArrayList<>();
+        for (Edge road : getCurrentPlayer().getRoadLocations()) {
+            for (Vertex end : road.getEndpoints()) {
+                if (!tooClose(end) && !sites.contains(end)) {
+                    sites.add(end);
+                }
+            }
+        }
+        return sites;
+    }
+
+    private boolean roadTaken(Edge edge) {
+        for (Player player : players) {
+            if (player.getRoadLocations().contains(edge)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean touchesAny(Edge edge, List<Vertex> vertices) {
+        for (Vertex vertex : vertices) {
+            if (touches(edge, vertex)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void buildRoad(Edge edge) {
+        if (!legalRoads().contains(edge)) {
+            throw new IllegalArgumentException("Error: Road must connect to your own pieces");
+        }
         Player player = getCurrentPlayer();
         pay(player, ResourceType.BRICK, 1);
         pay(player, ResourceType.LUMBER, 1);
@@ -273,6 +325,9 @@ public final class Game {
     }
 
     public void buildSettlement(Vertex vertex) {
+        if (!legalSettlements().contains(vertex)) {
+            throw new IllegalArgumentException("Error: Settlement is not a legal spot");
+        }
         Player player = getCurrentPlayer();
         pay(player, ResourceType.BRICK, 1);
         pay(player, ResourceType.LUMBER, 1);
