@@ -14,6 +14,7 @@ public final class Game {
     private static final int NO_PRODUCTION_ROLL = 7;
     private static final int CITY_ORE = 3;
     private static final int CITY_GRAIN = 2;
+    private static final int BANK_TRADE_OFFER = 4;
 
     private final List<Player> players;
     private final Board board;
@@ -373,6 +374,13 @@ public final class Game {
         receiver.addResource(give, giveAmount);
         receiver.removeResource(receive, receiveAmount);
         giver.addResource(receive, receiveAmount);
+    }
+
+    public void tradeWithBank(Player player, ResourceType offer, ResourceType request) {
+        player.removeResource(offer, BANK_TRADE_OFFER);
+        bank.receiveResource(offer, BANK_TRADE_OFFER);
+        bank.giveResource(request, 1);
+        player.addResource(request, 1);
     }
 
     private void pay(Player player, ResourceType type, int amount) {

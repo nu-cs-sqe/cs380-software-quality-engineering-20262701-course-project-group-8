@@ -1224,6 +1224,65 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC69
+    @Test
+    public void tradeWithBank_fourLumberForOneGrain_updatesHandAndBank() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+        int[] aliceLumber = {4};
+        int[] aliceGrain = {0};
+        int[] bankLumber = {15};
+        int[] bankGrain = {1};
+        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(aliceLumber, aliceGrain));
+        expect(bank.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
+            count(bankLumber, bankGrain));
+        alice.removeResource(ResourceType.LUMBER, 4);
+        expectLastCall().andAnswer(() -> {
+            aliceLumber[0] = 0;
+            return null;
+        });
+        bank.receiveResource(ResourceType.LUMBER, 4);
+        expectLastCall().andAnswer(() -> {
+            bankLumber[0] = 19;
+            return null;
+        });
+        bank.giveResource(ResourceType.GRAIN, 1);
+        expectLastCall().andAnswer(() -> {
+            bankGrain[0] = 0;
+            return null;
+        });
+        alice.addResource(ResourceType.GRAIN, 1);
+        expectLastCall().andAnswer(() -> {
+            aliceGrain[0] = 1;
+            return null;
+        });
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(List.of(alice, bob, cara), board, bank);
+        game.tradeWithBank(alice, ResourceType.LUMBER, ResourceType.GRAIN);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, alice.getResourceCount(ResourceType.GRAIN));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bank.getResourceCount(ResourceType.GRAIN));
+        verify(alice, bob, cara, board, bank);
+    }
+
+    private static int count(int[] lumber, int[] grain) {
+        ResourceType type = (ResourceType) getCurrentArguments()[0];
+        if (type == ResourceType.LUMBER) {
+            return lumber[0];
+        }
+        if (type == ResourceType.GRAIN) {
+            return grain[0];
+        }
+        return 0;
+    }
+
     private static int hand(int[] wool, int[] brick) {
         ResourceType type = (ResourceType) getCurrentArguments()[0];
         if (type == ResourceType.WOOL) {
