@@ -627,6 +627,25 @@ public class GameLoopTest {
         assertEquals(a, game.getCurrentPlayer());
     }
 
+    // TC57
+    @Test
+    public void playTurn_tradeWithFourthPlayer_givesWoolToD() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player d = new Player("D", PlayerColor.WHITE);
+        a.addResource(ResourceType.WOOL, 2);
+        d.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE), d);
+        GameLoop loop = loopWithInput("6\n3\n5\n2\n1\n1\n1\n");
+
+        loop.playTurn(game, english());
+
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, d.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, d.getResourceCount(ResourceType.BRICK));
+    }
+
     // TC29
     @Test
     public void playTurn_buildRoadWithNoLegalRoads_printsCannotAndEndTurnStillAdvances() {
