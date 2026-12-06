@@ -245,7 +245,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 ### Method under test: `handleBuild(Game game, Messages messages, String choice)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 27 | Menu input is `3`, `4`, or `5` | The matching build prompt is shown and `turn.invalid` is not printed for that line | :x: |
+| Test Case 27 | No player has any pieces; menu input is `3`, then `4`, then `5`, then `1` | `turn.invalid` is never printed; `turn.cannot` is printed three times; the turn advances | :white_check_mark: |
 | Test Case 28 | Menu input is `9` | `turn.invalid` is printed; no build prompt is shown | implemented in Test Case 15 |
 
 ### Method under test: `choosePlayRoad(Game game, Messages messages)`

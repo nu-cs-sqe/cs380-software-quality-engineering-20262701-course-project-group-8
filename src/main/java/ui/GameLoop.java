@@ -21,6 +21,10 @@ public final class GameLoop {
     private static final int NOT_A_NUMBER = -1;
     private static final String END_TURN = "1";
     private static final String QUIT = "2";
+    private static final String BUILD_ROAD = "3";
+    private static final String BUILD_SETTLEMENT = "4";
+    private static final String BUILD_CITY = "5";
+    private static final String CANNOT_BUILD = "turn.cannot";
 
     private final Scanner in;
     private final PrintStream out;
@@ -162,7 +166,43 @@ public final class GameLoop {
                 out.println(messages.get("game.goodbye"));
                 return false;
             }
-            out.println(messages.get("turn.invalid"));
+            if (!handleBuild(game, messages, choice)) {
+                out.println(messages.get("turn.invalid"));
+            }
+        }
+    }
+
+    private boolean handleBuild(Game game, Messages messages, String choice) {
+        if (BUILD_ROAD.equals(choice)) {
+            choosePlayRoad(game, messages);
+            return true;
+        }
+        if (BUILD_SETTLEMENT.equals(choice)) {
+            choosePlaySettlement(game, messages);
+            return true;
+        }
+        if (BUILD_CITY.equals(choice)) {
+            choosePlayCity(game, messages);
+            return true;
+        }
+        return false;
+    }
+
+    private void choosePlayRoad(Game game, Messages messages) {
+        if (game.legalRoads().isEmpty()) {
+            out.println(messages.get(CANNOT_BUILD));
+        }
+    }
+
+    private void choosePlaySettlement(Game game, Messages messages) {
+        if (game.legalSettlements().isEmpty()) {
+            out.println(messages.get(CANNOT_BUILD));
+        }
+    }
+
+    private void choosePlayCity(Game game, Messages messages) {
+        if (game.getCurrentPlayer().getSettlementLocations().isEmpty()) {
+            out.println(messages.get(CANNOT_BUILD));
         }
     }
 
