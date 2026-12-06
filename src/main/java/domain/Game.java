@@ -359,7 +359,8 @@ public final class Game {
 
     public void trade(Player giver, ResourceType give, int giveAmount,
             Player receiver, ResourceType receive, int receiveAmount) {
-        if (giver.getResourceCount(give) < giveAmount) {
+        if (giver.getResourceCount(give) < giveAmount
+                || receiver.getResourceCount(receive) < receiveAmount) {
             throw new IllegalStateException("Error: Player cannot afford this trade");
         }
         giver.removeResource(give, giveAmount);
