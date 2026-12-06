@@ -108,6 +108,15 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 | Input | `roadLength` compared with `holderRoadLength` | Interval | equal, longer by 1 |
 | Output | | Boolean / exception | `true`, `false`, `IllegalArgumentException` |
 
+### Method: `costOf(PurchaseType type)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `type` | Pointer | `null`, non-null |
+| Input | `type` | Cases | `ROAD`, `SETTLEMENT`, `CITY`, `DEVELOPMENT_CARD` |
+| Output | Resource costs | Cases | Correct immutable map for each purchase type |
+| Output | Invalid argument | Exception | `NullPointerException` |
+| Output | Attempt to modify returned map | Exception | `UnsupportedOperationException` |
+
 ### Method: `qualifiesForLargestArmy(int knightCount, int holderKnightCount)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
@@ -209,3 +218,14 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 | Test Case 46 | `isWinner(-1)` | `IllegalArgumentException` | :white_check_mark: |
 | Test Case 47 | `isWinner(9)` | `false` | :white_check_mark: |
 | Test Case 48 | `isWinner(10)` | `true` | :white_check_mark: |
+
+### Method under test: `costOf(PurchaseType type)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 49 | `costOf(ROAD)` | Map containing 1 BRICK and 1 LUMBER | :x: |
+| Test Case 50 | `costOf(SETTLEMENT)` | Map containing 1 BRICK, 1 LUMBER, 1 WOOL, and 1 GRAIN | :x: |
+| Test Case 51 | `costOf(CITY)` | Map containing 3 ORE and 2 GRAIN | :x: |
+| Test Case 52 | `costOf(DEVELOPMENT_CARD)` | Map containing 1 ORE, 1 WOOL, and 1 GRAIN | :x: |
+| Test Case 53 | `costOf(null)` | `NullPointerException` | :x: |
+| Test Case 54 | Caller attempts to modify returned cost map | `UnsupportedOperationException`; original cost remains unchanged | :x: |
