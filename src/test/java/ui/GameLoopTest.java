@@ -646,6 +646,27 @@ public class GameLoopTest {
         assertEquals(0, d.getResourceCount(ResourceType.BRICK));
     }
 
+    // TC58
+    @Test
+    public void playTurn_offerTwoWoolWithOnlyOne_printsCannotAndKeepsHands() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 1);
+        b.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Traded."));
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, b.getResourceCount(ResourceType.BRICK));
+    }
+
     // TC29
     @Test
     public void playTurn_buildRoadWithNoLegalRoads_printsCannotAndEndTurnStillAdvances() {

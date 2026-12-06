@@ -356,7 +356,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 | Test Case 55 | `A` has 2 wool and `B` has 1 brick. Input is `6`, player `1` (`B`), wool `5`, amount `2`, brick `1`, amount `1`, then `1` | `A` has 0 wool and 1 brick. `B` has 2 wool and 0 brick. The bank still holds 19 wool and 19 brick. `turn.traded` and `turn.status` are printed, and the turn advances only after the last `1` | :white_check_mark: |
 | Test Case 56 | `A` has 2 wool and `C` has 1 brick. Input is `6`, player `2` (`C`, the last other player), wool `5`, amount `2`, brick `1`, amount `1`, then `2` | `A` has 0 wool and 1 brick. `C` has 2 wool and 0 brick. The game quits on `2` | :white_check_mark: |
 | Test Case 57 | Four players `A`, `B`, `C`, `D`; `D` has 1 brick and `A` has 2 wool. Input chooses player `3` (`D`) | `D` receives the 2 wool and gives 1 brick | :white_check_mark: |
-| Test Case 58 | `A` has 1 wool and offers 2; `B` has 1 brick. Input is `6`, `1`, `5`, `2`, `1`, `1` | `turn.cannot` is printed. `A` still has 1 wool and `B` still has 1 brick | :x: |
+| Test Case 58 | `A` has 1 wool and offers 2; `B` has 1 brick. Input is `6`, `1`, `5`, `2`, `1`, `1` | `turn.cannot` is printed. `A` still has 1 wool and `B` still has 1 brick | :white_check_mark: |
 | Test Case 59 | `A` has 2 wool and `B` has 0 brick. Input asks `B` for 1 brick | `turn.cannot` is printed. Both hands stay unchanged | :x: |
 | Test Case 60 | Input for the player list is `0`, then `abc`, then `1`, followed by the rest of Test Case 55 | `setup.invalid` is printed twice; the trade with `B` completes | :x: |
 
