@@ -1479,6 +1479,61 @@ public class GameTest {
         assertEquals(before, total(alice));
     }
 
+    // TC76
+    @Test
+    public void distributeResources_cityAndSettlementOnSameHex_paysBothPlayers() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        Vertex citySite = vertex(0);
+        Vertex settlementSite = vertex(2);
+        Hex rolled = hex(TerrainType.FORESTS, 6);
+
+        expect(board.getHexesProducingResource(6))
+            .andReturn(List.of(rolled));
+
+        expect(board.getVerticesAt(rolled))
+            .andReturn(List.of(citySite, settlementSite));
+
+        stubLocations(alice, List.of());
+        stubLocations(bob, List.of(settlementSite));
+        stubLocations(cara, List.of());
+
+        expect(alice.getCityLocations())
+            .andStubReturn(List.of(citySite));
+
+        expect(bob.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(cara.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(bank.hasResource(ResourceType.LUMBER, 2))
+            .andReturn(true);
+
+        bank.giveResource(ResourceType.LUMBER, 2);
+        alice.addResource(ResourceType.LUMBER, 2);
+
+        expect(bank.hasResource(ResourceType.LUMBER, 1))
+            .andReturn(true);
+
+        bank.giveResource(ResourceType.LUMBER, 1);
+        bob.addResource(ResourceType.LUMBER, 1);
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+        game.distributeResources(6);
+
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static int count(int[] lumber, int[] grain) {
         ResourceType type = (ResourceType) getCurrentArguments()[0];
         if (type == ResourceType.LUMBER) {

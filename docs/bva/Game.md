@@ -315,4 +315,4 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 73 | Player owns a city adjacent to a producing forest hex | Player receives 2 lumber; bank loses 2 lumber | :white_check_mark: |
 | Test Case 74 | Player owns a city adjacent to a hex whose number does not match the dice roll | Player receives no resources; bank remains unchanged | :white_check_mark: |
 | Test Case 75 | Player owns a city adjacent to a producing hex occupied by the robber | Player receives no resources | :white_check_mark: |
-| Test Case 76 | Player owns a city and another player owns a settlement adjacent to the same producing hex; bank has sufficient resources | City owner receives 2 resources; settlement owner receives 1 resource | :x: |
+| Test Case 76 | Player owns a city and another player owns a settlement adjacent to the same producing hex; bank has sufficient resources | City owner receives 2 resources; settlement owner receives 1 resource; bank loses 3 resources | :white_check_mark: |
