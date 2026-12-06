@@ -89,7 +89,7 @@
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 1 | A board is generated | 19 hexes with the standard terrain mix, tokens from 2 to 12 excluding 7, the robber on the desert, 54 vertices, and 72 edges | :x: |
+| Test Case 1 | A board is generated | 19 hexes with the standard terrain mix, tokens from 2 to 12 excluding 7, the robber on the desert, 54 vertices, and 72 edges | :white_check_mark: |
 
 ### Feature under test: F2
 
