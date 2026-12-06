@@ -347,7 +347,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 53 | `A` has no cards. Input is `6`, player `1`, wool `5`, amount `1`, brick `1`, amount `1`, then `7`, lumber `2`, grain `4`, then `1` | `turn.invalid` is never printed; `turn.cannot` is printed twice; the turn advances to `B` | :x: |
+| Test Case 53 | `A` has no cards. Input is `6`, player `1`, wool `5`, amount `1`, brick `1`, amount `1`, then `7`, lumber `2`, grain `4`, then `1` | `turn.invalid` is never printed; `turn.cannot` is printed twice; the turn advances to `B` | :white_check_mark: |
 | Test Case 54 | Menu input is `9` | `turn.invalid` is printed; no trade prompt is shown | implemented in Test Case 15 |
 
 ### Method under test: `choosePlayerTrade(Game game, Messages messages)`

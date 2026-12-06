@@ -560,6 +560,23 @@ public class GameLoopTest {
         assertEquals(b, game.getCurrentPlayer());
     }
 
+    // TC53
+    @Test
+    public void playTurn_rejectedTrades_printCannotNotInvalidAndAdvance() {
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(new Player("A", PlayerColor.RED), b,
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n1\n1\n1\n7\n2\n4\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(0, countOccurrences(output, "Invalid menu choice, try again."));
+        assertEquals(2, countOccurrences(output, "That build is not allowed."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
     // TC29
     @Test
     public void playTurn_buildRoadWithNoLegalRoads_printsCannotAndEndTurnStillAdvances() {

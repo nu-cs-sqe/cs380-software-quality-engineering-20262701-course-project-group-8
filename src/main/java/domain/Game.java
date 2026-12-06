@@ -72,6 +72,10 @@ public final class Game {
         return bank;
     }
 
+    public List<Player> getPlayers() {
+        return players;
+    }
+
     public Player getCurrentPlayer() {
         if (phase == GamePhase.NOT_STARTED || phase == GamePhase.SETUP) {
             return null;
