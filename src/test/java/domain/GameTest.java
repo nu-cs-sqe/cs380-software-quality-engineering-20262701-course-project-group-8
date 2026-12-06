@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.easymock.EasyMock.*;
@@ -1443,6 +1444,39 @@ public class GameTest {
         game.distributeResources(8);
 
         verify(alice, bob, cara, board, bank);
+    }
+
+    // TC75
+    @Test
+    public void distributeResources_robberOnMatchingHex_paysNothing() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Game game = new Game(
+            List.of(alice, bob, cara), new Random(42));
+
+        game.startGame();
+        game.completeSetup();
+
+        Board board = game.getBoard();
+
+        Hex target = board.getHexes().stream()
+            .filter(hex -> hex.getNumberDisc() == 2)
+            .findFirst()
+            .orElseThrow();
+
+        Vertex site = board.getVerticesAt(target).get(0);
+
+        alice.addIntersection(site, Building.CITY);
+
+        board.moveRobber(target);
+
+        int before = total(alice);
+
+        game.distributeResources(2);
+
+        assertEquals(before, total(alice));
     }
 
     private static int count(int[] lumber, int[] grain) {
