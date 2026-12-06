@@ -101,7 +101,7 @@
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 3 | 2 players, then 3, then 4, then 5. The game of 3 starts setup. Each player places a settlement and a road, the order reverses for the second pair, and the bank pays the second settlement | 2 is rejected by the rules. 4 is accepted. 5 cannot create a game. Setup cannot end the game. Each of the 3 players finishes with 2 settlements, 2 roads, and the resources from the second settlement. Play then begins | :x: |
+| Test Case 3 | 2 players, then 3, then 4, then 5. The game of 3 starts setup. Each player places a settlement and a road, the order reverses for the second pair, and the bank pays the second settlement | 2 is rejected by the rules. 4 is accepted. 5 cannot create a game. Setup cannot end the game. Each of the 3 players finishes with 2 settlements, 2 roads, and the resources from the second settlement. Play then begins | :white_check_mark: |
 
 ### Feature under test: F4
 

@@ -2,6 +2,7 @@ package domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +10,7 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CatanIntegrationTest {
@@ -66,6 +68,127 @@ public class CatanIntegrationTest {
         for (int i = 1; i < players.length; i++) {
             assertZero(players[i]);
         }
+    }
+
+    // TC3, F3
+    @Test
+    public void f3_setupPlacesTwoSettlementsAndTwoRoads() {
+        GameRules rules = new GameRules();
+        assertFalse(rules.isValidPlayerCount(2));
+        assertTrue(rules.isValidPlayerCount(4));
+        assertEquals(GamePhase.NOT_STARTED, new Game(Arrays.asList(table(4)), new Random(1)).getPhase());
+        Player[] five = table(5);
+        assertThrows(IllegalArgumentException.class, () -> new Game(Arrays.asList(five), new Random(1)));
+
+        Player[] players = table(3);
+        Game game = new Game(Arrays.asList(players), new Random(1));
+        game.startGame();
+        assertEquals(GamePhase.SETUP, game.getPhase());
+        assertThrows(IllegalStateException.class, () -> game.endGame(players[0]));
+        assertEquals(GamePhase.SETUP, game.getPhase());
+
+        Vertex[] secondSettlements = placeSetup(game, players);
+        for (int i = 0; i < players.length; i++) {
+            assertEquals(2, players[i].getSettlementCount());
+            assertEquals(2, players[i].getRoadCount());
+            assertEquals(0, players[i].getCityCount());
+            assertSecondSettlementPaid(players[i], game, secondSettlements[i]);
+        }
+        game.completeSetup();
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertEquals(players[0], game.getCurrentPlayer());
+    }
+
+    private static Player[] table(int count) {
+        Player[] players = new Player[count];
+        PlayerColor[] colors = PlayerColor.values();
+        for (int i = 0; i < count; i++) {
+            players[i] = new Player("P" + i, colors[i % colors.length]);
+        }
+        return players;
+    }
+
+    private static Vertex[] placeSetup(Game game, Player[] players) {
+        Vertex[] secondSettlements = new Vertex[players.length];
+        int placed = 0;
+        while (!game.isSetupFinished()) {
+            Player current = game.getSetupPlayer();
+            assertEquals(setupPlayer(players, placed), current);
+            int before = totalResources(current);
+            Vertex site = game.legalSetupSettlements().get(0);
+            game.placeSettlement(site);
+            if (placed < players.length) {
+                assertEquals(before, totalResources(current));
+            } else {
+                secondSettlements[indexOf(players, current)] = site;
+                assertEquals(before + produced(game, site), totalResources(current));
+            }
+            game.placeRoad(game.legalSetupRoads().get(0));
+            placed++;
+        }
+        assertEquals(players.length * 2, placed);
+        return secondSettlements;
+    }
+
+    private static Player setupPlayer(Player[] players, int placed) {
+        if (placed < players.length) {
+            return players[placed];
+        }
+        return players[players.length * 2 - 1 - placed];
+    }
+
+    private static int indexOf(Player[] players, Player player) {
+        for (int i = 0; i < players.length; i++) {
+            if (players[i] == player) {
+                return i;
+            }
+        }
+        throw new AssertionError("Player missing");
+    }
+
+    private static int produced(Game game, Vertex site) {
+        int total = 0;
+        for (Hex hex : game.getBoard().getHexesAt(site)) {
+            if (hex.getTerrainType() != TerrainType.DESERTS) {
+                total++;
+            }
+        }
+        return total;
+    }
+
+    private static void assertSecondSettlementPaid(Player player, Game game, Vertex site) {
+        for (ResourceType type : ResourceType.values()) {
+            assertEquals(countResource(game, site, type), player.getResourceCount(type));
+        }
+    }
+
+    private static int countResource(Game game, Vertex site, ResourceType type) {
+        int total = 0;
+        for (Hex hex : game.getBoard().getHexesAt(site)) {
+            if (paidResource(hex.getTerrainType()) == type) {
+                total++;
+            }
+        }
+        return total;
+    }
+
+    private static ResourceType paidResource(TerrainType terrain) {
+        if (terrain == TerrainType.FORESTS) {
+            return ResourceType.LUMBER;
+        }
+        if (terrain == TerrainType.HILLS) {
+            return ResourceType.BRICK;
+        }
+        if (terrain == TerrainType.MOUNTAINS) {
+            return ResourceType.ORE;
+        }
+        if (terrain == TerrainType.FIELDS) {
+            return ResourceType.GRAIN;
+        }
+        if (terrain == TerrainType.PASTURES) {
+            return ResourceType.WOOL;
+        }
+        return null;
     }
 
     private static void assertUniqueColors(Player[] players) {
