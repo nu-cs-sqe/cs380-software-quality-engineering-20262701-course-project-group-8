@@ -687,6 +687,29 @@ public class GameLoopTest {
         assertEquals(0, b.getResourceCount(ResourceType.BRICK));
     }
 
+    // TC60
+    @Test
+    public void playTurn_invalidPlayerThenTrade_printsInvalidTwiceAndSwapsHands() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 2);
+        b.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n0\nabc\n1\n5\n2\n1\n1\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(2, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, b.getResourceCount(ResourceType.BRICK));
+        assertTrue(output.contains("Traded."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
     // TC29
     @Test
     public void playTurn_buildRoadWithNoLegalRoads_printsCannotAndEndTurnStillAdvances() {

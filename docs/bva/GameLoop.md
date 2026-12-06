@@ -358,7 +358,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 | Test Case 57 | Four players `A`, `B`, `C`, `D`; `D` has 1 brick and `A` has 2 wool. Input chooses player `3` (`D`) | `D` receives the 2 wool and gives 1 brick | :white_check_mark: |
 | Test Case 58 | `A` has 1 wool and offers 2; `B` has 1 brick. Input is `6`, `1`, `5`, `2`, `1`, `1` | `turn.cannot` is printed. `A` still has 1 wool and `B` still has 1 brick | :white_check_mark: |
 | Test Case 59 | `A` has 2 wool and `B` has 0 brick. Input asks `B` for 1 brick | `turn.cannot` is printed. Both hands stay unchanged | :white_check_mark: |
-| Test Case 60 | Input for the player list is `0`, then `abc`, then `1`, followed by the rest of Test Case 55 | `setup.invalid` is printed twice; the trade with `B` completes | :x: |
+| Test Case 60 | Input for the player list is `0`, then `abc`, then `1`, followed by the rest of Test Case 55 | `setup.invalid` is printed twice; the trade with `B` completes | :white_check_mark: |
 
 ### Method under test: `chooseBankTrade(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
