@@ -1407,6 +1407,44 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC74
+    @Test
+    public void distributeResources_cityOnNonMatchingHex_paysNothing() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        Vertex site = vertex(0);
+
+        stubLocations(alice, List.of());
+        stubLocations(bob, List.of());
+        stubLocations(cara, List.of());
+
+        expect(alice.getCityLocations())
+            .andStubReturn(List.of(site));
+
+        expect(bob.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(cara.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(board.getHexesProducingResource(8))
+            .andReturn(List.of());
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+        game.distributeResources(8);
+
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static int count(int[] lumber, int[] grain) {
         ResourceType type = (ResourceType) getCurrentArguments()[0];
         if (type == ResourceType.LUMBER) {
