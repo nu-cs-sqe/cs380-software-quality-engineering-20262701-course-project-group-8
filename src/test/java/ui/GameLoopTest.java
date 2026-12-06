@@ -37,10 +37,14 @@ public class GameLoopTest {
     private ByteArrayOutputStream out;
 
     private GameLoop loopWithInput(String input) {
+        return loopWithInput(input, diceRolling(8));
+    }
+
+    private GameLoop loopWithInput(String input, Dice dice) {
         out = new ByteArrayOutputStream();
         return new GameLoop(new Scanner(input),
             new PrintStream(out, true, StandardCharsets.UTF_8),
-            loopSelector(), english(), diceRollingEight(), new GameRules());
+            loopSelector(), english(), dice, new GameRules());
     }
 
     private static LanguageSelector loopSelector() {
@@ -48,9 +52,9 @@ public class GameLoopTest {
         return new LanguageSelector(catalog, LOOP_BUNDLE);
     }
 
-    private static Dice diceRollingEight() {
+    private static Dice diceRolling(int total) {
         Random random = mock(Random.class);
-        expect(random.nextInt(6)).andReturn(3).anyTimes();
+        expect(random.nextInt(6)).andReturn(total / 2 - 1).anyTimes();
         replay(random);
         return new Dice(random);
     }
@@ -478,6 +482,24 @@ public class GameLoopTest {
             output.indexOf("A, choose a corner for your settlement:"),
             output.indexOf("A, choose a road:"));
         assertTrue(block.lines().anyMatch(line -> line.equals("3. FORESTS 3")));
+    }
+
+    // TC51
+    @Test
+    public void playTurn_rollMatchesForestBesideSettlement_paysLumberBeforeStatus() {
+        Game game = seededSetupGame();
+        loopWithInput("1\n".repeat(12)).runSetup(game, english());
+        game.completeSetup();
+        GameLoop loop = loopWithInput("1\n", diceRolling(4));
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("A rolled 4."));
+        int status = output.indexOf(
+            "A: 2 victory points. Brick 0, lumber 2, ore 0, grain 0, wool 0.");
+        assertTrue(status >= 0);
+        assertTrue(status < output.indexOf("1. End turn"));
     }
 
     // TC19

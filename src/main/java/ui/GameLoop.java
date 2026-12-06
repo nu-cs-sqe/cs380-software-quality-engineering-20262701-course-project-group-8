@@ -148,7 +148,9 @@ public final class GameLoop {
     public boolean playTurn(Game game, Messages messages) {
         Player current = game.getCurrentPlayer();
         out.println(messages.format("turn.start", current.getName()));
-        out.println(messages.format("turn.roll", current.getName(), dice.roll()));
+        int roll = dice.roll();
+        out.println(messages.format("turn.roll", current.getName(), roll));
+        game.distributeResources(roll);
         printStatus(messages, current);
         while (true) {
             out.println(messages.get("turn.menu"));

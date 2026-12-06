@@ -78,6 +78,7 @@ Rules:
 | Input | menu choice | Cases | `1`, `2`, `3`, `4`, `5`, out-of-range number, non-numeric |
 | Input | current player's VP | Interval | `WINNING_POINTS - 1`, `WINNING_POINTS` |
 | Input | legal build list | Collection | empty, one site, several sites |
+| Input | dice roll | Cases | a number on a hex beside the current player's settlement, a number on no such hex |
 | Output | | Cases | `true` + turn advanced; `false` + quit; `false` + game finished; stay on the menu after a build or an invalid choice |
 
 ### Method: `run()`
@@ -215,6 +216,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 | Test Case 16 | input `"abc\n1"` (non-numeric choice) | `turn.invalid` printed once; returns `true`; current player is `B` | :white_check_mark: |
 | Test Case 17 | `A` has `WINNING_POINTS - 1` VP; input `"1"` | Returns `true`; phase is `PLAYING`; current player is `B` | :white_check_mark: |
 | Test Case 18 | `A` has `WINNING_POINTS` VP; input `"1"` | `game.winner` printed; returns `false`; phase is `FINISHED`; winner is `A` | :white_check_mark: |
+| Test Case 51 | Same board as Test Case 40 after setup with every choice `1`; `A` has 1 lumber and a settlement beside `FORESTS 4`; the dice roll `4`; input `"1"` | `turn.status` shows `A` with 2 lumber before the menu | :white_check_mark: |
 
 ### Method under test: `run()`
 |              | State of the System | Expected output | Implemented? |
