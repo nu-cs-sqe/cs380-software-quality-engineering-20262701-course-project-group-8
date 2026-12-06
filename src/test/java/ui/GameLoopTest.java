@@ -732,6 +732,27 @@ public class GameLoopTest {
         assertEquals(b, game.getCurrentPlayer());
     }
 
+    // TC62
+    @Test
+    public void playTurn_threeLumberForGrain_printsCannotAndLeavesBankUnchanged() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addResource(ResourceType.LUMBER, 3);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        game.getBank().giveResource(ResourceType.LUMBER, 4);
+        GameLoop loop = loopWithInput("7\n2\n4\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Traded."));
+        assertEquals(3, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, a.getResourceCount(ResourceType.GRAIN));
+        assertEquals(Bank.RESOURCE_SUPPLY - 4, game.getBank().getResourceCount(ResourceType.LUMBER));
+        assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.GRAIN));
+    }
+
     // TC29
     @Test
     public void playTurn_buildRoadWithNoLegalRoads_printsCannotAndEndTurnStillAdvances() {
