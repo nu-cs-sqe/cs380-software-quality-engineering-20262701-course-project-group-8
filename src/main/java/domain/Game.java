@@ -392,7 +392,7 @@ public final class Game {
 
         for (Edge road : player.getRoadLocations()) {
             for (Vertex endpoint : road.getEndpoints()) {
-                if (!blockedByOpponentSettlement(player, endpoint)) {
+                if (!blockedByOpponentBuilding(player, endpoint)) {
                     anchors.add(endpoint);
                 }
             }
@@ -468,12 +468,13 @@ public final class Game {
         player.addVictoryPoints(1);
     }
 
-    private boolean blockedByOpponentSettlement(
+    private boolean blockedByOpponentBuilding(
         Player player, Vertex vertex) {
 
         for (Player opponent : players) {
             if (opponent != player
-                    && opponent.getSettlementLocations().contains(vertex)) {
+                    && (opponent.getSettlementLocations().contains(vertex)
+                    || opponent.getCityLocations().contains(vertex))) {
                 return true;
             }
         }
