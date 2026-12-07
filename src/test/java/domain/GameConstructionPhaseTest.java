@@ -358,5 +358,6 @@ public class GameConstructionPhaseTest {
 
         verify(board);
     }
-    
+
+
 }
