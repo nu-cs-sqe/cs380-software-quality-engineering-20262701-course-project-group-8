@@ -2965,6 +2965,59 @@ public class GameTest {
 
         verify(board);
     }
+
+    // TC104
+    @Test
+    public void buildCity_gameFinished_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(10);
+
+        bank.giveResource(ResourceType.ORE, 3);
+        bank.giveResource(ResourceType.GRAIN, 2);
+
+        alice.addResource(ResourceType.ORE, 3);
+        alice.addResource(ResourceType.GRAIN, 2);
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+        game.endGame(alice);
+
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertEquals(alice, game.getWinner());
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildCity(site));
+
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertEquals(alice, game.getWinner());
+
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(0, alice.getCityCount());
+        assertEquals(10, alice.getVictoryPoints());
+
+        assertTrue(alice.getSettlementLocations().contains(site));
+
+        assertEquals(3, alice.getResourceCount(ResourceType.ORE));
+        assertEquals(2, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(16, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(17, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(board);
+    }
             
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {
