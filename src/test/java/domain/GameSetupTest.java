@@ -9,6 +9,8 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.easymock.EasyMock.*;
 
+import static domain.GameTestFixtures.completeSetupForTest;
+
 public class GameSetupTest {
 
     private static Game startedGame(
@@ -324,6 +326,48 @@ public class GameSetupTest {
         assertFalse(game.isSetupFinished());
         assertNull(game.getCurrentPlayer());
         assertSame(alice, game.getSetupPlayer());
+
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC117
+    @Test
+    public void placeRoad_outsideSetup_throwsAndLeavesStateUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        Edge road = new Edge(vertex(0), vertex(1));
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(
+            List.of(alice, bob, cara), board, bank);
+
+        assertThrows(IllegalStateException.class,
+            () -> game.placeRoad(road));
+
+        assertEquals(GamePhase.NOT_STARTED, game.getPhase());
+
+        game.startGame();
+        completeSetupForTest(game);
+
+        assertThrows(IllegalStateException.class,
+            () -> game.placeRoad(road));
+
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertSame(alice, game.getCurrentPlayer());
+
+        game.endGame(alice);
+
+        assertThrows(IllegalStateException.class,
+            () -> game.placeRoad(road));
+
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertSame(alice, game.getWinner());
 
         verify(alice, bob, cara, board, bank);
     }

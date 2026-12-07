@@ -464,3 +464,9 @@ The following board membership and phase-validation cases (TC102–111) are in `
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 116 | Game is in SETUP but not all required settlements and roads have been placed | IllegalStateException; game phase remains SETUP | :white_check_mark: |
+
+### Method under test: `placeRoad(Edge edge)` phase validation
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 117 | Player attempts to place a setup road in NOT_STARTED, PLAYING, or FINISHED | IllegalStateException; game phase and player state remain unchanged | :white_check_mark: |
