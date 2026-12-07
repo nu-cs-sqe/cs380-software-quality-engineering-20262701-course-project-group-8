@@ -307,3 +307,117 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 70 | `A` has 3 `LUMBER` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |
 | Test Case 71 | `A` has 4 `LUMBER` and the bank has 0 `GRAIN` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |
 | Test Case 72 | `A` has 4 `LUMBER` and the bank already holds 19 `LUMBER` | `IllegalStateException`. `A`'s hand and the bank stay unchanged | :white_check_mark: |
+
+### Method under test: `distributeResources(int roll)` city production
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 73 | Player owns a city adjacent to a producing forest hex | Player receives 2 lumber; bank loses 2 lumber | :white_check_mark: |
+| Test Case 74 | Player owns a city adjacent to a hex whose number does not match the dice roll | Player receives no resources; bank remains unchanged | :white_check_mark: |
+| Test Case 75 | Player owns a city adjacent to a producing hex occupied by the robber | Player receives no resources | :white_check_mark: |
+| Test Case 76 | Player owns a city and another player owns a settlement adjacent to the same producing hex; bank has sufficient resources | City owner receives 2 resources; settlement owner receives 1 resource; bank loses 3 resources | :white_check_mark: |
+
+### Method under test: `distributeResources(int roll)` insufficient bank resources
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 77 | City and settlement owners require 3 lumber in total; bank has 2 lumber | Neither player receives lumber; bank retains 2 lumber | :white_check_mark: |
+| Test Case 78 | Only one player requires 2 lumber; bank has 1 lumber | Player receives 1 lumber; bank has 0 lumber | :white_check_mark: |
+| Test Case 79 | Player requires resources; bank has none | Player receives no resources | :white_check_mark: |
+| Test Case 80 | Multiple producing hexes require the same resource; bank cannot satisfy total demand from multiple players | No player receives that resource | :white_check_mark: |
+| Test Case 81 | Bank has insufficient lumber but sufficient brick for all claims | Lumber is not distributed; brick is distributed normally | :white_check_mark: |
+
+### Method under test: `buildRoad(Edge edge)` resource payment
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 82 | Player has 1 brick and 0 lumber and attempts to build on a legal edge | IllegalStateException; player's resources, bank resources, and road count remain unchanged | :white_check_mark: |
+
+### Method under test: `buildSettlement(Vertex vertex)` resource payment
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 83 | Player has 1 brick, 1 lumber, 1 wool, and 0 grain and attempts to build at a legal vertex | IllegalStateException; player's resources, bank resources, settlement count, and victory points remain unchanged | :white_check_mark: |
+
+### Method under test: `buildCity(Vertex vertex)` resource payment
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 84 | Player owns a settlement and has 3 ore and 1 grain | IllegalStateException; player's resources, bank resources, settlement count, city count, and victory points remain unchanged | :white_check_mark: |
+
+### Method under test: Construction payment bank capacity
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 85 | Player can afford a road, but the bank already holds 19 lumber | IllegalStateException; player's resources, bank resources, and road count remain unchanged | :white_check_mark: |
+
+### Method under test: `buildRoad(Edge edge)` piece limits
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 86 | Player owns 14 roads, has sufficient resources, and selects a legal edge | Player owns 15 roads; 1 brick and 1 lumber are transferred to the bank | :white_check_mark: |
+| Test Case 87 | Player owns 15 roads, has sufficient resources, and selects an otherwise legal edge | IllegalStateException; player's roads, resources, and bank resources remain unchanged | :white_check_mark: |
+
+### Method under test: `buildSettlement(Vertex vertex)` piece limits
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 88 | Player owns 4 settlements, has sufficient resources, and selects a legal vertex | Player owns 5 settlements; required resources are transferred to the bank; victory points increase by 1 | :white_check_mark: |
+| Test Case 89 | Player owns 5 settlements, has sufficient resources, and selects an otherwise legal vertex | IllegalStateException; player's settlements, resources, bank resources, and victory points remain unchanged | :white_check_mark: |
+
+### Method under test: `buildCity(Vertex vertex)` piece limits
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 90 | Player owns 3 cities and 1 settlement and has sufficient resources to upgrade the settlement | Player owns 4 cities and 0 settlements; required resources are transferred to the bank; victory points increase by 1 | :white_check_mark: |
+| Test Case 91 | Player owns 4 cities and 1 settlement and has sufficient resources to upgrade the settlement | IllegalStateException; player's buildings, resources, bank resources, and victory points remain unchanged | :white_check_mark: |
+
+### Method under test: `buildCity(Vertex vertex)` ownership validation
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 92 | Player attempts to build a city on an empty vertex with sufficient resources | IllegalArgumentException; buildings, resources, bank resources, and victory points remain unchanged | :white_check_mark: |
+| Test Case 93 | Player attempts to upgrade another player's settlement | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
+| Test Case 94 | Player attempts to upgrade an existing city | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
+| Test Case 95 | Player attempts to build a city at a null vertex | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
+
+### Method under test: `legalRoads()` and `buildRoad(Edge edge)` connectivity
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 96 | Unoccupied board edge connects directly to player's city; player has sufficient resources | Road is built and required resources are transferred to bank | :white_check_mark: |
+| Test Case 97 | Road extension is blocked by an opponent's settlement | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
+| Test Case 98 | Road extension is blocked by an opponent's city | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
+| Test Case 99 | One endpoint is blocked by an opponent's building, but the other endpoint provides a valid connection | Road is built successfully | :white_check_mark: |
+
+### Method under test: `buildSettlement(Vertex vertex)` city occupancy and distance rule
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 100 | Player attempts to build a settlement on a vertex occupied by an opponent's city | IllegalArgumentException; buildings, resources, bank resources, and victory points remain unchanged | :white_check_mark: |
+| Test Case 101 | Player attempts to build a settlement adjacent to an existing city | IllegalArgumentException; buildings, resources, bank resources, and victory points remain unchanged | :white_check_mark: |
+
+### Method under test: `buildCity(Vertex vertex)` phase validation
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 102 | Game phase is NOT_STARTED; player owns a settlement and has sufficient resources | IllegalStateException; game state remains unchanged | :white_check_mark: |
+| Test Case 103 | Game phase is SETUP; player owns a settlement and has sufficient resources | IllegalStateException; game state remains unchanged | :white_check_mark: |
+| Test Case 104 | Game phase is FINISHED; player owns a settlement and has sufficient resources | IllegalStateException; game state remains unchanged | :white_check_mark: |
+
+### Method under test: `buildSettlement(Vertex vertex)` board membership and phase validation
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 105 | Player attempts to build a settlement on a vertex outside the board that connects to an owned road | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
+| Test Case 106 | Player attempts to build a settlement in NOT_STARTED | IllegalStateException; game state remains unchanged | :white_check_mark: |
+| Test Case 107 | Player attempts to build a settlement in SETUP | IllegalStateException; game state remains unchanged | :white_check_mark: |
+| Test Case 108 | Player attempts to build a settlement in FINISHED | IllegalStateException; game state remains unchanged | :white_check_mark: |
+
+### Method under test: `buildRoad(Edge edge)` phase validation
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 109 | Player attempts to build a road in NOT_STARTED | IllegalStateException; game state remains unchanged | :white_check_mark: |
+| Test Case 110 | Player attempts to build a road in SETUP | IllegalStateException; game state remains unchanged | :white_check_mark: |
+| Test Case 111 | Player attempts to build a road in FINISHED | IllegalStateException; game state remains unchanged | :white_check_mark: |

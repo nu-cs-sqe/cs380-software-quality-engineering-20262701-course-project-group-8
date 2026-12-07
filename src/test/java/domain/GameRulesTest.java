@@ -2,6 +2,8 @@ package domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Map;
+
 import org.junit.jupiter.api.Test;
 
 public class GameRulesTest {
@@ -430,5 +432,76 @@ public class GameRulesTest {
     public void isWinner_tenVictoryPoints_returnsTrue() {
         GameRules rules = new GameRules();
         assertTrue(rules.isWinner(10));
+    }
+
+    // TC 49
+    @Test
+    public void costOf_road_returnsCorrectCost() {
+        Map<ResourceType, Integer> expected = Map.of(
+            ResourceType.BRICK, 1,
+            ResourceType.LUMBER, 1
+        );
+
+        assertEquals(expected, GameRules.costOf(PurchaseType.ROAD));
+    }
+
+    // TC 50
+    @Test
+    public void costOf_settlement_returnsCorrectCost() {
+        Map<ResourceType, Integer> expected = Map.of(
+            ResourceType.BRICK, 1,
+            ResourceType.LUMBER, 1,
+            ResourceType.WOOL, 1,
+            ResourceType.GRAIN, 1
+        );
+
+        assertEquals(expected, GameRules.costOf(PurchaseType.SETTLEMENT));
+    }
+
+    // TC 51
+    @Test
+    public void costOf_city_returnsCorrectCost() {
+        Map<ResourceType, Integer> expected = Map.of(
+            ResourceType.ORE, 3,
+            ResourceType.GRAIN, 2
+        );
+
+        assertEquals(expected, GameRules.costOf(PurchaseType.CITY));
+    }
+
+    // TC 52
+    @Test
+    public void costOf_developmentCard_returnsCorrectCost() {
+        Map<ResourceType, Integer> expected = Map.of(
+            ResourceType.ORE, 1,
+            ResourceType.WOOL, 1,
+            ResourceType.GRAIN, 1
+        );
+
+        assertEquals(expected, GameRules.costOf(PurchaseType.DEVELOPMENT_CARD));
+    }
+
+    // TC 53
+    @Test
+    public void costOf_nullType_throwsNullPointerException() {
+        assertThrows(NullPointerException.class,
+            () -> GameRules.costOf(null));
+    }
+
+    // TC 54
+    @Test
+    public void costOf_modifyReturnedMap_throwsUnsupportedOperationException() {
+        Map<ResourceType, Integer> cost =
+            GameRules.costOf(PurchaseType.ROAD);
+
+        assertThrows(UnsupportedOperationException.class,
+            () -> cost.put(ResourceType.BRICK, 5));
+
+        Map<ResourceType, Integer> expected = Map.of(
+            ResourceType.BRICK, 1,
+            ResourceType.LUMBER, 1
+        );
+
+        assertEquals(expected, GameRules.costOf(PurchaseType.ROAD));
     }
 }

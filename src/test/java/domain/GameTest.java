@@ -3,7 +3,10 @@ package domain;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.easymock.EasyMock.*;
@@ -710,53 +713,84 @@ public class GameTest {
         Player cara = mock(Player.class);
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
+
         Vertex site = vertex(0);
         Vertex far = vertex(3);
+
         Edge firstRoad = new Edge(site, vertex(1));
         Edge second = new Edge(vertex(1), vertex(2));
         Edge third = new Edge(vertex(2), far);
-        int[] settlements = new int[1];
+
+        List<Vertex> settlements = new ArrayList<>();
         int[] roads = new int[1];
         int[] cities = new int[1];
         int[] points = new int[1];
+
         List<Edge> built = new ArrayList<>();
-        stubBoard(board, List.of(site), List.of(firstRoad, second, third), List.of());
-        stubRoadBuilder(alice, built);
+
+        Map<ResourceType, Integer> hand = new HashMap<>(Map.of(
+            ResourceType.BRICK, 3,
+            ResourceType.LUMBER, 3,
+            ResourceType.WOOL, 1,
+            ResourceType.GRAIN, 3,
+            ResourceType.ORE, 3
+        ));
+
+        stubBoard(board, List.of(site, vertex(1), vertex(2), far),
+            List.of(firstRoad, second, third), List.of());
+
+        expect(alice.getRoadLocations())
+            .andStubAnswer(() -> List.copyOf(built));
         stubIdle(bob, cara);
-        stubPieces(alice, settlements, roads, cities, points);
-        expectPiece(alice, site, Building.SETTLEMENT, settlements, cities, points);
+
+        stubPieces(alice, settlements, roads, cities, points, hand);
+
+        expectPiece(alice, site, Building.SETTLEMENT,
+            settlements, cities, points);
+
         expectAddedRoad(alice, firstRoad, roads, built);
-        expectBuiltRoad(alice, bank, second, roads, built);
-        expectBuiltRoad(alice, bank, third, roads, built);
-        expectPayment(alice, bank, ResourceType.BRICK, 1);
-        expectPayment(alice, bank, ResourceType.LUMBER, 1);
-        expectPayment(alice, bank, ResourceType.WOOL, 1);
-        expectPayment(alice, bank, ResourceType.GRAIN, 1);
-        expectPiece(alice, far, Building.SETTLEMENT, settlements, cities, points);
-        expectPayment(alice, bank, ResourceType.ORE, 3);
-        expectPayment(alice, bank, ResourceType.GRAIN, 2);
-        expectPiece(alice, site, Building.CITY, settlements, cities, points);
+
+        expectBuiltRoad(alice, bank, second, roads, built, hand);
+        expectBuiltRoad(alice, bank, third, roads, built, hand);
+
+        expectPayment(alice, bank, ResourceType.BRICK, 1, hand);
+        expectPayment(alice, bank, ResourceType.LUMBER, 1, hand);
+        expectPayment(alice, bank, ResourceType.WOOL, 1, hand);
+        expectPayment(alice, bank, ResourceType.GRAIN, 1, hand);
+
+        expectPiece(alice, far, Building.SETTLEMENT,
+            settlements, cities, points);
+
+        expectPayment(alice, bank, ResourceType.ORE, 3, hand);
+        expectPayment(alice, bank, ResourceType.GRAIN, 2, hand);
+
+        expectPiece(alice, site, Building.CITY,
+            settlements, cities, points);
+
+        stubBankResources(bank, hand);
+
         replay(alice, bob, cara, board, bank);
 
-        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
         Vertex settlement = game.legalSetupSettlements().get(0);
+
         game.placeSettlement(settlement);
         game.placeRoad(game.legalSetupRoads().get(0));
         game.completeSetup();
+
         game.buildRoad(second);
         game.buildRoad(third);
         game.buildSettlement(far);
 
-        assertEquals(2, alice.getSettlementCount());
-        assertEquals(3, alice.getRoadCount());
-        assertEquals(2, alice.getVictoryPoints());
+        assertConstructionState(alice, 2, 3, 0, 2);
 
         game.buildCity(settlement);
 
-        assertEquals(1, alice.getSettlementCount());
-        assertEquals(1, alice.getCityCount());
-        assertEquals(3, alice.getVictoryPoints());
+        assertConstructionState(alice, 1, 3, 1, 3);
         assertEquals(0, total(alice));
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -781,8 +815,6 @@ public class GameTest {
         alice.addIntersection(site, Building.SETTLEMENT);
         alice.addVictoryPoints(1);
         expectAddedRoad(alice, road, roads, built);
-        alice.removeResource(ResourceType.BRICK, 1);
-        expectLastCall().andThrow(new IllegalStateException("Not enough WOOL to remove"));
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(List.of(alice, bob, cara), board, bank);
@@ -850,22 +882,36 @@ public class GameTest {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
         Player cara = mock(Player.class);
+
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
+
         Vertex site = vertex(0);
         Vertex end = vertex(1);
         Edge road = new Edge(site, end);
-        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(end));
-        expect(board.getAdjacentVertices(end)).andStubReturn(List.of(site));
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(site, end));
+
+        expect(board.getAdjacentVertices(site))
+            .andStubReturn(List.of(end));
+
+        expect(board.getAdjacentVertices(end))
+            .andStubReturn(List.of(site));
+
         stubPlayingPieces(alice, List.of(site), List.of(road));
         stubPlayingPieces(bob, List.of(), List.of());
         stubPlayingPieces(cara, List.of(), List.of());
+
         replay(alice, bob, cara, board, bank);
 
-        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
         game.completeSetup();
 
         assertEquals(List.of(), game.legalSettlements());
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -875,24 +921,41 @@ public class GameTest {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
         Player cara = mock(Player.class);
+
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
+
         Vertex site = vertex(0);
         Vertex middle = vertex(1);
         Vertex far = vertex(2);
-        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(middle));
-        expect(board.getAdjacentVertices(middle)).andStubReturn(List.of(site, far));
-        expect(board.getAdjacentVertices(far)).andStubReturn(List.of(middle));
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(site, middle, far));
+
+        expect(board.getAdjacentVertices(site))
+            .andStubReturn(List.of(middle));
+
+        expect(board.getAdjacentVertices(middle))
+            .andStubReturn(List.of(site, far));
+
+        expect(board.getAdjacentVertices(far))
+            .andStubReturn(List.of(middle));
+
         stubPlayingPieces(alice, List.of(site),
             List.of(new Edge(site, middle), new Edge(middle, far)));
+
         stubPlayingPieces(bob, List.of(), List.of());
         stubPlayingPieces(cara, List.of(), List.of());
+
         replay(alice, bob, cara, board, bank);
 
-        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
         game.completeSetup();
 
         assertEquals(List.of(far), game.legalSettlements());
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -930,26 +993,47 @@ public class GameTest {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
         Player cara = mock(Player.class);
+
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
+
         Vertex site = vertex(0);
         Vertex middle = vertex(1);
         Vertex taken = vertex(2);
         Vertex free = vertex(3);
-        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(middle));
-        expect(board.getAdjacentVertices(middle)).andStubReturn(List.of(site, taken, free));
-        expect(board.getAdjacentVertices(taken)).andStubReturn(List.of(middle));
-        expect(board.getAdjacentVertices(free)).andStubReturn(List.of(middle));
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(site, middle, taken, free));
+
+        expect(board.getAdjacentVertices(site))
+            .andStubReturn(List.of(middle));
+
+        expect(board.getAdjacentVertices(middle))
+            .andStubReturn(List.of(site, taken, free));
+
+        expect(board.getAdjacentVertices(taken))
+            .andStubReturn(List.of(middle));
+
+        expect(board.getAdjacentVertices(free))
+            .andStubReturn(List.of(middle));
+
         stubPlayingPieces(alice, List.of(site), List.of(
-            new Edge(site, middle), new Edge(middle, taken), new Edge(middle, free)));
+            new Edge(site, middle),
+            new Edge(middle, taken),
+            new Edge(middle, free)));
+
         stubPlayingPieces(bob, List.of(taken), List.of());
         stubPlayingPieces(cara, List.of(), List.of());
+
         replay(alice, bob, cara, board, bank);
 
-        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
         game.completeSetup();
 
         assertEquals(List.of(free), game.legalSettlements());
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -959,26 +1043,48 @@ public class GameTest {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
         Player cara = mock(Player.class);
+
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
+
         Vertex site = vertex(0);
         Vertex middle = vertex(1);
-        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(middle));
-        expect(board.getAdjacentVertices(middle)).andStubReturn(List.of(site));
-        stubPlayingPieces(alice, List.of(site), List.of(new Edge(site, middle)));
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(site, middle));
+
+        expect(board.getAdjacentVertices(site))
+            .andStubReturn(List.of(middle));
+
+        expect(board.getAdjacentVertices(middle))
+            .andStubReturn(List.of(site));
+
+        stubPlayingPieces(alice, List.of(site),
+            List.of(new Edge(site, middle)));
+
         stubIdle(bob, cara);
+
         expect(alice.getSettlementCount()).andStubReturn(1);
-        expect(alice.getResourceCount(isA(ResourceType.class))).andStubReturn(1);
+
+        expect(alice.getResourceCount(isA(ResourceType.class)))
+            .andStubReturn(1);
+
         replay(alice, bob, cara, board, bank);
 
-        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
         game.completeSetup();
 
-        assertThrows(IllegalArgumentException.class, () -> game.buildSettlement(middle));
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildSettlement(middle));
+
         assertEquals(1, alice.getSettlementCount());
+
         for (ResourceType type : ResourceType.values()) {
             assertEquals(1, alice.getResourceCount(type));
         }
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -1359,6 +1465,1520 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC73
+    @Test
+    public void distributeResources_cityOnMatchingHex_paysTwoResources() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        Vertex site = vertex(0);
+        Hex rolled = hex(TerrainType.FORESTS, 6);
+
+        expect(board.getHexesProducingResource(6))
+            .andReturn(List.of(rolled));
+
+        expect(board.getVerticesAt(rolled))
+            .andReturn(List.of(site));
+
+        stubLocations(alice, List.of(), List.of(site));
+        stubLocations(bob, List.of());
+        stubLocations(cara, List.of());
+
+        expect(alice.getCityLocations())
+            .andStubReturn(List.of(site));
+
+        expect(bob.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(cara.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(bank.hasResource(ResourceType.LUMBER, 2))
+            .andReturn(true);
+
+        bank.giveResource(ResourceType.LUMBER, 2);
+        alice.addResource(ResourceType.LUMBER, 2);
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+        game.distributeResources(6);
+
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC74
+    @Test
+    public void distributeResources_cityOnNonMatchingHex_paysNothing() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        Vertex site = vertex(0);
+
+        stubLocations(alice, List.of(), List.of(site));
+        stubLocations(bob, List.of());
+        stubLocations(cara, List.of());
+
+        expect(alice.getCityLocations())
+            .andStubReturn(List.of(site));
+
+        expect(bob.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(cara.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(board.getHexesProducingResource(8))
+            .andReturn(List.of());
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+        game.distributeResources(8);
+
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC75
+    @Test
+    public void distributeResources_robberOnMatchingHex_paysNothing() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Game game = new Game(
+            List.of(alice, bob, cara), new Random(42));
+
+        game.startGame();
+        game.completeSetup();
+
+        Board board = game.getBoard();
+
+        Hex target = board.getHexes().stream()
+            .filter(hex -> hex.getNumberDisc() == 2)
+            .findFirst()
+            .orElseThrow();
+
+        Vertex site = board.getVerticesAt(target).get(0);
+
+        alice.addIntersection(site, Building.CITY);
+
+        board.moveRobber(target);
+
+        int before = total(alice);
+
+        game.distributeResources(2);
+
+        assertEquals(before, total(alice));
+    }
+
+    // TC76
+    @Test
+    public void distributeResources_cityAndSettlementOnSameHex_paysBothPlayers() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        Vertex citySite = vertex(0);
+        Vertex settlementSite = vertex(2);
+        Hex rolled = hex(TerrainType.FORESTS, 6);
+
+        expect(board.getHexesProducingResource(6))
+            .andReturn(List.of(rolled));
+
+        expect(board.getVerticesAt(rolled))
+            .andReturn(List.of(citySite, settlementSite));
+
+        stubLocations(alice, List.of(), List.of(citySite));
+        stubLocations(bob, List.of(settlementSite));
+        stubLocations(cara, List.of());
+
+        expect(alice.getCityLocations())
+            .andStubReturn(List.of(citySite));
+
+        expect(bob.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(cara.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(bank.hasResource(ResourceType.LUMBER, 3))
+            .andReturn(true);
+
+        bank.giveResource(ResourceType.LUMBER, 2);
+        alice.addResource(ResourceType.LUMBER, 2);
+
+        bank.giveResource(ResourceType.LUMBER, 1);
+        bob.addResource(ResourceType.LUMBER, 1);
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+        game.distributeResources(6);
+
+        verify(alice, bob, cara, board, bank);
+    }
+
+    // TC77
+    @Test
+    public void distributeResources_multiplePlayersAndInsufficientBankResources_paysNobody() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex citySite = vertex(0);
+        Vertex settlementSite = vertex(2);
+        Hex rolled = hex(TerrainType.FORESTS, 6);
+
+        alice.addIntersection(citySite, Building.CITY);
+        bob.addIntersection(settlementSite, Building.SETTLEMENT);
+
+        bank.giveResource(ResourceType.LUMBER, 17);
+        cara.addResource(ResourceType.LUMBER, 17);
+
+        expect(board.getHexesProducingResource(6))
+            .andReturn(List.of(rolled));
+
+        expect(board.getVerticesAt(rolled))
+            .andReturn(List.of(citySite, settlementSite));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+        game.distributeResources(6);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bob.getResourceCount(ResourceType.LUMBER));
+        assertEquals(2, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
+    }
+
+    // TC78
+    @Test
+    public void distributeResources_singlePlayerAndInsufficientBankResources_paysRemaining() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex citySite = vertex(0);
+        Hex rolled = hex(TerrainType.FORESTS, 6);
+
+        alice.addIntersection(citySite, Building.CITY);
+
+        bank.giveResource(ResourceType.LUMBER, 18);
+        cara.addResource(ResourceType.LUMBER, 18);
+
+        expect(board.getHexesProducingResource(6))
+            .andReturn(List.of(rolled));
+
+        expect(board.getVerticesAt(rolled))
+            .andReturn(List.of(citySite));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+        game.distributeResources(6);
+
+        assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bob.getResourceCount(ResourceType.LUMBER));
+        assertEquals(18, cara.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
+    }
+
+    // TC79
+    @Test
+    public void distributeResources_emptyBank_paysNothing() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex citySite = vertex(0);
+        Hex rolled = hex(TerrainType.FORESTS, 6);
+
+        alice.addIntersection(citySite, Building.CITY);
+
+        bank.giveResource(ResourceType.LUMBER, 19);
+        cara.addResource(ResourceType.LUMBER, 19);
+
+        expect(board.getHexesProducingResource(6))
+            .andReturn(List.of(rolled));
+
+        expect(board.getVerticesAt(rolled))
+            .andReturn(List.of(citySite));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertDoesNotThrow(() -> game.distributeResources(6));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bob.getResourceCount(ResourceType.LUMBER));
+        assertEquals(19, cara.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
+    }
+
+    // TC80
+    @Test
+    public void distributeResources_multipleHexesAndInsufficientBankResources_paysNobody() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex citySite = vertex(0);
+        Vertex settlementSite = vertex(2);
+
+        Hex first = new Hex(TerrainType.FORESTS, 6,
+            new HexCoordinate(0, 0));
+
+        Hex second = new Hex(TerrainType.FORESTS, 6,
+            new HexCoordinate(1, 0));
+
+        alice.addIntersection(citySite, Building.CITY);
+        bob.addIntersection(settlementSite, Building.SETTLEMENT);
+
+        bank.giveResource(ResourceType.LUMBER, 17);
+        cara.addResource(ResourceType.LUMBER, 17);
+
+        expect(board.getHexesProducingResource(6))
+            .andReturn(List.of(first, second));
+
+        expect(board.getVerticesAt(first))
+            .andReturn(List.of(citySite));
+
+        expect(board.getVerticesAt(second))
+            .andReturn(List.of(settlementSite));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+        game.distributeResources(6);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bob.getResourceCount(ResourceType.LUMBER));
+        assertEquals(17, cara.getResourceCount(ResourceType.LUMBER));
+        assertEquals(2, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
+    }
+
+    // TC81
+    @Test
+    public void distributeResources_insufficientOneResource_distributesOtherResource() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex citySite = vertex(0);
+        Vertex settlementSite = vertex(2);
+        Vertex brickSite = vertex(4);
+
+        Hex forest = new Hex(TerrainType.FORESTS, 6,
+            new HexCoordinate(0, 0));
+
+        Hex hills = new Hex(TerrainType.HILLS, 6,
+            new HexCoordinate(1, 0));
+
+        alice.addIntersection(citySite, Building.CITY);
+        bob.addIntersection(settlementSite, Building.SETTLEMENT);
+        cara.addIntersection(brickSite, Building.SETTLEMENT);
+
+        bank.giveResource(ResourceType.LUMBER, 17);
+        cara.addResource(ResourceType.LUMBER, 17);
+
+        expect(board.getHexesProducingResource(6))
+            .andReturn(List.of(forest, hills));
+
+        expect(board.getVerticesAt(forest))
+            .andReturn(List.of(citySite, settlementSite));
+
+        expect(board.getVerticesAt(hills))
+            .andReturn(List.of(brickSite));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+        game.distributeResources(6);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bob.getResourceCount(ResourceType.LUMBER));
+        assertEquals(17, cara.getResourceCount(ResourceType.LUMBER));
+        assertEquals(2, bank.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, bob.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, cara.getResourceCount(ResourceType.BRICK));
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+
+        verify(board);
+    }
+
+    // TC82
+    @Test
+    public void buildRoad_hasBrickButNoLumber_leavesResourcesUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Edge road = new Edge(site, vertex(1));
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.BRICK, 1);
+
+        expect(board.getEdges()).andReturn(List.of(road));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildRoad(road));
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(0, alice.getRoadCount());
+
+        verify(board);
+    }
+
+    // TC83
+    @Test
+    public void buildSettlement_missingGrain_leavesResourcesUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Vertex middle = vertex(1);
+        Vertex target = vertex(2);
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+
+        alice.addRoad(new Edge(site, middle));
+        alice.addRoad(new Edge(middle, target));
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+        bank.giveResource(ResourceType.WOOL, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+        alice.addResource(ResourceType.WOOL, 1);
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(site, middle, target));
+
+        expect(board.getAdjacentVertices(middle))
+            .andStubReturn(List.of(site, target));
+
+        expect(board.getAdjacentVertices(target))
+            .andStubReturn(List.of(middle));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertTrue(game.legalSettlements().contains(target));
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildSettlement(target));
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(18, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(18, bank.getResourceCount(ResourceType.WOOL));
+        assertEquals(19, bank.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(1, alice.getVictoryPoints());
+        assertEquals(List.of(site), alice.getSettlementLocations());
+
+        verify(board);
+    }
+
+    // TC84
+    @Test
+    public void buildCity_insufficientGrain_leavesResourcesUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.ORE, 3);
+        bank.giveResource(ResourceType.GRAIN, 1);
+
+        alice.addResource(ResourceType.ORE, 3);
+        alice.addResource(ResourceType.GRAIN, 1);
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildCity(site));
+
+        assertEquals(3, alice.getResourceCount(ResourceType.ORE));
+        assertEquals(1, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(16, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(18, bank.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(0, alice.getCityCount());
+        assertEquals(1, alice.getVictoryPoints());
+
+        assertEquals(List.of(site), alice.getSettlementLocations());
+
+        verify(board);
+    }
+
+    // TC85
+    @Test
+    public void buildRoad_bankCannotReceivePayment_leavesResourcesUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Edge road = new Edge(site, vertex(1));
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges()).andReturn(List.of(road));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildRoad(road));
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(0, alice.getRoadCount());
+
+        verify(board);
+    }
+
+    // TC86
+    @Test
+    public void buildRoad_fourteenRoads_canBuildFifteenthRoad() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        alice.addIntersection(vertex(0), Building.SETTLEMENT);
+
+        for (int i = 0; i < 14; i++) {
+            alice.addRoad(new Edge(vertex(i), vertex(i + 1)));
+        }
+
+        Edge target = new Edge(vertex(14), vertex(15));
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andReturn(List.of(target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertEquals(14, alice.getRoadCount());
+
+        game.buildRoad(target);
+
+        assertEquals(15, alice.getRoadCount());
+        assertTrue(alice.getRoadLocations().contains(target));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(19, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
+    }
+
+    // TC87
+    @Test
+    public void buildRoad_fifteenRoads_cannotBuildSixteenthRoad() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        alice.addIntersection(vertex(0), Building.SETTLEMENT);
+
+        for (int i = 0; i < 15; i++) {
+            alice.addRoad(new Edge(vertex(i), vertex(i + 1)));
+        }
+
+        Edge target = new Edge(vertex(15), vertex(16));
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andReturn(List.of(target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertEquals(15, alice.getRoadCount());
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildRoad(target));
+
+        assertEquals(15, alice.getRoadCount());
+        assertFalse(alice.getRoadLocations().contains(target));
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(18, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
+    }
+
+    // TC88
+    @Test
+    public void buildSettlement_fourSettlements_canBuildFifthSettlement() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        for (int i = 0; i < 4; i++) {
+            alice.addIntersection(vertex(i * 2), Building.SETTLEMENT);
+            alice.addVictoryPoints(1);
+        }
+
+        Vertex middle = vertex(7);
+        Vertex target = vertex(8);
+
+        alice.addRoad(new Edge(vertex(6), middle));
+        alice.addRoad(new Edge(middle, target));
+
+        List<ResourceType> resources = List.of(
+            ResourceType.BRICK,
+            ResourceType.LUMBER,
+            ResourceType.WOOL,
+            ResourceType.GRAIN
+        );
+
+        for (ResourceType type : resources) {
+            bank.giveResource(type, 1);
+            alice.addResource(type, 1);
+        }
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(
+                vertex(0), vertex(2), vertex(4), vertex(6),
+                middle, target));
+
+        expect(board.getAdjacentVertices(middle))
+            .andStubReturn(List.of(vertex(6), target));
+
+        expect(board.getAdjacentVertices(target))
+            .andStubReturn(List.of(middle));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertEquals(4, alice.getSettlementCount());
+        assertTrue(game.legalSettlements().contains(target));
+
+        game.buildSettlement(target);
+
+        assertEquals(5, alice.getSettlementCount());
+        assertEquals(5, alice.getVictoryPoints());
+        assertTrue(alice.getSettlementLocations().contains(target));
+
+        for (ResourceType type : resources) {
+            assertEquals(0, alice.getResourceCount(type));
+            assertEquals(19, bank.getResourceCount(type));
+        }
+
+        verify(board);
+    }
+
+    // TC89
+    @Test
+    public void buildSettlement_fiveSettlements_cannotBuildSixthSettlement() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        for (int i = 0; i < 5; i++) {
+            alice.addIntersection(vertex(i * 2), Building.SETTLEMENT);
+            alice.addVictoryPoints(1);
+        }
+
+        Vertex middle = vertex(9);
+        Vertex target = vertex(10);
+
+        alice.addRoad(new Edge(vertex(8), middle));
+        alice.addRoad(new Edge(middle, target));
+
+        List<ResourceType> resources = List.of(
+            ResourceType.BRICK,
+            ResourceType.LUMBER,
+            ResourceType.WOOL,
+            ResourceType.GRAIN
+        );
+
+        for (ResourceType type : resources) {
+            bank.giveResource(type, 1);
+            alice.addResource(type, 1);
+        }
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(
+                vertex(0), vertex(2), vertex(4), vertex(6),
+                vertex(8), middle, target));
+
+        expect(board.getAdjacentVertices(middle))
+            .andStubReturn(List.of(vertex(8), target));
+
+        expect(board.getAdjacentVertices(target))
+            .andStubReturn(List.of(middle));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertEquals(5, alice.getSettlementCount());
+        assertTrue(game.legalSettlements().contains(target));
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildSettlement(target));
+
+        assertEquals(5, alice.getSettlementCount());
+        assertEquals(5, alice.getVictoryPoints());
+        assertFalse(alice.getSettlementLocations().contains(target));
+
+        for (ResourceType type : resources) {
+            assertEquals(1, alice.getResourceCount(type));
+            assertEquals(18, bank.getResourceCount(type));
+        }
+
+        verify(board);
+    }
+
+    // TC90
+    @Test
+    public void buildCity_threeCities_canBuildFourthCity() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        for (int i = 0; i < 3; i++) {
+            alice.addIntersection(vertex(i * 2), Building.CITY);
+            alice.addVictoryPoints(2);
+        }
+
+        Vertex site = vertex(6);
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.ORE, 3);
+        bank.giveResource(ResourceType.GRAIN, 2);
+
+        alice.addResource(ResourceType.ORE, 3);
+        alice.addResource(ResourceType.GRAIN, 2);
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertEquals(3, alice.getCityCount());
+        assertEquals(1, alice.getSettlementCount());
+
+        game.buildCity(site);
+
+        assertEquals(4, alice.getCityCount());
+        assertEquals(0, alice.getSettlementCount());
+        assertEquals(8, alice.getVictoryPoints());
+
+        assertTrue(alice.getCityLocations().contains(site));
+        assertFalse(alice.getSettlementLocations().contains(site));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.ORE));
+        assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(19, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(19, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(board);
+    }
+
+    // TC91
+    @Test
+    public void buildCity_fourCities_cannotBuildFifthCity() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        for (int i = 0; i < 4; i++) {
+            alice.addIntersection(vertex(i * 2), Building.CITY);
+            alice.addVictoryPoints(2);
+        }
+
+        Vertex site = vertex(8);
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.ORE, 3);
+        bank.giveResource(ResourceType.GRAIN, 2);
+
+        alice.addResource(ResourceType.ORE, 3);
+        alice.addResource(ResourceType.GRAIN, 2);
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertEquals(4, alice.getCityCount());
+        assertEquals(1, alice.getSettlementCount());
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildCity(site));
+
+        assertEquals(4, alice.getCityCount());
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(9, alice.getVictoryPoints());
+
+        assertFalse(alice.getCityLocations().contains(site));
+        assertTrue(alice.getSettlementLocations().contains(site));
+
+        assertEquals(3, alice.getResourceCount(ResourceType.ORE));
+        assertEquals(2, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(16, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(17, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(board);
+    }
+
+    // TC92
+    @Test
+    public void buildCity_emptyVertex_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Vertex target = vertex(2);
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.ORE, 3);
+        bank.giveResource(ResourceType.GRAIN, 2);
+
+        alice.addResource(ResourceType.ORE, 3);
+        alice.addResource(ResourceType.GRAIN, 2);
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildCity(target));
+
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(0, alice.getCityCount());
+        assertEquals(1, alice.getVictoryPoints());
+
+        assertTrue(alice.getSettlementLocations().contains(site));
+        assertFalse(alice.getCityLocations().contains(target));
+
+        assertEquals(3, alice.getResourceCount(ResourceType.ORE));
+        assertEquals(2, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(16, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(17, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(board);
+    }
+
+    // TC93
+    @Test
+    public void buildCity_opponentSettlement_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Vertex target = vertex(2);
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+
+        bob.addIntersection(target, Building.SETTLEMENT);
+        bob.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.ORE, 3);
+        bank.giveResource(ResourceType.GRAIN, 2);
+
+        alice.addResource(ResourceType.ORE, 3);
+        alice.addResource(ResourceType.GRAIN, 2);
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildCity(target));
+
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(0, alice.getCityCount());
+        assertEquals(1, alice.getVictoryPoints());
+
+        assertEquals(1, bob.getSettlementCount());
+        assertEquals(0, bob.getCityCount());
+        assertEquals(1, bob.getVictoryPoints());
+
+        assertTrue(alice.getSettlementLocations().contains(site));
+        assertTrue(bob.getSettlementLocations().contains(target));
+
+        assertFalse(alice.getCityLocations().contains(target));
+
+        assertEquals(3, alice.getResourceCount(ResourceType.ORE));
+        assertEquals(2, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(16, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(17, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(board);
+    }
+
+    // TC94
+    @Test
+    public void buildCity_existingCity_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+
+        alice.addIntersection(site, Building.CITY);
+        alice.addVictoryPoints(2);
+
+        bank.giveResource(ResourceType.ORE, 3);
+        bank.giveResource(ResourceType.GRAIN, 2);
+
+        alice.addResource(ResourceType.ORE, 3);
+        alice.addResource(ResourceType.GRAIN, 2);
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildCity(site));
+
+        assertEquals(0, alice.getSettlementCount());
+        assertEquals(1, alice.getCityCount());
+        assertEquals(2, alice.getVictoryPoints());
+
+        assertTrue(alice.getCityLocations().contains(site));
+        assertFalse(alice.getSettlementLocations().contains(site));
+
+        assertEquals(3, alice.getResourceCount(ResourceType.ORE));
+        assertEquals(2, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(16, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(17, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(board);
+    }
+
+    // TC95
+    @Test
+    public void buildCity_nullVertex_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.ORE, 3);
+        bank.giveResource(ResourceType.GRAIN, 2);
+
+        alice.addResource(ResourceType.ORE, 3);
+        alice.addResource(ResourceType.GRAIN, 2);
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildCity(null));
+
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(0, alice.getCityCount());
+        assertEquals(1, alice.getVictoryPoints());
+
+        assertEquals(List.of(site), alice.getSettlementLocations());
+        assertTrue(alice.getCityLocations().isEmpty());
+
+        assertEquals(3, alice.getResourceCount(ResourceType.ORE));
+        assertEquals(2, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(16, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(17, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(board);
+    }
+
+    // TC96
+    @Test
+    public void buildRoad_connectedToOwnCity_buildsSuccessfully() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Edge target = new Edge(site, vertex(1));
+
+        alice.addIntersection(site, Building.CITY);
+        alice.addVictoryPoints(2);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andStubReturn(List.of(target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertTrue(game.legalRoads().contains(target));
+
+        game.buildRoad(target);
+
+        assertEquals(1, alice.getRoadCount());
+        assertTrue(alice.getRoadLocations().contains(target));
+
+        assertEquals(1, alice.getCityCount());
+        assertEquals(2, alice.getVictoryPoints());
+
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(19, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
+    }
+
+    // TC97
+    @Test
+    public void buildRoad_blockedByOpponentSettlement_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex start = vertex(0);
+        Vertex blocked = vertex(1);
+        Vertex end = vertex(2);
+
+        Edge existingRoad = new Edge(start, blocked);
+        Edge target = new Edge(blocked, end);
+
+        alice.addRoad(existingRoad);
+
+        bob.addIntersection(blocked, Building.SETTLEMENT);
+        bob.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andStubReturn(List.of(existingRoad, target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildRoad(target));
+
+        assertFalse(game.legalRoads().contains(target));
+
+        assertEquals(1, alice.getRoadCount());
+        assertEquals(List.of(existingRoad), alice.getRoadLocations());
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(18, bank.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(1, bob.getSettlementCount());
+        assertEquals(1, bob.getVictoryPoints());
+
+        verify(board);
+    }
+
+    // TC98
+    @Test
+    public void buildRoad_blockedByOpponentCity_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex start = vertex(0);
+        Vertex blocked = vertex(1);
+        Vertex end = vertex(2);
+
+        Edge existingRoad = new Edge(start, blocked);
+        Edge target = new Edge(blocked, end);
+
+        alice.addRoad(existingRoad);
+
+        bob.addIntersection(blocked, Building.CITY);
+        bob.addVictoryPoints(2);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andStubReturn(List.of(existingRoad, target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildRoad(target));
+
+        assertFalse(game.legalRoads().contains(target));
+
+        assertEquals(1, alice.getRoadCount());
+        assertEquals(List.of(existingRoad), alice.getRoadLocations());
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(18, bank.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(1, bob.getCityCount());
+        assertEquals(2, bob.getVictoryPoints());
+
+        verify(board);
+    }
+
+    // TC99
+    @Test
+    public void buildRoad_oneEndpointBlocked_otherEndpointLegal_buildsSuccessfully() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex start = vertex(0);
+        Vertex connection = vertex(1);
+        Vertex blocked = vertex(2);
+
+        Edge existingRoad = new Edge(start, connection);
+        Edge target = new Edge(connection, blocked);
+
+        alice.addRoad(existingRoad);
+
+        bob.addIntersection(blocked, Building.SETTLEMENT);
+        bob.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andStubReturn(List.of(existingRoad, target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertTrue(game.legalRoads().contains(target));
+
+        game.buildRoad(target);
+
+        assertEquals(2, alice.getRoadCount());
+        assertTrue(alice.getRoadLocations().contains(target));
+        assertTrue(alice.getRoadLocations().contains(existingRoad));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(19, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(1, bob.getSettlementCount());
+        assertEquals(1, bob.getVictoryPoints());
+        assertEquals(0, alice.getVictoryPoints());
+
+        verify(board);
+    }
+
+    // TC100
+    @Test
+    public void buildSettlement_vertexOccupiedByCity_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex start = vertex(0);
+        Vertex target = vertex(1);
+
+        alice.addRoad(new Edge(start, target));
+
+        bob.addIntersection(target, Building.CITY);
+        bob.addVictoryPoints(2);
+
+        List<ResourceType> resources = List.of(
+            ResourceType.BRICK,
+            ResourceType.LUMBER,
+            ResourceType.WOOL,
+            ResourceType.GRAIN
+        );
+
+        for (ResourceType type : resources) {
+            bank.giveResource(type, 1);
+            alice.addResource(type, 1);
+        }
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(start, target));
+
+        expect(board.getAdjacentVertices(start))
+            .andStubReturn(List.of(target));
+
+        expect(board.getAdjacentVertices(target))
+            .andStubReturn(List.of(start));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildSettlement(target));
+
+        assertFalse(game.legalSettlements().contains(target));
+
+        assertEquals(0, alice.getSettlementCount());
+        assertEquals(0, alice.getVictoryPoints());
+
+        assertEquals(1, bob.getCityCount());
+        assertEquals(2, bob.getVictoryPoints());
+        assertTrue(bob.getCityLocations().contains(target));
+
+        for (ResourceType type : resources) {
+            assertEquals(1, alice.getResourceCount(type));
+            assertEquals(18, bank.getResourceCount(type));
+        }
+
+        verify(board);
+    }
+
+    // TC101
+    @Test
+    public void buildSettlement_adjacentToCity_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex start = vertex(0);
+        Vertex target = vertex(1);
+        Vertex citySite = vertex(2);
+
+        alice.addRoad(new Edge(start, target));
+
+        bob.addIntersection(citySite, Building.CITY);
+        bob.addVictoryPoints(2);
+
+        List<ResourceType> resources = List.of(
+            ResourceType.BRICK,
+            ResourceType.LUMBER,
+            ResourceType.WOOL,
+            ResourceType.GRAIN
+        );
+
+        for (ResourceType type : resources) {
+            bank.giveResource(type, 1);
+            alice.addResource(type, 1);
+        }
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(start, target, citySite));
+
+        expect(board.getAdjacentVertices(start))
+            .andStubReturn(List.of(target));
+
+        expect(board.getAdjacentVertices(target))
+            .andStubReturn(List.of(start, citySite));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildSettlement(target));
+
+        assertFalse(game.legalSettlements().contains(target));
+
+        assertEquals(0, alice.getSettlementCount());
+        assertEquals(0, alice.getVictoryPoints());
+
+        assertEquals(1, bob.getCityCount());
+        assertEquals(2, bob.getVictoryPoints());
+        assertTrue(bob.getCityLocations().contains(citySite));
+
+        for (ResourceType type : resources) {
+            assertEquals(1, alice.getResourceCount(type));
+            assertEquals(18, bank.getResourceCount(type));
+        }
+
+        verify(board);
+    }
+                
+    private static void stubBankResources(Bank bank,
+        Map<ResourceType, Integer> hand) {
+
+        expect(bank.getResourceCount(isA(ResourceType.class)))
+            .andStubAnswer(() -> {
+                ResourceType type =
+                    (ResourceType) getCurrentArguments()[0];
+
+                return Bank.RESOURCE_SUPPLY
+                    - hand.getOrDefault(type, 0);
+            });
+    }
+
     private static int count(int[] lumber, int[] grain) {
         ResourceType type = (ResourceType) getCurrentArguments()[0];
         if (type == ResourceType.LUMBER) {
@@ -1395,12 +3015,24 @@ public class GameTest {
     }
 
     private static void stubLocations(Player player, List<Vertex> owned) {
-        expect(player.getSettlementLocations()).andStubReturn(owned);
+        stubLocations(player, owned, List.of());
     }
 
-    private static void stubPlayingPieces(Player player, List<Vertex> settlements, List<Edge> roads) {
+    private static void stubLocations(Player player,
+            List<Vertex> settlements, List<Vertex> cities) {
+
+        expect(player.getSettlementLocations())
+            .andStubReturn(settlements);
+
+        expect(player.getCityLocations())
+            .andStubReturn(cities);
+    }
+
+    private static void stubPlayingPieces(
+            Player player, List<Vertex> settlements, List<Edge> roads) {
+
         stubLocations(player, settlements);
-        expect(player.getCityLocations()).andStubReturn(List.of());
+
         expect(player.getRoadLocations()).andStubReturn(roads);
     }
 
@@ -1480,27 +3112,56 @@ public class GameTest {
         return count;
     }
 
-    private static void stubPieces(Player player, int[] settlements, int[] roads, int[] cities, int[] points) {
-        expect(player.getSettlementCount()).andStubAnswer(() -> settlements[0]);
-        expect(player.getRoadCount()).andStubAnswer(() -> roads[0]);
-        expect(player.getCityCount()).andStubAnswer(() -> cities[0]);
-        expect(player.getVictoryPoints()).andStubAnswer(() -> points[0]);
-        expect(player.getResourceCount(isA(ResourceType.class))).andStubReturn(0);
+    private static void stubPieces(Player player,
+            List<Vertex> settlements, int[] roads, int[] cities,
+            int[] points, Map<ResourceType, Integer> hand) {
+
+        expect(player.getSettlementCount())
+            .andStubAnswer(settlements::size);
+
+        expect(player.getSettlementLocations())
+            .andStubAnswer(() -> List.copyOf(settlements));
+
+        expect(player.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(player.getRoadCount())
+            .andStubAnswer(() -> roads[0]);
+
+        expect(player.getCityCount())
+            .andStubAnswer(() -> cities[0]);
+
+        expect(player.getVictoryPoints())
+            .andStubAnswer(() -> points[0]);
+
+        expect(player.getResourceCount(isA(ResourceType.class)))
+            .andStubAnswer(() -> {
+                ResourceType type =
+                    (ResourceType) getCurrentArguments()[0];
+
+                return hand.getOrDefault(type, 0);
+            });
     }
 
-    private static void expectPiece(Player player, Vertex site, Building building,
-            int[] settlements, int[] cities, int[] points) {
+    private static void expectPiece(Player player,
+        Vertex site, Building building,
+        List<Vertex> settlements, int[] cities, int[] points) {
+
         player.addIntersection(site, building);
+
         expectLastCall().andAnswer(() -> {
             if (building == Building.CITY) {
-                settlements[0] = settlements[0] - 1;
+                settlements.remove(site);
                 cities[0] = cities[0] + 1;
             } else {
-                settlements[0] = settlements[0] + 1;
+                settlements.add(site);
             }
+
             return null;
         });
+
         player.addVictoryPoints(1);
+
         expectLastCall().andAnswer(() -> {
             points[0] = points[0] + 1;
             return null;
@@ -1509,7 +3170,9 @@ public class GameTest {
 
     private static void stubRoadBuilder(Player player, List<Edge> built) {
         stubLocations(player, List.of());
-        expect(player.getRoadLocations()).andStubAnswer(() -> List.copyOf(built));
+
+        expect(player.getRoadLocations())
+            .andStubAnswer(() -> List.copyOf(built));
     }
 
     private static void stubIdle(Player... players) {
@@ -1527,15 +3190,27 @@ public class GameTest {
         });
     }
 
-    private static void expectBuiltRoad(Player player, Bank bank, Edge edge, int[] roads,
-            List<Edge> built) {
-        expectPayment(player, bank, ResourceType.BRICK, 1);
-        expectPayment(player, bank, ResourceType.LUMBER, 1);
+    private static void expectBuiltRoad(Player player, Bank bank,
+        Edge edge, int[] roads, List<Edge> built,
+        Map<ResourceType, Integer> hand) {
+
+        expectPayment(player, bank, ResourceType.BRICK, 1, hand);
+        expectPayment(player, bank, ResourceType.LUMBER, 1, hand);
+
         expectAddedRoad(player, edge, roads, built);
     }
 
-    private static void expectPayment(Player player, Bank bank, ResourceType type, int amount) {
+    private static void expectPayment(Player player, Bank bank,
+            ResourceType type, int amount,
+            Map<ResourceType, Integer> hand) {
+
         player.removeResource(type, amount);
+
+        expectLastCall().andAnswer(() -> {
+            hand.put(type, hand.get(type) - amount);
+            return null;
+        });
+
         bank.receiveResource(type, amount);
     }
 
@@ -1548,5 +3223,14 @@ public class GameTest {
             new HexCoordinate(n, 0),
             new HexCoordinate(n, 1),
             new HexCoordinate(n + 1, 0));
+    }
+
+    private static void assertConstructionState(Player player,
+        int settlements, int roads, int cities, int points) {
+
+        assertEquals(settlements, player.getSettlementCount());
+        assertEquals(roads, player.getRoadCount());
+        assertEquals(cities, player.getCityCount());
+        assertEquals(points, player.getVictoryPoints());
     }
 }

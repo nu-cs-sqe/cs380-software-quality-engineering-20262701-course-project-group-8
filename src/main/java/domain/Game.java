@@ -2,7 +2,10 @@ package domain;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public final class Game {
@@ -12,9 +15,12 @@ public final class Game {
     private static final int SECOND_SETUP_ROUND = 1;
     private static final int SETUP_ROUNDS = 2;
     private static final int NO_PRODUCTION_ROLL = 7;
-    private static final int CITY_ORE = 3;
-    private static final int CITY_GRAIN = 2;
     private static final int BANK_TRADE_OFFER = 4;
+    private static final int SETTLEMENT_PRODUCTION = 1;
+    private static final int CITY_PRODUCTION = 2;
+    private static final int MAX_ROADS = 15;
+    private static final int MAX_SETTLEMENTS = 5;
+    private static final int MAX_CITIES = 4;
 
     private final List<Player> players;
     private final Board board;
@@ -238,11 +244,17 @@ public final class Game {
 
     private boolean occupied(Vertex vertex) {
         for (Player player : players) {
-            if (player.getSettlementLocations().contains(vertex)) {
+            if (hasBuildingAt(player, vertex)) {
                 return true;
             }
         }
+
         return false;
+    }
+
+    private static boolean hasBuildingAt(Player player, Vertex vertex) {
+        return player.getSettlementLocations().contains(vertex)
+            || player.getCityLocations().contains(vertex);
     }
 
     private static boolean touches(Edge edge, Vertex vertex) {
@@ -254,32 +266,117 @@ public final class Game {
         if (roll == NO_PRODUCTION_ROLL) {
             return;
         }
+
+        Map<ResourceType, Map<Player, Integer>> claims =
+            new EnumMap<>(ResourceType.class);
+
         for (Hex hex : board.getHexesProducingResource(roll)) {
-            payHex(hex);
+            collectHexClaims(hex, claims);
+        }
+
+        for (Map.Entry<ResourceType, Map<Player, Integer>> entry
+                : claims.entrySet()) {
+            payClaims(entry.getKey(), entry.getValue());
         }
     }
 
-    private void payHex(Hex hex) {
+    private void collectHexClaims(Hex hex,
+        Map<ResourceType, Map<Player, Integer>> claims) {
         ResourceType type = resourceOf(hex.getTerrainType());
+
         if (type == null) {
             return;
         }
+
         for (Vertex vertex : board.getVerticesAt(hex)) {
-            Player owner = ownerOf(vertex);
-            if (owner != null && bank.hasResource(type, 1)) {
-                bank.giveResource(type, 1);
-                owner.addResource(type, 1);
+            collectVertexClaim(vertex, type, claims);
+        }
+    }
+
+    private void collectVertexClaim(Vertex vertex, ResourceType type,
+            Map<ResourceType, Map<Player, Integer>> claims) {
+        for (Player player : players) {
+            int amount = productionAmount(player, vertex);
+
+            if (amount > 0) {
+                claims.computeIfAbsent(type, key -> new LinkedHashMap<>())
+                    .merge(player, amount, Integer::sum);
+                return;
             }
         }
     }
 
-    private Player ownerOf(Vertex vertex) {
-        for (Player player : players) {
-            if (player.getSettlementLocations().contains(vertex)) {
-                return player;
+    private void payClaims(ResourceType type,
+        Map<Player, Integer> claims) {
+        int total = claims.values().stream()
+            .mapToInt(Integer::intValue)
+            .sum();
+
+        if (!bank.hasResource(type, total)) {
+            if (claims.size() == 1) {
+                payRemainingResources(type, claims);
+            }
+            return;
+        }
+
+        for (Map.Entry<Player, Integer> claim : claims.entrySet()) {
+            payResource(claim.getKey(), type, claim.getValue());
+        }
+    }
+
+    private void payRemainingResources(ResourceType type,
+        Map<Player, Integer> claims) {
+        int remaining = bank.getResourceCount(type);
+
+        if (remaining > 0) {
+            Player player = claims.keySet().iterator().next();
+            payResource(player, type, remaining);
+        }
+    }
+
+    private void payResource(Player player,
+        ResourceType type, int amount) {
+        bank.giveResource(type, amount);
+        player.addResource(type, amount);
+    }
+
+    private void validatePurchase(Player player, PurchaseType type) {
+        for (Map.Entry<ResourceType, Integer> cost
+                : GameRules.costOf(type).entrySet()) {
+
+            if (player.getResourceCount(cost.getKey()) < cost.getValue()) {
+                throw new IllegalStateException(
+                    "Error: Player cannot afford " + type);
+            }
+
+            if (bank.getResourceCount(cost.getKey()) + cost.getValue()
+                    > Bank.RESOURCE_SUPPLY) {
+                throw new IllegalStateException(
+                    "Error: Bank cannot receive payment");
             }
         }
-        return null;
+    }
+
+    private void payForPurchase(Player player, PurchaseType type) {
+        validatePurchase(player, type);
+
+        for (Map.Entry<ResourceType, Integer> cost
+                : GameRules.costOf(type).entrySet()) {
+
+            pay(player, cost.getKey(), cost.getValue());
+        }
+    }
+        
+    private int productionAmount(Player player, Vertex vertex) {
+        if (player.getSettlementLocations().contains(vertex)) {
+            return SETTLEMENT_PRODUCTION;
+        }
+
+        if (player.getCityLocations().contains(vertex)) {
+            return CITY_PRODUCTION;
+        }
+
+        return 0;
     }
 
     public List<Edge> legalRoads() {
@@ -293,23 +390,37 @@ public final class Game {
         return sites;
     }
 
-    private static List<Vertex> roadAnchors(Player player) {
-        List<Vertex> anchors = new ArrayList<>(player.getSettlementLocations());
+    private List<Vertex> roadAnchors(Player player) {
+        List<Vertex> anchors =
+            new ArrayList<>(player.getSettlementLocations());
+
+        anchors.addAll(player.getCityLocations());
+
         for (Edge road : player.getRoadLocations()) {
-            anchors.addAll(road.getEndpoints());
+            for (Vertex endpoint : road.getEndpoints()) {
+                if (!blockedByOpponentBuilding(player, endpoint)) {
+                    anchors.add(endpoint);
+                }
+            }
         }
+
         return anchors;
     }
 
     public List<Vertex> legalSettlements() {
         List<Vertex> sites = new ArrayList<>();
+        List<Vertex> boardVertices = board.getVertices();
+
         for (Edge road : getCurrentPlayer().getRoadLocations()) {
             for (Vertex end : road.getEndpoints()) {
-                if (!tooClose(end) && !sites.contains(end)) {
+                if (boardVertices.contains(end)
+                        && !tooClose(end)
+                        && !sites.contains(end)) {
                     sites.add(end);
                 }
             }
         }
+
         return sites;
     }
 
@@ -332,34 +443,85 @@ public final class Game {
     }
 
     public void buildRoad(Edge edge) {
+        validatePlayingPhase();
+
         if (!legalRoads().contains(edge)) {
-            throw new IllegalArgumentException("Error: Road must connect to your own pieces");
+            throw new IllegalArgumentException(
+                "Error: Road must connect to your own pieces");
         }
+
         Player player = getCurrentPlayer();
-        pay(player, ResourceType.BRICK, 1);
-        pay(player, ResourceType.LUMBER, 1);
+
+        if (player.getRoadCount() >= MAX_ROADS) {
+            throw new IllegalStateException(
+                "Error: Player has reached maximum road count");
+        }
+
+        payForPurchase(player, PurchaseType.ROAD);
+
         player.addRoad(edge);
     }
 
     public void buildSettlement(Vertex vertex) {
+        validatePlayingPhase();
+
         if (!legalSettlements().contains(vertex)) {
-            throw new IllegalArgumentException("Error: Settlement is not a legal spot");
+            throw new IllegalArgumentException(
+                "Error: Settlement is not a legal spot");
         }
+
         Player player = getCurrentPlayer();
-        pay(player, ResourceType.BRICK, 1);
-        pay(player, ResourceType.LUMBER, 1);
-        pay(player, ResourceType.WOOL, 1);
-        pay(player, ResourceType.GRAIN, 1);
+
+        if (player.getSettlementCount() >= MAX_SETTLEMENTS) {
+            throw new IllegalStateException(
+                "Error: Player has reached maximum settlement count");
+        }
+
+        payForPurchase(player, PurchaseType.SETTLEMENT);
+
         player.addIntersection(vertex, Building.SETTLEMENT);
         player.addVictoryPoints(1);
     }
 
+    private boolean blockedByOpponentBuilding(
+            Player player, Vertex vertex) {
+
+        for (Player opponent : players) {
+            if (opponent != player && hasBuildingAt(opponent, vertex)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public void buildCity(Vertex vertex) {
+        validatePlayingPhase();
+
         Player player = getCurrentPlayer();
-        pay(player, ResourceType.ORE, CITY_ORE);
-        pay(player, ResourceType.GRAIN, CITY_GRAIN);
+
+        if (vertex == null
+                || !player.getSettlementLocations().contains(vertex)) {
+            throw new IllegalArgumentException(
+                "Error: Player must own a settlement at this vertex");
+        }
+
+        if (player.getCityCount() >= MAX_CITIES) {
+            throw new IllegalStateException(
+                "Error: Player has reached maximum city count");
+        }
+
+        payForPurchase(player, PurchaseType.CITY);
+
         player.addIntersection(vertex, Building.CITY);
         player.addVictoryPoints(1);
+    }
+
+    private void validatePlayingPhase() {
+        if (phase != GamePhase.PLAYING) {
+            throw new IllegalStateException(
+                "Error: Game is not in the playing phase");
+        }
     }
 
     public void trade(Player giver, ResourceType give, int giveAmount,
