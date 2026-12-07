@@ -46,6 +46,7 @@
 6. [done] Sami Khan: Fixed spotbug issues in Player, Location, and Intersection [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/46]
 7. [done] Sami Khan: Fixed checkstyle issues in Board and Game [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/46]
 8. [done] Jiadong Li: Implemented Messages class with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/56]
+9. [done] Sami Khan: Scheduled a meeting with the Professor and team.
 
 # Week 9 (11/23/2026-11/29/2026)
 **Planning and Progress Tracking**:
@@ -53,8 +54,14 @@
 2. [done] Stephi Lyou: Implemented Hex Coordinate class with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/61]
 3. [done] Stephi Lyou: Implemented Vertex class with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/61]
 4. [done] Stephi Lyou: Implemented Edge class with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/61]
+5. [done] Sami Khan: Refactored Intersections.java [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/66]
+
 
 # Week 10 (11/30/2026-12/06/2026)
 **Planning and Progress Tracking**:
 1. [done] Jiadong Li: Implemented LanguageSelector class with BVA and unit tests, and added i18n test resource files [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/68]
 2. [done] Jiadong Li: Implemented GameLoop class (console game flow: language selection, player setup, turn menu, win check) with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/70]
+3. [90% done] Sami Khan: Implemented Use Case 5 and refactored Game.java [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/80]
+4. [done] Sami Khan: Refactored to support three minimum players [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/82]
+5. [done] Sami Khan: Updated use-cases.md [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/76]
+6. [done] Sami Khan: Refactored Player.java [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/72]
