@@ -3175,6 +3175,70 @@ public class GameTest {
 
         verify(board);
     }
+
+    // TC106
+    @Test
+    public void buildSettlement_gameNotStarted_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex start = vertex(0);
+        Vertex target = vertex(1);
+
+        alice.addRoad(new Edge(start, target));
+
+        List<ResourceType> resources = List.of(
+            ResourceType.BRICK,
+            ResourceType.LUMBER,
+            ResourceType.WOOL,
+            ResourceType.GRAIN
+        );
+
+        for (ResourceType type : resources) {
+            bank.giveResource(type, 1);
+            alice.addResource(type, 1);
+        }
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(start, target));
+
+        expect(board.getAdjacentVertices(start))
+            .andStubReturn(List.of(target));
+
+        expect(board.getAdjacentVertices(target))
+            .andStubReturn(List.of(start));
+
+        replay(board);
+
+        Game game = new Game(
+            List.of(alice, bob, cara), board, bank);
+
+        assertEquals(GamePhase.NOT_STARTED, game.getPhase());
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildSettlement(target));
+
+        assertEquals(GamePhase.NOT_STARTED, game.getPhase());
+
+        assertEquals(0, alice.getSettlementCount());
+        assertEquals(0, alice.getVictoryPoints());
+        assertEquals(1, alice.getRoadCount());
+
+        assertFalse(alice.getSettlementLocations().contains(target));
+
+        for (ResourceType type : resources) {
+            assertEquals(1, alice.getResourceCount(type));
+            assertEquals(18, bank.getResourceCount(type));
+        }
+
+        verify(board);
+    }
+
+    
                 
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {

@@ -461,6 +461,8 @@ public final class Game {
     }
 
     public void buildSettlement(Vertex vertex) {
+        validatePlayingPhase();
+
         if (!legalSettlements().contains(vertex)) {
             throw new IllegalArgumentException(
                 "Error: Settlement is not a legal spot");
