@@ -268,6 +268,7 @@ public final class GameLoop {
     }
 
     private void resolveRobber(Game game, Messages messages) {
+        discardExtraCards(game, messages);
         List<Hex> sites = new ArrayList<>();
         for (Hex hex : game.getBoard().getHexes()) {
             if (!hex.hasRobber()) {
@@ -276,6 +277,25 @@ public final class GameLoop {
         }
         game.getBoard().moveRobber(
             sites.get(readListedChoice(messages, sites.size()) - 1));
+    }
+
+    private void discardExtraCards(Game game, Messages messages) {
+        for (Player player : game.getPlayers()) {
+            int discards = rules.getDiscardCount(cardCount(player));
+            for (int i = 0; i < discards; i++) {
+                ResourceType type = readResource(messages);
+                player.removeResource(type, 1);
+                game.getBank().receiveResource(type, 1);
+            }
+        }
+    }
+
+    private static int cardCount(Player player) {
+        int total = 0;
+        for (ResourceType type : ResourceType.values()) {
+            total += player.getResourceCount(type);
+        }
+        return total;
     }
 
     private int readPositiveAmount(Messages messages) {

@@ -446,7 +446,7 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 ### Method under test: `discardExtraCards(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 75 | `A` has 8 lumber, so the bank holds 11. `B` and `C` have none. Input is lumber `2` four times, then hex `1`, then `1` | `A` has 4 lumber. The bank has 15 lumber. `B` and `C` are not prompted to discard | :x: |
+| Test Case 75 | `A` has 8 lumber, so the bank holds 11. `B` and `C` have none. Input is lumber `2` four times, then hex `1`, then `1` | `A` has 4 lumber. The bank has 15 lumber. `B` and `C` are not prompted to discard | :white_check_mark: |
 | Test Case 76 | `A` has 7 cards | `A` is not prompted, and the hand and the bank stay unchanged | covered by Test Case 74 |
 
 ### Method under test: `discardOneCard(Game game, Messages messages, Player player)`

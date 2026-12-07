@@ -904,6 +904,27 @@ public class GameLoopTest {
         assertFalse(desert(game).hasRobber());
     }
 
+    // TC75
+    @Test
+    public void playTurn_rollSevenWithEightLumber_discardsHalfToBank() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        Game game = playingGame(a, b, c);
+        giveFromBank(game, a, ResourceType.LUMBER, 8);
+        GameLoop loop = loopWithInput("2\n2\n2\n2\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(4, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(Bank.RESOURCE_SUPPLY - 4,
+            game.getBank().getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, b.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, c.getResourceCount(ResourceType.LUMBER));
+        assertEquals(4, countOccurrences(output, "Choose a resource:"));
+    }
+
     private static Hex firstOpenHex(Game game) {
         for (Hex hex : game.getBoard().getHexes()) {
             if (!hex.hasRobber()) {
