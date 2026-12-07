@@ -186,7 +186,7 @@ public final class Game {
 |---|---|---|---|
 | Test Case 1 | `players` is `null` | `NullPointerException` is thrown | :white_check_mark: |
 | Test Case 2 | Player list contains 1 player | `IllegalArgumentException` is thrown |:white_check_mark:|
-| Test Case 3 | Player list contains 2 players | `IllegalArgumentException` is thrown | :x: |
+| Test Case 3 | Player list contains 2 players | `IllegalArgumentException` is thrown | :white_check_mark: |
 | Test Case 4 | Player list contains 3 players | A `Game` object is created successfully |:white_check_mark:|
 | Test Case 5 | Player list contains 4 players | A `Game` object is created successfully |:white_check_mark:|
 | Test Case 6 | Player list contains 5 players | `IllegalArgumentException` is thrown |:white_check_mark:|
