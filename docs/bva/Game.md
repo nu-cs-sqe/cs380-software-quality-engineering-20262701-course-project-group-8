@@ -482,3 +482,9 @@ The following board membership and phase-validation cases (TC102–111) are in `
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 119 | Current setup player has placed a settlement but has not placed the required road; another unoccupied vertex exists | Returns an empty list | :white_check_mark: |
+
+### Method under test: `legalSetupSettlements()` and `legalSetupRoads()` completion validation
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 120 | Both setup rounds are finished or game is outside the SETUP phase | Both legal setup placement methods return empty lists | :white_check_mark: |

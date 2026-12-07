@@ -471,6 +471,64 @@ public class GameSetupTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC120
+    @Test
+    public void legalSetupPlacements_setupFinished_returnsEmptyLists() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        List<Player> players = List.of(alice, bob, cara);
+
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        List<Vertex> sites = List.of(
+            vertex(0), vertex(2), vertex(4),
+            vertex(6), vertex(8), vertex(10),
+            vertex(12));
+
+        List<Edge> roads = new ArrayList<>();
+
+        for (int i = 0; i < sites.size(); i++) {
+            roads.add(new Edge(sites.get(i), vertex(20 + i)));
+        }
+
+        expect(board.getVertices()).andStubReturn(sites);
+        expect(board.getEdges()).andStubReturn(roads);
+
+        expect(board.getAdjacentVertices(isA(Vertex.class)))
+            .andStubReturn(List.of());
+
+        expect(board.getHexesAt(isA(Vertex.class)))
+            .andStubReturn(List.of());
+
+        for (Player player : players) {
+            stubSetupPlayer(player);
+        }
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(players, board, bank);
+
+        for (int i = 0; i < 6; i++) {
+            game.placeSettlement(sites.get(i));
+            game.placeRoad(roads.get(i));
+        }
+
+        assertTrue(game.isSetupFinished());
+
+        assertTrue(game.legalSetupSettlements().isEmpty());
+        assertTrue(game.legalSetupRoads().isEmpty());
+
+        game.completeSetup();
+
+        assertTrue(game.legalSetupSettlements().isEmpty());
+        assertTrue(game.legalSetupRoads().isEmpty());
+
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static void stubSetupPlayer(Player player) {
         List<Vertex> settlements = new ArrayList<>();
         List<Edge> roads = new ArrayList<>();

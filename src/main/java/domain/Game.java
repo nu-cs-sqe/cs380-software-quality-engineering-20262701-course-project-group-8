@@ -131,7 +131,7 @@ public final class Game {
     }
 
     public List<Vertex> legalSetupSettlements() {
-        if (awaitingRoad) {
+        if (!canPlaceSetupPieces() || awaitingRoad) {
             return List.of();
         }
 
@@ -147,6 +147,10 @@ public final class Game {
     }
 
     public List<Edge> legalSetupRoads() {
+        if (!canPlaceSetupPieces() || !awaitingRoad) {
+            return List.of();
+        }
+
         List<Edge> sites = new ArrayList<>();
 
         for (Edge edge : board.getEdges()) {
@@ -611,5 +615,9 @@ public final class Game {
         }
 
         this.phase = GamePhase.PLAYING;
+    }
+
+    private boolean canPlaceSetupPieces() {
+        return phase == GamePhase.SETUP && !isSetupFinished();
     }
 }
