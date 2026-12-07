@@ -385,10 +385,15 @@ public final class Game {
     }
 
     private static List<Vertex> roadAnchors(Player player) {
-        List<Vertex> anchors = new ArrayList<>(player.getSettlementLocations());
+        List<Vertex> anchors =
+            new ArrayList<>(player.getSettlementLocations());
+
+        anchors.addAll(player.getCityLocations());
+
         for (Edge road : player.getRoadLocations()) {
             anchors.addAll(road.getEndpoints());
         }
+
         return anchors;
     }
 

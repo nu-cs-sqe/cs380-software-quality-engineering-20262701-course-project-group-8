@@ -2515,6 +2515,57 @@ public class GameTest {
 
         verify(board);
     }
+
+    // TC96
+    @Test
+    public void buildRoad_connectedToOwnCity_buildsSuccessfully() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Edge target = new Edge(site, vertex(1));
+
+        alice.addIntersection(site, Building.CITY);
+        alice.addVictoryPoints(2);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andStubReturn(List.of(target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertTrue(game.legalRoads().contains(target));
+
+        game.buildRoad(target);
+
+        assertEquals(1, alice.getRoadCount());
+        assertTrue(alice.getRoadLocations().contains(target));
+
+        assertEquals(1, alice.getCityCount());
+        assertEquals(2, alice.getVictoryPoints());
+
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(19, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
+    }
         
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {
@@ -2651,14 +2702,17 @@ public class GameTest {
     }
 
     private static void stubPieces(Player player,
-        List<Vertex> settlements, int[] roads, int[] cities,
-        int[] points, Map<ResourceType, Integer> hand) {
+            List<Vertex> settlements, int[] roads, int[] cities,
+            int[] points, Map<ResourceType, Integer> hand) {
 
         expect(player.getSettlementCount())
             .andStubAnswer(settlements::size);
 
         expect(player.getSettlementLocations())
             .andStubAnswer(() -> List.copyOf(settlements));
+
+        expect(player.getCityLocations())
+            .andStubReturn(List.of());
 
         expect(player.getRoadCount())
             .andStubAnswer(() -> roads[0]);
@@ -2705,7 +2759,12 @@ public class GameTest {
 
     private static void stubRoadBuilder(Player player, List<Edge> built) {
         stubLocations(player, List.of());
-        expect(player.getRoadLocations()).andStubAnswer(() -> List.copyOf(built));
+
+        expect(player.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(player.getRoadLocations())
+            .andStubAnswer(() -> List.copyOf(built));
     }
 
     private static void stubIdle(Player... players) {
