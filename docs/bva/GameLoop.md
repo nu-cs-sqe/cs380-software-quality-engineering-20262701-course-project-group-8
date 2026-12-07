@@ -440,7 +440,7 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 73 | The roll is 8. `A` has 8 lumber. Input is `1` | `A` still has 8 lumber. The robber is still on the desert. No discard prompt is shown | :x: |
+| Test Case 73 | The roll is 8. `A` has 8 lumber. Input is `1` | `A` still has 8 lumber. The robber is still on the desert. No discard prompt is shown | :white_check_mark: |
 | Test Case 74 | `A` has 7 lumber. `B` and `C` have none. Input is hex `1`, then `1` | `A` still has 7 lumber. The robber is on the chosen hex and no longer on the desert. No card is stolen, and the turn advances | :x: |
 
 ### Method under test: `discardExtraCards(Game game, Messages messages)`

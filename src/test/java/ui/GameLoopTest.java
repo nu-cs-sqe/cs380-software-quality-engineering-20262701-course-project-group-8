@@ -15,9 +15,11 @@ import domain.Dice;
 import domain.Game;
 import domain.GamePhase;
 import domain.GameRules;
+import domain.Hex;
 import domain.Player;
 import domain.PlayerColor;
 import domain.ResourceType;
+import domain.TerrainType;
 import domain.Vertex;
 import localization.LanguageCatalog;
 import localization.LanguageSelector;
@@ -853,6 +855,24 @@ public class GameLoopTest {
         assertEquals(1, a.getResourceCount(ResourceType.BRICK));
         assertEquals(1, b.getResourceCount(ResourceType.WOOL));
         assertEquals(0, b.getResourceCount(ResourceType.BRICK));
+    }
+
+    // TC73
+    @Test
+    public void playTurn_rollEightWithEightLumber_keepsHandAndRobber() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addResource(ResourceType.LUMBER, 8);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        Hex robber = game.getBoard().getRobberHex();
+        assertEquals(8, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(TerrainType.DESERTS, robber.getTerrainType());
+        assertFalse(output.contains("Discard a card:"));
     }
 
     // TC29
