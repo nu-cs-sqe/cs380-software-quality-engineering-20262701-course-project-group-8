@@ -402,5 +402,5 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 102 | Game phase is NOT_STARTED; player owns a settlement and has sufficient resources | IllegalStateException; game state remains unchanged | :white_check_mark: |
-| Test Case 103 | Game phase is SETUP; player owns a settlement and has sufficient resources | IllegalStateException; game state remains unchanged | :x: |
+| Test Case 103 | Game phase is SETUP; player owns a settlement and has sufficient resources | IllegalStateException; game state remains unchanged | :white_check_mark: |
 | Test Case 104 | Game phase is FINISHED; player owns a settlement and has sufficient resources | IllegalStateException; game state remains unchanged | :x: |
