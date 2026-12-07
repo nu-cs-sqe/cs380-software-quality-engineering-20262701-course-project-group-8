@@ -487,6 +487,8 @@ public final class Game {
     }
 
     public void buildCity(Vertex vertex) {
+        validatePlayingPhase();
+
         Player player = getCurrentPlayer();
 
         if (vertex == null
@@ -504,6 +506,13 @@ public final class Game {
 
         player.addIntersection(vertex, Building.CITY);
         player.addVictoryPoints(1);
+    }
+
+    private void validatePlayingPhase() {
+        if (phase != GamePhase.PLAYING) {
+            throw new IllegalStateException(
+                "Error: Game is not in the playing phase");
+        }
     }
 
     public void trade(Player giver, ResourceType give, int giveAmount,
