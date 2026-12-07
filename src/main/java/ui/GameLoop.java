@@ -30,6 +30,7 @@ public final class GameLoop {
     private static final String BANK_TRADE = "7";
     private static final String CANNOT_BUILD = "turn.cannot";
     private static final String SETTLEMENT_PROMPT = "setup.settlement";
+    private static final String INVALID_CHOICE = "setup.invalid";
     private static final int ROBBER_ROLL = 7;
 
     private final Scanner in;
@@ -119,7 +120,7 @@ public final class GameLoop {
             if (choice >= 1 && choice <= optionCount) {
                 return choice;
             }
-            out.println(messages.get("setup.invalid"));
+            out.println(messages.get(INVALID_CHOICE));
         }
     }
 
@@ -282,10 +283,16 @@ public final class GameLoop {
     private void discardExtraCards(Game game, Messages messages) {
         for (Player player : game.getPlayers()) {
             int discards = rules.getDiscardCount(cardCount(player));
-            for (int i = 0; i < discards; i++) {
+            int discarded = 0;
+            while (discarded < discards) {
                 ResourceType type = readResource(messages);
-                player.removeResource(type, 1);
-                game.getBank().receiveResource(type, 1);
+                if (player.getResourceCount(type) < 1) {
+                    out.println(messages.get(INVALID_CHOICE));
+                } else {
+                    player.removeResource(type, 1);
+                    game.getBank().receiveResource(type, 1);
+                    discarded++;
+                }
             }
         }
     }
@@ -305,7 +312,7 @@ public final class GameLoop {
             if (amount >= 1) {
                 return amount;
             }
-            out.println(messages.get("setup.invalid"));
+            out.println(messages.get(INVALID_CHOICE));
         }
     }
 
