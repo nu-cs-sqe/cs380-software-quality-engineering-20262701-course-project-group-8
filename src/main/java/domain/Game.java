@@ -444,8 +444,9 @@ public final class Game {
 
     public void buildCity(Vertex vertex) {
         Player player = getCurrentPlayer();
-        pay(player, ResourceType.ORE, CITY_ORE);
-        pay(player, ResourceType.GRAIN, CITY_GRAIN);
+
+        payForPurchase(player, PurchaseType.CITY);
+
         player.addIntersection(vertex, Building.CITY);
         player.addVictoryPoints(1);
     }

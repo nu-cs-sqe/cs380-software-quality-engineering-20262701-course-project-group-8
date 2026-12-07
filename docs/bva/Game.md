@@ -338,3 +338,9 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 83 | Player has 1 brick, 1 lumber, 1 wool, and 0 grain and attempts to build at a legal vertex | IllegalStateException; player's resources, bank resources, settlement count, and victory points remain unchanged | :white_check_mark: |
+
+### Method under test: `buildCity(Vertex vertex)` resource payment
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 84 | Player owns a settlement and has 3 ore and 1 grain | IllegalStateException; player's resources, bank resources, settlement count, city count, and victory points remain unchanged | :white_check_mark: |

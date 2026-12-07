@@ -1890,6 +1890,52 @@ public class GameTest {
         verify(board);
     }
 
+    // TC84
+    @Test
+    public void buildCity_insufficientGrain_leavesResourcesUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.ORE, 3);
+        bank.giveResource(ResourceType.GRAIN, 1);
+
+        alice.addResource(ResourceType.ORE, 3);
+        alice.addResource(ResourceType.GRAIN, 1);
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildCity(site));
+
+        assertEquals(3, alice.getResourceCount(ResourceType.ORE));
+        assertEquals(1, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(16, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(18, bank.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(0, alice.getCityCount());
+        assertEquals(1, alice.getVictoryPoints());
+
+        assertEquals(List.of(site), alice.getSettlementLocations());
+
+        verify(board);
+    }
+
     private static int count(int[] lumber, int[] grain) {
         ResourceType type = (ResourceType) getCurrentArguments()[0];
         if (type == ResourceType.LUMBER) {
