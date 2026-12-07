@@ -1,7 +1,5 @@
 package domain;
 
-public package domain;
-
 import java.lang.reflect.Field;
 
 public final class GameTestFixtures {

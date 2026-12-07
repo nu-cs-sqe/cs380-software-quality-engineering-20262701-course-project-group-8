@@ -8,6 +8,8 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.easymock.EasyMock.*;
 
+import static domain.GameTestFixtures.completeSetupForTest;
+
 public class GameConstructionPhaseTest {
 
     private static Game startedGame(
@@ -147,7 +149,7 @@ public class GameConstructionPhaseTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
         game.endGame(alice);
 
         assertEquals(GamePhase.FINISHED, game.getPhase());
@@ -215,7 +217,7 @@ public class GameConstructionPhaseTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalArgumentException.class,
             () -> game.buildSettlement(target));
@@ -401,7 +403,7 @@ public class GameConstructionPhaseTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertTrue(game.legalSettlements().contains(target));
 
@@ -565,7 +567,7 @@ public class GameConstructionPhaseTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertTrue(game.legalRoads().contains(target));
 

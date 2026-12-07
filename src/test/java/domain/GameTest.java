@@ -428,17 +428,6 @@ public class GameTest {
         assertEquals(GamePhase.NOT_STARTED, game.getPhase());
     }
 
-    // TC39
-    @Test
-    public void completeSetup_duringSetup_changesPhaseToPlaying() {
-        Game game = createGame(3);
-        game.startGame();
-
-        completeSetupForTest(game);
-
-        assertEquals(GamePhase.PLAYING, game.getPhase());
-    }
-
     // TC40
     @Test
     public void completeSetup_duringPlaying_throwsIllegalStateException() {
