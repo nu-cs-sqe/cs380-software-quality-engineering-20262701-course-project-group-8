@@ -189,6 +189,11 @@ public final class Game {
                 "Error: Road must connect to the new settlement");
         }
 
+        if (roadTaken(edge)) {
+            throw new IllegalArgumentException(
+                "Error: Road edge is already occupied");
+        }
+
         getSetupPlayer().addRoad(edge);
 
         awaitingRoad = false;

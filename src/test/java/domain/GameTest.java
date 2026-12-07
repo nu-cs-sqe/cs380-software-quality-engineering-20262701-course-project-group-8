@@ -523,6 +523,14 @@ public class GameTest {
         expect(bob.getSettlementCount()).andStubReturn(0);
         recordSettlement(alice, site, owned);
         alice.addRoad(road);
+        expect(alice.getRoadLocations())
+            .andStubReturn(List.of());
+
+        expect(bob.getRoadLocations())
+            .andStubReturn(List.of());
+
+        expect(cara.getRoadLocations())
+            .andStubReturn(List.of());
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(List.of(alice, bob, cara), board, bank);
@@ -570,52 +578,75 @@ public class GameTest {
         verify(alice, bob, cara, board, bank);
     }
 
-     // TC47
+    // TC47
     @Test
     public void setup_secondSettlementPaysItsHexesAndReversesTurnOrder() {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
         Player cara = mock(Player.class);
+
+        List<Player> players = List.of(alice, bob, cara);
+
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
-        Vertex site = vertex(0);
-        Edge road = touching(site);
+
+        List<Vertex> sites = List.of(
+            vertex(0), vertex(2), vertex(4), vertex(6));
+
+        List<Edge> roads = setupRoads(sites);
+
         Hex forest = hex(TerrainType.FORESTS, 6);
         Hex desert = hex(TerrainType.DESERTS, 0);
+
+        stubBoard(board, sites, roads, List.of(forest, desert));
+
+        stubHand(alice, ResourceType.LUMBER);
+        stubHand(bob, ResourceType.LUMBER);
         int[] hand = stubHand(cara, ResourceType.LUMBER);
-        stubBoard(board, List.of(site), List.of(road), List.of(forest, desert));
-        stubRound(alice);
-        stubRound(bob);
-        stubLocations(cara, List.of());
-        expect(cara.getVictoryPoints()).andStubReturn(1);
-        expectTurn(alice, site, road);
-        expectTurn(bob, site, road);
-        expectTurn(cara, site, road);
-        cara.addIntersection(site, Building.SETTLEMENT);
-        cara.addVictoryPoints(1);
+
+        stubSetupPlacements(alice,
+            List.of(sites.get(0)),
+            List.of(roads.get(0)));
+
+        stubSetupPlacements(bob,
+            List.of(sites.get(1)),
+            List.of(roads.get(1)));
+
+        stubSetupPlacements(cara,
+            List.of(sites.get(2), sites.get(3)),
+            List.of(roads.get(2)));
+
         bank.giveResource(ResourceType.LUMBER, 1);
         expectPayout(cara, ResourceType.LUMBER, hand);
+
         replay(alice, bob, cara, board, bank);
 
-        Game game = startedGame(List.of(alice, bob, cara), board, bank);
-        for (int i = 0; i < 3; i++) {
-            Player current = game.getSetupPlayer();
-            int before = total(current);
+        Game game = startedGame(players, board, bank);
+
+        for (Player player : players) {
+            assertSame(player, game.getSetupPlayer());
+
+            int before = total(player);
+
             game.placeSettlement(game.legalSetupSettlements().get(0));
-            assertEquals(before, total(current));
             game.placeRoad(game.legalSetupRoads().get(0));
-            assertEquals(before, total(current));
-            assertEquals(1, current.getVictoryPoints());
+
+            assertEquals(before, total(player));
+            assertEquals(1, player.getVictoryPoints());
         }
 
-        assertEquals(cara, game.getSetupPlayer());
+        assertSame(cara, game.getSetupPlayer());
+
         Vertex second = producingSite(game);
         int expected = nonDesert(game, second);
         int before = total(cara);
+
         game.placeSettlement(second);
 
         assertTrue(expected > 0);
         assertEquals(before + expected, total(cara));
+        assertEquals(2, cara.getVictoryPoints());
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -625,24 +656,36 @@ public class GameTest {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
         Player cara = mock(Player.class);
+
         List<Player> players = List.of(alice, bob, cara);
+
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
-        Vertex site = vertex(0);
-        Edge road = touching(site);
-        stubBoard(board, List.of(site), List.of(road), List.of());
-        for (Player player : players) {
-            stubLocations(player, List.of());
-            expect(player.getSettlementCount()).andStubReturn(2);
-            expect(player.getRoadCount()).andStubReturn(2);
-            expect(player.getCityCount()).andStubReturn(0);
-            expect(player.getVictoryPoints()).andStubReturn(2);
-            expectTurn(player, site, road);
-            expectTurn(player, site, road);
-        }
+
+        List<Vertex> sites = List.of(
+            vertex(0), vertex(2), vertex(4),
+            vertex(6), vertex(8), vertex(10));
+
+        List<Edge> roads = setupRoads(sites);
+
+        stubBoard(board, sites, roads, List.of());
+
+        stubSetupPlacements(alice,
+            List.of(sites.get(0), sites.get(5)),
+            List.of(roads.get(0), roads.get(5)));
+
+        stubSetupPlacements(bob,
+            List.of(sites.get(1), sites.get(4)),
+            List.of(roads.get(1), roads.get(4)));
+
+        stubSetupPlacements(cara,
+            List.of(sites.get(2), sites.get(3)),
+            List.of(roads.get(2), roads.get(3)));
+
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(players, board, bank);
+
         while (!game.isSetupFinished()) {
             game.placeSettlement(game.legalSetupSettlements().get(0));
             game.placeRoad(game.legalSetupRoads().get(0));
@@ -654,6 +697,7 @@ public class GameTest {
             assertEquals(0, player.getCityCount());
             assertEquals(2, player.getVictoryPoints());
         }
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -683,6 +727,14 @@ public class GameTest {
         expect(bank.hasResource(ResourceType.LUMBER, 1)).andReturn(true);
         bank.giveResource(ResourceType.LUMBER, 1);
         expectPayout(alice, ResourceType.LUMBER, hand);
+        expect(alice.getRoadLocations())
+            .andStubReturn(List.of());
+
+        expect(bob.getRoadLocations())
+            .andStubReturn(List.of());
+
+        expect(cara.getRoadLocations())
+            .andStubReturn(List.of());
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(List.of(alice, bob, cara), board, bank);
@@ -3058,23 +3110,11 @@ public class GameTest {
         player.addVictoryPoints(1);
     }
 
-    private static void stubRound(Player player) {
-        stubLocations(player, List.of());
-        expect(player.getResourceCount(isA(ResourceType.class))).andStubReturn(0);
-        expect(player.getVictoryPoints()).andStubReturn(1);
-    }
-
     private static int[] stubHand(Player player, ResourceType tracked) {
         int[] amount = new int[1];
         expect(player.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
             getCurrentArguments()[0] == tracked ? amount[0] : 0);
         return amount;
-    }
-
-    private static void expectTurn(Player player, Vertex site, Edge road) {
-        player.addIntersection(site, Building.SETTLEMENT);
-        player.addVictoryPoints(1);
-        player.addRoad(road);
     }
 
     private static void expectPayout(Player player, ResourceType type, int[] amount) {
@@ -3245,5 +3285,46 @@ public class GameTest {
         assertEquals(roads, player.getRoadCount());
         assertEquals(cities, player.getCityCount());
         assertEquals(points, player.getVictoryPoints());
+    }
+
+    private static void stubSetupPlacements(
+        Player player, List<Vertex> settlements, List<Edge> roads) {
+
+        List<Vertex> owned = new ArrayList<>();
+        List<Edge> built = new ArrayList<>();
+        int[] roadCount = new int[1];
+
+        stubLocations(player, owned);
+
+        expect(player.getRoadLocations()).andStubReturn(built);
+
+        expect(player.getSettlementCount())
+            .andStubAnswer(owned::size);
+
+        expect(player.getRoadCount())
+            .andStubAnswer(() -> roadCount[0]);
+
+        expect(player.getVictoryPoints())
+            .andStubAnswer(owned::size);
+
+        expect(player.getCityCount()).andStubReturn(0);
+
+        for (Vertex site : settlements) {
+            recordSettlement(player, site, owned);
+        }
+
+        for (Edge road : roads) {
+            expectAddedRoad(player, road, roadCount, built);
+        }
+    }
+
+    private static List<Edge> setupRoads(List<Vertex> sites) {
+        List<Edge> roads = new ArrayList<>();
+
+        for (int i = 0; i < sites.size(); i++) {
+            roads.add(new Edge(sites.get(i), vertex(20 + i)));
+        }
+
+        return roads;
     }
 }
