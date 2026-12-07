@@ -736,7 +736,7 @@ public class GameTest {
             ResourceType.ORE, 3
         ));
 
-        stubBoard(board, List.of(site),
+        stubBoard(board, List.of(site, vertex(1), vertex(2), far),
             List.of(firstRoad, second, third), List.of());
 
         expect(alice.getRoadLocations())
@@ -882,22 +882,36 @@ public class GameTest {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
         Player cara = mock(Player.class);
+
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
+
         Vertex site = vertex(0);
         Vertex end = vertex(1);
         Edge road = new Edge(site, end);
-        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(end));
-        expect(board.getAdjacentVertices(end)).andStubReturn(List.of(site));
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(site, end));
+
+        expect(board.getAdjacentVertices(site))
+            .andStubReturn(List.of(end));
+
+        expect(board.getAdjacentVertices(end))
+            .andStubReturn(List.of(site));
+
         stubPlayingPieces(alice, List.of(site), List.of(road));
         stubPlayingPieces(bob, List.of(), List.of());
         stubPlayingPieces(cara, List.of(), List.of());
+
         replay(alice, bob, cara, board, bank);
 
-        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
         game.completeSetup();
 
         assertEquals(List.of(), game.legalSettlements());
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -907,24 +921,41 @@ public class GameTest {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
         Player cara = mock(Player.class);
+
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
+
         Vertex site = vertex(0);
         Vertex middle = vertex(1);
         Vertex far = vertex(2);
-        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(middle));
-        expect(board.getAdjacentVertices(middle)).andStubReturn(List.of(site, far));
-        expect(board.getAdjacentVertices(far)).andStubReturn(List.of(middle));
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(site, middle, far));
+
+        expect(board.getAdjacentVertices(site))
+            .andStubReturn(List.of(middle));
+
+        expect(board.getAdjacentVertices(middle))
+            .andStubReturn(List.of(site, far));
+
+        expect(board.getAdjacentVertices(far))
+            .andStubReturn(List.of(middle));
+
         stubPlayingPieces(alice, List.of(site),
             List.of(new Edge(site, middle), new Edge(middle, far)));
+
         stubPlayingPieces(bob, List.of(), List.of());
         stubPlayingPieces(cara, List.of(), List.of());
+
         replay(alice, bob, cara, board, bank);
 
-        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
         game.completeSetup();
 
         assertEquals(List.of(far), game.legalSettlements());
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -962,26 +993,47 @@ public class GameTest {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
         Player cara = mock(Player.class);
+
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
+
         Vertex site = vertex(0);
         Vertex middle = vertex(1);
         Vertex taken = vertex(2);
         Vertex free = vertex(3);
-        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(middle));
-        expect(board.getAdjacentVertices(middle)).andStubReturn(List.of(site, taken, free));
-        expect(board.getAdjacentVertices(taken)).andStubReturn(List.of(middle));
-        expect(board.getAdjacentVertices(free)).andStubReturn(List.of(middle));
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(site, middle, taken, free));
+
+        expect(board.getAdjacentVertices(site))
+            .andStubReturn(List.of(middle));
+
+        expect(board.getAdjacentVertices(middle))
+            .andStubReturn(List.of(site, taken, free));
+
+        expect(board.getAdjacentVertices(taken))
+            .andStubReturn(List.of(middle));
+
+        expect(board.getAdjacentVertices(free))
+            .andStubReturn(List.of(middle));
+
         stubPlayingPieces(alice, List.of(site), List.of(
-            new Edge(site, middle), new Edge(middle, taken), new Edge(middle, free)));
+            new Edge(site, middle),
+            new Edge(middle, taken),
+            new Edge(middle, free)));
+
         stubPlayingPieces(bob, List.of(taken), List.of());
         stubPlayingPieces(cara, List.of(), List.of());
+
         replay(alice, bob, cara, board, bank);
 
-        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
         game.completeSetup();
 
         assertEquals(List.of(free), game.legalSettlements());
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -991,26 +1043,48 @@ public class GameTest {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
         Player cara = mock(Player.class);
+
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
+
         Vertex site = vertex(0);
         Vertex middle = vertex(1);
-        expect(board.getAdjacentVertices(site)).andStubReturn(List.of(middle));
-        expect(board.getAdjacentVertices(middle)).andStubReturn(List.of(site));
-        stubPlayingPieces(alice, List.of(site), List.of(new Edge(site, middle)));
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(site, middle));
+
+        expect(board.getAdjacentVertices(site))
+            .andStubReturn(List.of(middle));
+
+        expect(board.getAdjacentVertices(middle))
+            .andStubReturn(List.of(site));
+
+        stubPlayingPieces(alice, List.of(site),
+            List.of(new Edge(site, middle)));
+
         stubIdle(bob, cara);
+
         expect(alice.getSettlementCount()).andStubReturn(1);
-        expect(alice.getResourceCount(isA(ResourceType.class))).andStubReturn(1);
+
+        expect(alice.getResourceCount(isA(ResourceType.class)))
+            .andStubReturn(1);
+
         replay(alice, bob, cara, board, bank);
 
-        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
         game.completeSetup();
 
-        assertThrows(IllegalArgumentException.class, () -> game.buildSettlement(middle));
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildSettlement(middle));
+
         assertEquals(1, alice.getSettlementCount());
+
         for (ResourceType type : ResourceType.values()) {
             assertEquals(1, alice.getResourceCount(type));
         }
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -1860,6 +1934,9 @@ public class GameTest {
         alice.addResource(ResourceType.LUMBER, 1);
         alice.addResource(ResourceType.WOOL, 1);
 
+        expect(board.getVertices())
+            .andStubReturn(List.of(site, middle, target));
+
         expect(board.getAdjacentVertices(middle))
             .andStubReturn(List.of(site, target));
 
@@ -1872,6 +1949,8 @@ public class GameTest {
             List.of(alice, bob, cara), board, bank);
 
         game.completeSetup();
+
+        assertTrue(game.legalSettlements().contains(target));
 
         assertThrows(IllegalStateException.class,
             () -> game.buildSettlement(target));
@@ -2116,6 +2195,11 @@ public class GameTest {
             alice.addResource(type, 1);
         }
 
+        expect(board.getVertices())
+            .andStubReturn(List.of(
+                vertex(0), vertex(2), vertex(4), vertex(6),
+                middle, target));
+
         expect(board.getAdjacentVertices(middle))
             .andStubReturn(List.of(vertex(6), target));
 
@@ -2130,6 +2214,7 @@ public class GameTest {
         game.completeSetup();
 
         assertEquals(4, alice.getSettlementCount());
+        assertTrue(game.legalSettlements().contains(target));
 
         game.buildSettlement(target);
 
@@ -2178,6 +2263,11 @@ public class GameTest {
             alice.addResource(type, 1);
         }
 
+        expect(board.getVertices())
+            .andStubReturn(List.of(
+                vertex(0), vertex(2), vertex(4), vertex(6),
+                vertex(8), middle, target));
+
         expect(board.getAdjacentVertices(middle))
             .andStubReturn(List.of(vertex(8), target));
 
@@ -2192,6 +2282,7 @@ public class GameTest {
         game.completeSetup();
 
         assertEquals(5, alice.getSettlementCount());
+        assertTrue(game.legalSettlements().contains(target));
 
         assertThrows(IllegalStateException.class,
             () -> game.buildSettlement(target));
@@ -2772,6 +2863,9 @@ public class GameTest {
             alice.addResource(type, 1);
         }
 
+        expect(board.getVertices())
+            .andStubReturn(List.of(start, target));
+
         expect(board.getAdjacentVertices(start))
             .andStubReturn(List.of(target));
 
@@ -2835,6 +2929,9 @@ public class GameTest {
             bank.giveResource(type, 1);
             alice.addResource(type, 1);
         }
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(start, target, citySite));
 
         expect(board.getAdjacentVertices(start))
             .andStubReturn(List.of(target));
@@ -3018,7 +3115,67 @@ public class GameTest {
 
         verify(board);
     }
-            
+
+    // TC105
+    @Test
+    public void buildSettlement_vertexOutsideBoard_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex start = vertex(0);
+        Vertex target = vertex(1);
+
+        alice.addRoad(new Edge(start, target));
+
+        List<ResourceType> resources = List.of(
+            ResourceType.BRICK,
+            ResourceType.LUMBER,
+            ResourceType.WOOL,
+            ResourceType.GRAIN
+        );
+
+        for (ResourceType type : resources) {
+            bank.giveResource(type, 1);
+            alice.addResource(type, 1);
+        }
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(start));
+
+        expect(board.getAdjacentVertices(start))
+            .andStubReturn(List.of());
+
+        expect(board.getAdjacentVertices(target))
+            .andStubReturn(List.of());
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildSettlement(target));
+
+        assertFalse(game.legalSettlements().contains(target));
+
+        assertEquals(0, alice.getSettlementCount());
+        assertEquals(0, alice.getVictoryPoints());
+        assertEquals(1, alice.getRoadCount());
+
+        for (ResourceType type : resources) {
+            assertEquals(1, alice.getResourceCount(type));
+            assertEquals(18, bank.getResourceCount(type));
+        }
+
+        verify(board);
+    }
+                
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {
 

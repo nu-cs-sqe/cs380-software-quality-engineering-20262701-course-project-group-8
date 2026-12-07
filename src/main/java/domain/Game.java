@@ -409,13 +409,18 @@ public final class Game {
 
     public List<Vertex> legalSettlements() {
         List<Vertex> sites = new ArrayList<>();
+        List<Vertex> boardVertices = board.getVertices();
+
         for (Edge road : getCurrentPlayer().getRoadLocations()) {
             for (Vertex end : road.getEndpoints()) {
-                if (!tooClose(end) && !sites.contains(end)) {
+                if (boardVertices.contains(end)
+                        && !tooClose(end)
+                        && !sites.contains(end)) {
                     sites.add(end);
                 }
             }
         }
+
         return sites;
     }
 
