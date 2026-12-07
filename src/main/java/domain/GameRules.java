@@ -38,6 +38,7 @@ public class GameRules {
     }
 
     static Map<ResourceType, Integer> costOf(PurchaseType type) {
+        Objects.requireNonNull(type);
         return COSTS.get(type);
     }
 

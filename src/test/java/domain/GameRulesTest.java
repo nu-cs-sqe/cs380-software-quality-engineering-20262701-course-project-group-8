@@ -480,4 +480,11 @@ public class GameRulesTest {
 
         assertEquals(expected, GameRules.costOf(PurchaseType.DEVELOPMENT_CARD));
     }
+
+    // TC 53
+    @Test
+    public void costOf_nullType_throwsNullPointerException() {
+        assertThrows(NullPointerException.class,
+            () -> GameRules.costOf(null));
+    }
 }
