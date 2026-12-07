@@ -2682,6 +2682,65 @@ public class GameTest {
 
         verify(board);
     }
+
+    // TC99
+    @Test
+    public void buildRoad_oneEndpointBlocked_otherEndpointLegal_buildsSuccessfully() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex start = vertex(0);
+        Vertex connection = vertex(1);
+        Vertex blocked = vertex(2);
+
+        Edge existingRoad = new Edge(start, connection);
+        Edge target = new Edge(connection, blocked);
+
+        alice.addRoad(existingRoad);
+
+        bob.addIntersection(blocked, Building.SETTLEMENT);
+        bob.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andStubReturn(List.of(existingRoad, target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertTrue(game.legalRoads().contains(target));
+
+        game.buildRoad(target);
+
+        assertEquals(2, alice.getRoadCount());
+        assertTrue(alice.getRoadLocations().contains(target));
+        assertTrue(alice.getRoadLocations().contains(existingRoad));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(19, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(1, bob.getSettlementCount());
+        assertEquals(1, bob.getVictoryPoints());
+        assertEquals(0, alice.getVictoryPoints());
+
+        verify(board);
+    }
             
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {
