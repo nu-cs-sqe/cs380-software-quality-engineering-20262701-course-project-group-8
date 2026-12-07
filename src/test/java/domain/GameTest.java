@@ -766,6 +766,8 @@ public class GameTest {
         expectPiece(alice, site, Building.CITY,
             settlements, cities, points);
 
+        stubBankResources(bank, hand);
+        
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(
@@ -1934,6 +1936,62 @@ public class GameTest {
         assertEquals(List.of(site), alice.getSettlementLocations());
 
         verify(board);
+    }
+
+    // TC85
+    @Test
+    public void buildRoad_bankCannotReceivePayment_leavesResourcesUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Edge road = new Edge(site, vertex(1));
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges()).andReturn(List.of(road));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildRoad(road));
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(0, alice.getRoadCount());
+
+        verify(board);
+    }
+
+    private static void stubBankResources(Bank bank,
+        Map<ResourceType, Integer> hand) {
+
+        expect(bank.getResourceCount(isA(ResourceType.class)))
+            .andStubAnswer(() -> {
+                ResourceType type =
+                    (ResourceType) getCurrentArguments()[0];
+
+                return Bank.RESOURCE_SUPPLY
+                    - hand.getOrDefault(type, 0);
+            });
     }
 
     private static int count(int[] lumber, int[] grain) {

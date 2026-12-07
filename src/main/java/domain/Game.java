@@ -339,6 +339,12 @@ public final class Game {
                 throw new IllegalStateException(
                     "Error: Player cannot afford " + type);
             }
+
+            if (bank.getResourceCount(cost.getKey()) + cost.getValue()
+                    > Bank.RESOURCE_SUPPLY) {
+                throw new IllegalStateException(
+                    "Error: Bank cannot receive payment");
+            }
         }
     }
 

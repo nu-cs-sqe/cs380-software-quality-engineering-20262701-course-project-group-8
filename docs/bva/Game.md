@@ -344,3 +344,9 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 84 | Player owns a settlement and has 3 ore and 1 grain | IllegalStateException; player's resources, bank resources, settlement count, city count, and victory points remain unchanged | :white_check_mark: |
+
+### Method under test: Construction payment bank capacity
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 85 | Player can afford a road, but the bank already holds 19 lumber | IllegalStateException; player's resources, bank resources, and road count remain unchanged | :white_check_mark: |
