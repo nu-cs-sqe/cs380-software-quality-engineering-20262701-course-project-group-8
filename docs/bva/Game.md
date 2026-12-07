@@ -397,19 +397,3 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 100 | Player attempts to build a settlement on a vertex occupied by an opponent's city | IllegalArgumentException; buildings, resources, bank resources, and victory points remain unchanged | :white_check_mark: |
 | Test Case 101 | Player attempts to build a settlement adjacent to an existing city | IllegalArgumentException; buildings, resources, bank resources, and victory points remain unchanged | :white_check_mark: |
 
-### Method under test: `buildCity(Vertex vertex)` phase validation
-
-| | State of the System | Expected output | Implemented? |
-|---|---|---|---|
-| Test Case 102 | Game phase is NOT_STARTED; player owns a settlement and has sufficient resources | IllegalStateException; game state remains unchanged | :white_check_mark: |
-| Test Case 103 | Game phase is SETUP; player owns a settlement and has sufficient resources | IllegalStateException; game state remains unchanged | :white_check_mark: |
-| Test Case 104 | Game phase is FINISHED; player owns a settlement and has sufficient resources | IllegalStateException; game state remains unchanged | :white_check_mark: |
-
-### Method under test: `buildSettlement(Vertex vertex)` board membership and phase validation
-
-| | State of the System | Expected output | Implemented? |
-|---|---|---|---|
-| Test Case 105 | Player attempts to build a settlement on a vertex outside the board that connects to an owned road | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
-| Test Case 106 | Player attempts to build a settlement in NOT_STARTED | IllegalStateException; game state remains unchanged | :white_check_mark: |
-| Test Case 107 | Player attempts to build a settlement in SETUP | IllegalStateException; game state remains unchanged | :x: |
-| Test Case 108 | Player attempts to build a settlement in FINISHED | IllegalStateException; game state remains unchanged | :x: |
