@@ -25,10 +25,11 @@
   -->
   <Match>
     <Bug pattern="PREDICTABLE_RANDOM"/>
-    <Or>
+      <Or>
       <Class name="domain.Board"/>
       <Class name="domain.Bank"/>
       <Class name="domain.Dice"/>
+      <Class name="domain.Game"/>
     </Or>
   </Match>
 
@@ -53,6 +54,20 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
     <Class name="domain.DevelopmentCardActions"/>
     <Field name="bank"/>
+  </Match>
+
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Class name="domain.Game"/>
+    <Or>
+      <Method name="getBoard"/>
+      <Method name="getBank"/>
+      <Method name="getPlayers"/>
+    </Or>
+  </Match>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+    <Class name="ui.GameLoop"/>
   </Match>
 
 </FindBugsFilter>

@@ -8,6 +8,13 @@ public class Board {
     public Board(Random random)
     public List<Hex> getHexes()
     public Hex getHex(int index)
+    public Hex getHex(HexCoordinate coordinate)
+    public List<Vertex> getVertices()
+    public List<Edge> getEdges()
+    public List<Hex> getNeighbors(Hex hex)
+    public List<Vertex> getVerticesAt(Hex hex)
+    public List<Hex> getHexesAt(Vertex vertex)
+    public List<Vertex> getAdjacentVertices(Vertex vertex)
     public int getNumberOfHexes()
     public Hex getRobberHex()
     public void moveRobber(Hex targetHex)
@@ -27,6 +34,13 @@ public class Board {
 - `moveRobber(targetHex)` rejects `null`, hexes that do not belong to the board, and the current robber hex with `IllegalArgumentException`.
 - `moveRobber()` removes the robber from its previous hex and places it on the target hex.
 - `getHexesProducingResource(diceRoll)` returns all hexes whose number discs match the dice roll, excluding desert hexes and hexes occupied by the robber.
+- `getVertices()` returns the 54 shared corners derived from the axial layout. The list is unmodifiable.
+- `getEdges()` returns the 72 road slots between adjacent corners. The list is unmodifiable.
+- `getNeighbors(Hex hex)` returns the hexes that share a side with `hex` (6 at the center, 3 at a map corner). A null hex or a hex from another board throws `IllegalArgumentException`.
+- `getVerticesAt(Hex hex)` returns that hex's 6 corners, in order around the hex. A null hex or a hex from another board throws `IllegalArgumentException`.
+- `getHexesAt(Vertex vertex)` returns the 1–3 board hexes that meet at that corner. A null vertex or a vertex that is not on this board throws `IllegalArgumentException`. An equal vertex constructed from the same three cells resolves to the same hexes.
+- `getAdjacentVertices(Vertex vertex)` returns the 2 or 3 corners joined to that vertex by an edge. A null vertex or a vertex that is not on this board throws `IllegalArgumentException`.
+- Terrain shuffle does not change the vertex or edge sets.
 
 ## Step 1-3: Analysis
 
@@ -180,3 +194,34 @@ public class Board {
 | Test Case 31 | `diceRoll = 1` | Returns empty list |:white_check_mark:|
 | Test Case 32 | `diceRoll = 13` | Returns empty list |:white_check_mark:|
 | Test Case 33 | Matching number discs exist, but all matching hexes have the robber | Returns empty list |:white_check_mark:|
+
+### Method under test: `getVertices()` / `getEdges()`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 34 | Board initialized | 54 unique vertices and 72 unique edges |:white_check_mark:|
+| Test Case 40 | Two boards built with different shuffles | Same vertex set and same edge set |:white_check_mark:|
+
+### Method under test: `getNeighbors(Hex hex)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 35 | Center hex `(0,0)` and corner hex `(2,-2)` | 6 neighbors and 3 neighbors; every neighbor link is symmetric |:white_check_mark:|
+| Test Case 38 | `hex` is null, or belongs to another board | `IllegalArgumentException` |:white_check_mark:|
+| Test Case 39 | Caller clears the returned neighbor list | `UnsupportedOperationException` |:white_check_mark:|
+
+### Method under test: `getVerticesAt(Hex hex)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 36 | Every hex on an initialized board | 6 unique corners; consecutive corners are adjacent |:white_check_mark:|
+| Test Case 38 | `hex` is null, or belongs to another board | `IllegalArgumentException` |:white_check_mark:|
+| Test Case 39 | Caller clears the returned corner list | `UnsupportedOperationException` |:white_check_mark:|
+
+### Method under test: `getHexesAt(Vertex vertex)` / `getAdjacentVertices(Vertex vertex)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 37 | Every vertex on an initialized board | 1–3 touching hexes, each listed among the vertex cells; degree 2 or 3 |:white_check_mark:|
+| Test Case 38 | `vertex` is null, or is not a board vertex | `IllegalArgumentException` |:white_check_mark:|
+| Test Case 39 | Equal vertex built from the same three cells; caller clears returned lists | Same hexes; `UnsupportedOperationException` on mutation |:white_check_mark:|

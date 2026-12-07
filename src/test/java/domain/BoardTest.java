@@ -2,6 +2,7 @@ package domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -154,7 +155,7 @@ public class BoardTest {
         Board board = new Board(randomMock);
         assertThrows(UnsupportedOperationException.class,
                 () -> board.getHexes().add(
-                        new Hex(TerrainType.FORESTS, 2)
+                        new Hex(TerrainType.FORESTS, 2, new HexCoordinate(0, 0))
                 ));
         verify(randomMock);
     }
@@ -295,7 +296,7 @@ public class BoardTest {
     public void moveRobber_externalHex_throwsIllegalArgumentException() {
         Random randomMock = createRandomMock();
         Board board = new Board(randomMock);
-        Hex externalHex = new Hex(TerrainType.FORESTS, 8);
+        Hex externalHex = new Hex(TerrainType.FORESTS, 8, new HexCoordinate(0, 0));
 
         assertThrows(IllegalArgumentException.class,
                 () -> board.moveRobber(externalHex));
@@ -487,5 +488,124 @@ public class BoardTest {
 
         assertTrue(producingHexes.isEmpty());
         verify(randomMock);
+    }
+
+    // TC34
+    @Test
+    public void constructor_buildsFiftyFourVerticesAndSeventyTwoEdges() {
+        Board board = new Board(createRandomMock());
+
+        assertEquals(54, board.getVertices().size());
+        assertEquals(54, new HashSet<>(board.getVertices()).size());
+        assertEquals(72, board.getEdges().size());
+        assertEquals(72, new HashSet<>(board.getEdges()).size());
+    }
+
+    // TC35
+    @Test
+    public void getNeighbors_centerAndCorner_returnsHexAdjacency() {
+        Board board = new Board(createRandomMock());
+        Hex center = board.getHex(new HexCoordinate(0, 0));
+        Hex corner = board.getHex(new HexCoordinate(2, -2));
+
+        assertEquals(6, board.getNeighbors(center).size());
+        assertEquals(3, board.getNeighbors(corner).size());
+
+        for (Hex hex : board.getHexes()) {
+            for (Hex neighbor : board.getNeighbors(hex)) {
+                assertTrue(board.getNeighbors(neighbor).contains(hex));
+                assertNotEquals(hex, neighbor);
+            }
+        }
+    }
+
+    // TC36
+    @Test
+    public void getVerticesAt_eachHex_hasSixCornersJoinedByEdges() {
+        Board board = new Board(createRandomMock());
+
+        for (Hex hex : board.getHexes()) {
+            List<Vertex> corners = board.getVerticesAt(hex);
+
+            assertEquals(6, corners.size());
+            assertEquals(6, new HashSet<>(corners).size());
+
+            for (int i = 0; i < corners.size(); i++) {
+                Vertex start = corners.get(i);
+                Vertex end = corners.get((i + 1) % corners.size());
+                assertTrue(board.getAdjacentVertices(start).contains(end));
+            }
+        }
+    }
+
+    // TC37
+    @Test
+    public void getHexesAt_eachVertex_touchesOneToThreeBoardHexes() {
+        Board board = new Board(createRandomMock());
+
+        for (Vertex vertex : board.getVertices()) {
+            List<Hex> touching = board.getHexesAt(vertex);
+            List<Vertex> adjacent = board.getAdjacentVertices(vertex);
+
+            assertTrue(touching.size() >= 1 && touching.size() <= 3);
+            assertTrue(adjacent.size() == 2 || adjacent.size() == 3);
+
+            for (Hex hex : touching) {
+                assertTrue(vertex.getCells().contains(hex.getCoordinate()));
+                assertTrue(board.getVerticesAt(hex).contains(vertex));
+            }
+        }
+    }
+
+    // TC38
+    @Test
+    public void graphQueries_nullOrForeign_throwIllegalArgumentException() {
+        Board board = new Board(createRandomMock());
+        Board other = new Board(createRandomMock());
+        Vertex foreign = new Vertex(
+                new HexCoordinate(10, 10),
+                new HexCoordinate(11, 10),
+                new HexCoordinate(10, 11));
+
+        assertThrows(IllegalArgumentException.class, () -> board.getNeighbors(null));
+        assertThrows(IllegalArgumentException.class, () -> board.getVerticesAt(null));
+        assertThrows(IllegalArgumentException.class, () -> board.getNeighbors(other.getHex(0)));
+        assertThrows(IllegalArgumentException.class, () -> board.getVerticesAt(other.getHex(0)));
+        assertThrows(IllegalArgumentException.class, () -> board.getHexesAt(null));
+        assertThrows(IllegalArgumentException.class, () -> board.getAdjacentVertices(null));
+        assertThrows(IllegalArgumentException.class, () -> board.getHexesAt(foreign));
+        assertThrows(IllegalArgumentException.class, () -> board.getAdjacentVertices(foreign));
+    }
+
+    // TC39
+    @Test
+    public void graphQueries_equalVertexAndReturnedLists_areStableAndUnmodifiable() {
+        Board board = new Board(createRandomMock());
+        Vertex existing = board.getVertices().get(0);
+        List<HexCoordinate> cells = existing.getCells();
+        Vertex copy = new Vertex(cells.get(2), cells.get(0), cells.get(1));
+        Hex center = board.getHex(new HexCoordinate(0, 0));
+
+        assertEquals(board.getHexesAt(existing), board.getHexesAt(copy));
+        assertThrows(UnsupportedOperationException.class, () -> board.getVertices().clear());
+        assertThrows(UnsupportedOperationException.class, () -> board.getEdges().clear());
+        assertThrows(UnsupportedOperationException.class,
+                () -> board.getNeighbors(center).clear());
+        assertThrows(UnsupportedOperationException.class,
+                () -> board.getVerticesAt(center).clear());
+        assertThrows(UnsupportedOperationException.class,
+                () -> board.getHexesAt(existing).clear());
+        assertThrows(UnsupportedOperationException.class,
+                () -> board.getAdjacentVertices(existing).clear());
+    }
+
+    // TC40
+    @Test
+    public void constructor_differentShuffles_shareTheSameTopology() {
+        Board first = new Board(new Random(1));
+        Board second = new Board(new Random(2));
+
+        assertEquals(new HashSet<>(first.getVertices()), new HashSet<>(second.getVertices()));
+        assertEquals(new HashSet<>(first.getEdges()), new HashSet<>(second.getEdges()));
     }
 }

@@ -262,7 +262,8 @@ public class GameRulesTest {
     @Test
     public void canMoveRobberTo_targetHoldsRobber_returnsFalse() {
         GameRules rules = new GameRules();
-        Hex forest = new Hex(TerrainType.FORESTS, 5);
+        HexCoordinate coordinate = new HexCoordinate(0, 0);
+        Hex forest = new Hex(TerrainType.FORESTS, 5, coordinate);
         forest.setRobber(true);
         assertFalse(rules.canMoveRobberTo(forest));
     }
@@ -271,7 +272,8 @@ public class GameRulesTest {
     @Test
     public void canMoveRobberTo_targetWithoutRobber_returnsTrue() {
         GameRules rules = new GameRules();
-        Hex hills = new Hex(TerrainType.HILLS, 6);
+        HexCoordinate coordinate = new HexCoordinate(0, 0);
+        Hex hills = new Hex(TerrainType.HILLS, 6, coordinate);
         assertTrue(rules.canMoveRobberTo(hills));
     }
 
@@ -279,7 +281,8 @@ public class GameRulesTest {
     @Test
     public void canMoveRobberTo_desertAfterRobberLeft_returnsTrue() {
         GameRules rules = new GameRules();
-        Hex desert = new Hex(TerrainType.DESERTS, 0);
+        HexCoordinate coordinate = new HexCoordinate(0, 0); 
+        Hex desert = new Hex(TerrainType.DESERTS, 0, coordinate);
         desert.setRobber(false);
         assertTrue(rules.canMoveRobberTo(desert));
     }
