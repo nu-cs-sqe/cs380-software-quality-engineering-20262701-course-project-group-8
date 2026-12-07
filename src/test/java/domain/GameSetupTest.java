@@ -372,6 +372,54 @@ public class GameSetupTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC118
+    @Test
+    public void legalSetupRoads_edgeAlreadyOccupied_excludesOccupiedEdge() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        Vertex site = vertex(0);
+
+        Edge occupiedRoad = new Edge(site, vertex(1));
+        Edge availableRoad = new Edge(site, vertex(2));
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(site));
+
+        expect(board.getAdjacentVertices(site))
+            .andStubReturn(List.of());
+
+        expect(board.getEdges())
+            .andStubReturn(List.of(occupiedRoad, availableRoad));
+
+        stubSetupPlayer(alice);
+        stubSetupPlayer(cara);
+
+        expect(bob.getSettlementLocations())
+            .andStubReturn(List.of());
+
+        expect(bob.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(bob.getRoadLocations())
+            .andStubReturn(List.of(occupiedRoad));
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.placeSettlement(site);
+
+        assertEquals(List.of(availableRoad), game.legalSetupRoads());
+
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static void stubSetupPlayer(Player player) {
         List<Vertex> settlements = new ArrayList<>();
         List<Edge> roads = new ArrayList<>();

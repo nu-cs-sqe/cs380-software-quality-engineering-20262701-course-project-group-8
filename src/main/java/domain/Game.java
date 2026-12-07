@@ -142,11 +142,13 @@ public final class Game {
 
     public List<Edge> legalSetupRoads() {
         List<Edge> sites = new ArrayList<>();
+
         for (Edge edge : board.getEdges()) {
-            if (touches(edge, pendingSettlement)) {
+            if (touches(edge, pendingSettlement) && !roadTaken(edge)) {
                 sites.add(edge);
             }
         }
+
         return sites;
     }
 
@@ -497,6 +499,7 @@ public final class Game {
         player.addRoad(edge);
     }
 
+
     public void buildSettlement(Vertex vertex) {
         validatePlayingPhase();
 
@@ -517,6 +520,7 @@ public final class Game {
         player.addIntersection(vertex, Building.SETTLEMENT);
         player.addVictoryPoints(1);
     }
+
 
     private boolean blockedByOpponentBuilding(
             Player player, Vertex vertex) {
@@ -602,5 +606,4 @@ public final class Game {
 
         this.phase = GamePhase.PLAYING;
     }
-
 }

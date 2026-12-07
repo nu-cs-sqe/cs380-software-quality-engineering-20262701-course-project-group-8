@@ -549,6 +549,14 @@ public class GameTest {
         expect(alice.getRoadCount()).andStubReturn(0);
         alice.addIntersection(site, Building.SETTLEMENT);
         alice.addVictoryPoints(1);
+        expect(alice.getRoadLocations())
+            .andStubReturn(List.of());
+
+        expect(bob.getRoadLocations())
+            .andStubReturn(List.of());
+
+        expect(cara.getRoadLocations())
+            .andStubReturn(List.of());
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(List.of(alice, bob, cara), board, bank);
