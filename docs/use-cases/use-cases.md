@@ -5,11 +5,11 @@
 | UC-01 | Start New Catan Game | Implemented in console game loop |
 | UC-02 | Select Language | Implemented in console game loop |
 | UC-03 | Place Initial Settlements and Roads | Implemented |
-| UC-04 | Roll Dice and Collect Resources | Partial: production is implemented; a roll of 7 does not start the robber flow |
+| UC-04 | Roll Dice and Collect Resources | Implemented in the console game loop |
 | UC-05 | Build Road | Implemented in the console game loop; Longest Road is not awarded |
 | UC-06 | Build Settlement | Implemented in the console game loop |
 | UC-07 | Upgrade Settlement to City | Implemented in the console game loop |
-| UC-08 | Handle a Roll of Seven and Move Robber | Partial: domain helpers only |
+| UC-08 | Handle a Roll of Seven and Move Robber | Implemented in the console game loop |
 | UC-09 | Trade Resources | Partial: player trade and 4:1 bank trade are in the console; no acceptance step and no harbors |
 | UC-10 | Buy Development Card | Domain implementation only |
 | UC-11 | Play Development Card | Partial: domain implementation only |
@@ -159,7 +159,7 @@ Acceptance Criteria:
   - 3.b Desert and robber-occupied hexes produce no resources.
   - 4.a Apply the bank shortage rule for the affected resource.
 - Postconditions: Eligible players' hands and bank balances reflect the distribution.
-- Implementation Notes: `GameLoop.playTurn` announces the current player, rolls two dice, displays the total, calls `Game.distributeResources`, prints the hand, and then opens the turn menu. Distribution pays lumber, brick, ore, grain, and wool. Desert hexes and robber-blocked hexes pay nothing. A settlement receives 1 card and a city receives 2. If the bank cannot cover every claim for one resource, nobody receives it, unless there is a single claimant, who receives whatever remains. A roll of 7 pays nothing and does not start UC-08.
+- Implementation Notes: `GameLoop.playTurn` announces the current player, rolls two dice, displays the total, calls `Game.distributeResources`, prints the hand, and then opens the turn menu. Distribution pays lumber, brick, ore, grain, and wool. Desert hexes and robber-blocked hexes pay nothing. A settlement receives 1 card and a city receives 2. If the bank cannot cover every claim for one resource, nobody receives it, unless there is a single claimant, who receives whatever remains. A roll of 7 pays nothing and starts UC-08 before the turn menu. The prompts are `robber.discard`, `robber.hex`, and `robber.steal` in the selected language.
 - Related tests: `DiceTest`, `GameTest`, `GameLoopTest`, `HexTest`, `BoardTest`, `BankTest`.
 
 # User Story: Expand the Player's Position
@@ -259,8 +259,8 @@ Acceptance Criteria:
   - 3.a Target is outside the board or already contains the robber: request another hex.
   - 5.a No eligible opponent has resources: skip stealing.
 - Postconditions: Required resources are discarded, the robber occupies its new hex, and any valid theft is resolved.
-- Implementation Notes: `GameRules.getDiscardCount`, `Board.moveRobber`, `Hex.producesResource`, and `ResourceHand.removeRandom` support individual steps. The integrated discard, victim-selection, theft, and console flows are not implemented.
-- Related tests: `GameRulesTest`, `BoardTest`, `HexTest`, `ResourceHandTest`.
+- Implementation Notes: On a roll of 7, `GameLoop` discards before moving the robber. A hand of 7 or fewer is not prompted. A larger hand discards half its cards, rounded down, one held resource at a time, and each card returns to the bank. A resource the player does not hold prints `setup.invalid` and does not count. The current player then chooses a hex other than the robber's current hex. Opponents with a building on the new hex and at least one card are listed; an empty list skips theft. The stolen card is chosen with the loop's `Random` in `ResourceType` order. Prompts use `robber.discard`, `robber.hex`, and `robber.steal`.
+- Related tests: `GameLoopTest`, `GameRulesTest`, `BoardTest`, `HexTest`, `ResourceHandTest`.
 
 # User Story: Trade Resources
 

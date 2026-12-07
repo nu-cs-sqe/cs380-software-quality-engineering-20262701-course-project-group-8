@@ -923,7 +923,7 @@ public class GameLoopTest {
             game.getBank().getResourceCount(ResourceType.LUMBER));
         assertEquals(0, b.getResourceCount(ResourceType.LUMBER));
         assertEquals(0, c.getResourceCount(ResourceType.LUMBER));
-        assertEquals(4, countOccurrences(output, "Choose a resource:"));
+        assertEquals(4, countOccurrences(output, "Discard a card:"));
     }
 
     // TC77

@@ -260,8 +260,17 @@ public final class GameLoop {
     }
 
     private ResourceType readResource(Messages messages) {
-        ResourceType[] types = ResourceType.values();
         out.println(messages.get("trade.resource"));
+        return readListedResource(messages);
+    }
+
+    private ResourceType readDiscard(Messages messages) {
+        out.println(messages.get("robber.discard"));
+        return readListedResource(messages);
+    }
+
+    private ResourceType readListedResource(Messages messages) {
+        ResourceType[] types = ResourceType.values();
         for (int i = 0; i < types.length; i++) {
             printOption(messages, i + 1, types[i].toString());
         }
@@ -270,15 +279,26 @@ public final class GameLoop {
 
     private void resolveRobber(Game game, Messages messages) {
         discardExtraCards(game, messages);
+        Hex chosen = chooseRobberHex(game, messages);
+        stealFromNeighbor(game, messages, chosen);
+    }
+
+    private Hex chooseRobberHex(Game game, Messages messages) {
         List<Hex> sites = new ArrayList<>();
         for (Hex hex : game.getBoard().getHexes()) {
             if (!hex.hasRobber()) {
                 sites.add(hex);
             }
         }
+        out.println(messages.format("robber.hex", game.getCurrentPlayer().getName()));
+        for (int i = 0; i < sites.size(); i++) {
+            Hex hex = sites.get(i);
+            printOption(messages, i + 1,
+                hex.getTerrainType() + " " + hex.getNumberDisc());
+        }
         Hex chosen = sites.get(readListedChoice(messages, sites.size()) - 1);
         game.getBoard().moveRobber(chosen);
-        stealFromNeighbor(game, messages, chosen);
+        return chosen;
     }
 
     private void stealFromNeighbor(Game game, Messages messages, Hex hex) {
@@ -292,6 +312,10 @@ public final class GameLoop {
         }
         if (victims.isEmpty()) {
             return;
+        }
+        out.println(messages.format("robber.steal", current.getName()));
+        for (int i = 0; i < victims.size(); i++) {
+            printOption(messages, i + 1, victims.get(i).getName());
         }
         Player victim = victims.get(readListedChoice(messages, victims.size()) - 1);
         ResourceType stolen = cardAt(victim, random.nextInt(cardCount(victim)));
@@ -325,7 +349,7 @@ public final class GameLoop {
             int discards = rules.getDiscardCount(cardCount(player));
             int discarded = 0;
             while (discarded < discards) {
-                ResourceType type = readResource(messages);
+                ResourceType type = readDiscard(messages);
                 if (player.getResourceCount(type) < 1) {
                     out.println(messages.get(INVALID_CHOICE));
                 } else {
