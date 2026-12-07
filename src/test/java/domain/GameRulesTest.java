@@ -487,4 +487,21 @@ public class GameRulesTest {
         assertThrows(NullPointerException.class,
             () -> GameRules.costOf(null));
     }
+
+    // TC 54
+    @Test
+    public void costOf_modifyReturnedMap_throwsUnsupportedOperationException() {
+        Map<ResourceType, Integer> cost =
+            GameRules.costOf(PurchaseType.ROAD);
+
+        assertThrows(UnsupportedOperationException.class,
+            () -> cost.put(ResourceType.BRICK, 5));
+
+        Map<ResourceType, Integer> expected = Map.of(
+            ResourceType.BRICK, 1,
+            ResourceType.LUMBER, 1
+        );
+
+        assertEquals(expected, GameRules.costOf(PurchaseType.ROAD));
+    }
 }

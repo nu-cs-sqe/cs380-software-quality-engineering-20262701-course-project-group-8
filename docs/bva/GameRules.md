@@ -228,4 +228,4 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 | Test Case 51 | `costOf(CITY)` | Map containing 3 ORE and 2 GRAIN | :white_check_mark: |
 | Test Case 52 | `costOf(DEVELOPMENT_CARD)` | Map containing 1 ORE, 1 WOOL, and 1 GRAIN | :white_check_mark: |
 | Test Case 53 | `costOf(null)` | `NullPointerException` | :white_check_mark: |
-| Test Case 54 | Caller attempts to modify returned cost map | `UnsupportedOperationException`; original cost remains unchanged | :x: |
+| Test Case 54 | Caller attempts to modify returned cost map | `UnsupportedOperationException`; original cost remains unchanged | :white_check_mark: |
