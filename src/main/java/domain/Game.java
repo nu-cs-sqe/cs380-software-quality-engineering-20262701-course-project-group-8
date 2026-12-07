@@ -244,11 +244,17 @@ public final class Game {
 
     private boolean occupied(Vertex vertex) {
         for (Player player : players) {
-            if (player.getSettlementLocations().contains(vertex)) {
+            if (hasBuildingAt(player, vertex)) {
                 return true;
             }
         }
+
         return false;
+    }
+
+    private static boolean hasBuildingAt(Player player, Vertex vertex) {
+        return player.getSettlementLocations().contains(vertex)
+            || player.getCityLocations().contains(vertex);
     }
 
     private static boolean touches(Edge edge, Vertex vertex) {
@@ -469,12 +475,10 @@ public final class Game {
     }
 
     private boolean blockedByOpponentBuilding(
-        Player player, Vertex vertex) {
+            Player player, Vertex vertex) {
 
         for (Player opponent : players) {
-            if (opponent != player
-                    && (opponent.getSettlementLocations().contains(vertex)
-                    || opponent.getCityLocations().contains(vertex))) {
+            if (opponent != player && hasBuildingAt(opponent, vertex)) {
                 return true;
             }
         }

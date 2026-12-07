@@ -389,3 +389,10 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 97 | Road extension is blocked by an opponent's settlement | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
 | Test Case 98 | Road extension is blocked by an opponent's city | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
 | Test Case 99 | One endpoint is blocked by an opponent's building, but the other endpoint provides a valid connection | Road is built successfully | :white_check_mark: |
+
+### Method under test: `buildSettlement(Vertex vertex)` city occupancy and distance rule
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 100 | Player attempts to build a settlement on a vertex occupied by an opponent's city | IllegalArgumentException; buildings, resources, bank resources, and victory points remain unchanged | :white_check_mark: |
+| Test Case 101 | Player attempts to build a settlement adjacent to an existing city | IllegalArgumentException; buildings, resources, bank resources, and victory points remain unchanged | :x: |

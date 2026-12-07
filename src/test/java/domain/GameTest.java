@@ -1409,7 +1409,7 @@ public class GameTest {
         expect(board.getVerticesAt(rolled))
             .andReturn(List.of(site));
 
-        stubLocations(alice, List.of());
+        stubLocations(alice, List.of(), List.of(site));
         stubLocations(bob, List.of());
         stubLocations(cara, List.of());
 
@@ -1450,7 +1450,7 @@ public class GameTest {
 
         Vertex site = vertex(0);
 
-        stubLocations(alice, List.of());
+        stubLocations(alice, List.of(), List.of(site));
         stubLocations(bob, List.of());
         stubLocations(cara, List.of());
 
@@ -1529,7 +1529,7 @@ public class GameTest {
         expect(board.getVerticesAt(rolled))
             .andReturn(List.of(citySite, settlementSite));
 
-        stubLocations(alice, List.of());
+        stubLocations(alice, List.of(), List.of(citySite));
         stubLocations(bob, List.of(settlementSite));
         stubLocations(cara, List.of());
 
@@ -2741,6 +2741,69 @@ public class GameTest {
 
         verify(board);
     }
+
+    // TC100
+    @Test
+    public void buildSettlement_vertexOccupiedByCity_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex start = vertex(0);
+        Vertex target = vertex(1);
+
+        alice.addRoad(new Edge(start, target));
+
+        bob.addIntersection(target, Building.CITY);
+        bob.addVictoryPoints(2);
+
+        List<ResourceType> resources = List.of(
+            ResourceType.BRICK,
+            ResourceType.LUMBER,
+            ResourceType.WOOL,
+            ResourceType.GRAIN
+        );
+
+        for (ResourceType type : resources) {
+            bank.giveResource(type, 1);
+            alice.addResource(type, 1);
+        }
+
+        expect(board.getAdjacentVertices(start))
+            .andStubReturn(List.of(target));
+
+        expect(board.getAdjacentVertices(target))
+            .andStubReturn(List.of(start));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildSettlement(target));
+
+        assertFalse(game.legalSettlements().contains(target));
+
+        assertEquals(0, alice.getSettlementCount());
+        assertEquals(0, alice.getVictoryPoints());
+
+        assertEquals(1, bob.getCityCount());
+        assertEquals(2, bob.getVictoryPoints());
+        assertTrue(bob.getCityLocations().contains(target));
+
+        for (ResourceType type : resources) {
+            assertEquals(1, alice.getResourceCount(type));
+            assertEquals(18, bank.getResourceCount(type));
+        }
+
+        verify(board);
+    }
             
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {
@@ -2791,12 +2854,24 @@ public class GameTest {
     }
 
     private static void stubLocations(Player player, List<Vertex> owned) {
-        expect(player.getSettlementLocations()).andStubReturn(owned);
+        stubLocations(player, owned, List.of());
     }
 
-    private static void stubPlayingPieces(Player player, List<Vertex> settlements, List<Edge> roads) {
+    private static void stubLocations(Player player,
+            List<Vertex> settlements, List<Vertex> cities) {
+
+        expect(player.getSettlementLocations())
+            .andStubReturn(settlements);
+
+        expect(player.getCityLocations())
+            .andStubReturn(cities);
+    }
+
+    private static void stubPlayingPieces(
+            Player player, List<Vertex> settlements, List<Edge> roads) {
+
         stubLocations(player, settlements);
-        expect(player.getCityLocations()).andStubReturn(List.of());
+
         expect(player.getRoadLocations()).andStubReturn(roads);
     }
 
@@ -2934,9 +3009,6 @@ public class GameTest {
 
     private static void stubRoadBuilder(Player player, List<Edge> built) {
         stubLocations(player, List.of());
-
-        expect(player.getCityLocations())
-            .andStubReturn(List.of());
 
         expect(player.getRoadLocations())
             .andStubAnswer(() -> List.copyOf(built));
