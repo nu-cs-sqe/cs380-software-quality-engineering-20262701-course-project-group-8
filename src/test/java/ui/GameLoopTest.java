@@ -1004,6 +1004,28 @@ public class GameLoopTest {
         }
     }
 
+    // TC82
+    @Test
+    public void playTurn_stealFromSecondNeighbor_takesWoolFromC() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        Game game = playingGame(a, b, c);
+        Hex chosen = firstOpenHex(game);
+        List<Vertex> vertices = game.getBoard().getVerticesAt(chosen);
+        b.addIntersection(vertices.get(0), Building.SETTLEMENT);
+        c.addIntersection(vertices.get(1), Building.SETTLEMENT);
+        b.addResource(ResourceType.WOOL, 1);
+        c.addResource(ResourceType.WOOL, 1);
+        GameLoop loop = loopWithInput("1\n2\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, c.getResourceCount(ResourceType.WOOL));
+    }
+
     private static Hex firstOpenHex(Game game) {
         for (Hex hex : game.getBoard().getHexes()) {
             if (!hex.hasRobber()) {
