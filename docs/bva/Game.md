@@ -225,7 +225,7 @@ public final class Game {
 |---|---|---|---|
 | Test Case 20 | Game has not started | `IllegalStateException` is thrown |:white_check_mark:|
 | Test Case 21 | Game is in `SETUP` | `IllegalStateException` is thrown |:white_check_mark:|
-| Test Case 22 | Game is in `PLAYING` with 3 players; second player is current | Current player changes to the third player | :x: |
+| Test Case 22 | Game is in `PLAYING` with 3 players; second player is current | Current player changes to the third player | :white_check_mark: |
 | Test Case 23 | Game is in `PLAYING` with 3 players; last player is current | Current player wraps around to the first player | :white_check_mark: |
 | Test Case 24 | Game is in `PLAYING` with 3 players; first player is current | Current player changes to the second player |:white_check_mark:|
 | Test Case 25 | Game is in `PLAYING` with 4 players; second player is current | Current player changes to the third player |:white_check_mark:|
