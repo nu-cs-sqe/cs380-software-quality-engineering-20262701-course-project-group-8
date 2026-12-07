@@ -51,10 +51,10 @@ public final class Game {
 
     private static void validatePlayerCount(List<Player> players) {
         if (players.size() < MIN_PLAYERS) {
-            throw new IllegalArgumentException("Error: Game must have at least 3 players");
+            throw new IllegalArgumentException("Error: Game must have at least " + MIN_PLAYERS + " players");
         }
         if (players.size() > MAX_PLAYERS) {
-            throw new IllegalArgumentException("Error: Game cannot have more than 4 players");
+            throw new IllegalArgumentException("Error: Game cannot have more than " + MAX_PLAYERS + " players");
         }
     }
 

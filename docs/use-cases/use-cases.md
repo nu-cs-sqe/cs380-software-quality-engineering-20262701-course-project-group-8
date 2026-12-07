@@ -2,9 +2,9 @@
 
 | ID | Use Case | Implementation Status |
 |---|---|---|
-| UC-01 | Start New Catan Game | Partial: console registration and board generation implemented; initial placement is not integrated |
+| UC-01 | Start New Catan Game | Implemented in console game loop |
 | UC-02 | Select Language | Implemented in console game loop |
-| UC-03 | Place Initial Settlements and Roads | Partial: domain implementation only |
+| UC-03 | Place Initial Settlements and Roads | Implemented |
 | UC-04 | Roll Dice and Collect Resources | Partial: console dice roll; limited domain resource distribution |
 | UC-05 | Build Road | Partial: domain implementation only |
 | UC-06 | Build Settlement | Partial: domain implementation only |
@@ -60,11 +60,12 @@ Acceptance Criteria:
   - Each player has two settlements and two roads, two victory points, and the appropriate starting resources after successful setup.
 - Implementation Notes:
   - `GameLoop.readPlayers` validates 3–4 players, trims names, and assigns colors in enumeration order (red, blue, orange, white).
-  - `Game` currently accepts 2–4 players directly, inconsistent with the 3–4 player requirement.
-  - Player order is currently registration order, not randomized.
-  - `GameLoop.run` calls `completeSetup()` immediately after `startGame()`; initial placement is bypassed. `Game.completeSetup()` does not verify that placements are finished.
-  - `Main.java` is empty on the reviewed branch; a standalone application entry point is not yet present.
-- Related tests: `GameLoopTest`, `GameTest`, `BoardTest`, `BankTest`.
+  - `Game` validates that the number of players is between 3 and 4.
+  - `GameLoop.run()` randomizes the initial player order before constructing the game.
+  - `GameLoop.run()` invokes `runSetup()` after `startGame()` and before `completeSetup()`.
+  - `Game.completeSetup()` rejects attempts to enter `PLAYING` before both setup rounds are finished.
+  - `ui.Main.main()` initializes and launches the console game loop.
+- Related tests: `GameLoopTest`, `GameTest`, `GameSetupTest`, `BoardTest`, `BankTest`.
 
 # User Story: Configure the Game Language
 
@@ -118,10 +119,19 @@ Acceptance Criteria:
   8. After both rounds, the system enters `PLAYING`.
 - Alternate Flows:
   - 2.a Invalid, occupied, or adjacent-to-building vertex: reject and request another selection.
+  - 2.b Another settlement is attempted before the required road, or after both setup rounds are complete: reject the placement.
   - 6.a Road selected before a settlement, outside the board, already occupied, or not touching the new settlement: reject and request a legal edge.
+  - 8.a If any required setup placement remains, reject completion and keep the game in `SETUP`.
 - Postconditions: Every player has exactly two settlements, two roads, two victory points, and starting resources; normal turns may begin.
-- Implementation Notes: `Game` provides setup order, settlement distance checking, connected-road placement, and completion tracking. The console does not invoke those placement methods. `Game.resourceOf` currently maps only forests to lumber, and guards for repeated settlement placement, occupied roads, and premature setup completion are incomplete.
-- Related tests: `GameTest`, `BoardTest`, `PlayerTest`, `IntersectionsTest`.
+- Implementation Notes:
+  - `Game` manages two setup rounds in forward and reverse player order.
+  - `Game.placeSettlement()` validates the setup phase, placement completion, placement sequencing, board membership, occupancy, and the distance rule.
+  - `Game.placeRoad()` requires a pending settlement and validates board membership, connectivity to that settlement, and road occupancy.
+  - `Game.legalSetupSettlements()` and `Game.legalSetupRoads()` filter available placements by phase, setup completion, and the required piece type; road options also exclude occupied edges.
+  - Setup placements are free. Each settlement grants one victory point. Only the second settlement grants one resource per adjacent productive hex, transferred from the bank. Desert hexes grant nothing.
+  - `Game.completeSetup()` rejects premature completion and transitions to `PLAYING` only after both rounds have finished.
+  - `GameLoop.runSetup()` presents numbered legal placement options, processes player selections, and completes both rounds before normal turns begin.
+- Related tests: `GameTest`, `GameSetupTest`, `GameLoopTest`, `BoardTest`, `PlayerTest`, `IntersectionsTest`.
 
 # User Story: Collect Resources During Gameplay
 
