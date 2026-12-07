@@ -34,7 +34,7 @@ public final class Game {
 }
 ```
 
-- `Game(List<Player> players)` initializes a new game with the supplied players. The player list must not be `null` and must contain a valid number of players. A game requires 3–4 players, using the bounds in `GameRules`. Invalid player counts throw `IllegalArgumentException`; a `null` list throws `NullPointerException`.
+- `Game(List<Player> players)` initializes a new game with the supplied players. The player list must not be `null` and must contain a valid number of players. A game requires 3–4 players, using the player-count bounds in `Game`. Invalid player counts throw `IllegalArgumentException`; a `null` list throws `NullPointerException`.
 - `startGame()` starts the game. It can only be called when the game has not started. It transitions the game into `SETUP`, with the first player assigned as the setup player. The first normal turn begins after `completeSetup()`.
 - `getPhase()` returns the current game phase. The possible phases are `NOT_STARTED`, `SETUP`, `PLAYING`, and `FINISHED`.
 - `getCurrentPlayer()` returns the player whose turn it currently is. Returns `null` in `NOT_STARTED` and `SETUP`, the current player in `PLAYING`, and the winner in `FINISHED`.
@@ -42,9 +42,12 @@ public final class Game {
 - `endGame(Player winner)` ends the game and records the winning player. The winner must belong to the game. The game must be in `PLAYING`. An external winner throws `IllegalArgumentException`; a null winner throws `NullPointerException` with the current immutable player-list implementation. The score and current-turn winner restrictions are not yet enforced by `Game.endGame`.
 - `getWinner()` returns the winning player after the game ends. Before the game ends, it returns `null`.
 - `GamePhase` is an enum representing the lifecycle of the game: `NOT_STARTED`, `SETUP`, `PLAYING`, and `FINISHED`.
-- `completeSetup()` transitions between `GamePhase`. The console places every starting piece before it calls this. The method itself still moves `SETUP` to `PLAYING` so the lifecycle tests can enter play without a full placement.
+- `completeSetup()` transitions from `SETUP` to `PLAYING` only when both setup rounds have finished. It throws `IllegalStateException` in every other state, including incomplete setup. The console completes the required placements first.
 - During `SETUP`, `getCurrentPlayer()` stays `null`. `getSetupPlayer()` is the player who places next. Turn order is the order of the player list: the first round walks that list, and the second round walks it in reverse. `GameLoop` shuffles the list before it builds the game.
-- The intended setup sequence is one settlement and then one road touching that settlement. Settlement placement checks board membership and rejects occupied or adjacent-to-building vertices. Setup still lacks complete guards against repeated settlement placement, occupied or off-board roads, and extra placements after two rounds. The second settlement pays one resource for each adjacent non-desert hex. Each settlement is worth 1 victory point.
+- `isSetupFinished()` returns `true` only when the phase is `SETUP` and both setup rounds are finished.
+- `placeSettlement(Vertex vertex)` requires an unfinished setup round with no pending road. It checks board membership and rejects occupied or adjacent-to-building vertices. It records a free settlement, adds 1 victory point, and requires a road before the next settlement. Only the second settlement grants one resource per adjacent productive hex from the bank; desert grants nothing.
+- `placeRoad(Edge edge)` requires a pending settlement, a valid board edge touching that settlement, and an unoccupied edge. It records a free road and advances setup to the next player or round. Invalid placement state throws `IllegalStateException`; invalid locations throw `IllegalArgumentException`.
+- `legalSetupSettlements()` returns legal settlement vertices only during unfinished setup when no road is pending. `legalSetupRoads()` returns unoccupied edges touching the pending settlement only during unfinished setup when a road is pending. Both return empty lists outside `SETUP` and after both rounds finish.
 - `distributeResources(int)` pays 1 resource per settlement and 2 per city adjacent to matching productive hexes, excluding desert and robber-blocked hexes. A roll of 7 pays nothing; robber resolution is not yet integrated. If the bank cannot meet total demand for a resource, no player receives it unless there is only one claimant, who receives the remaining stock.
 - `legalRoads()` lists unoccupied board edges connected to the current player's settlement, city, or existing road endpoint. An opponent's settlement or city blocks extension through that vertex, but another valid endpoint may still permit construction. When no edge qualifies it returns an empty list.
 - `legalSettlements()` lists distinct board vertices connected to the current player's roads that are unoccupied and not adjacent to any settlement or city. When no vertex qualifies it returns an empty list.
@@ -117,7 +120,40 @@ public final class Game {
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | current game phase | Enum | `NOT_STARTED`, `SETUP`, `PLAYING`, `FINISHED` |
-| Output | updated game phase | Enum | `PLAYING`, unchanged phase when exception is thrown |
+| Input | completed setup rounds | Interval | 0, 1, 2 |
+| Input | required placements remaining | Boolean | true, false |
+| Output | updated game phase or exception | Cases | `PLAYING` only after both rounds; `IllegalStateException` and unchanged phase otherwise |
+
+### Method: `placeSettlement(Vertex vertex)`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | current game phase | Enum | `NOT_STARTED`, `SETUP`, `PLAYING`, `FINISHED` |
+| Input | setup completion | Boolean | incomplete, complete |
+| Input | pending road | Boolean | false, true |
+| Input | vertex | Pointer / cases | null, outside board, unoccupied, occupied, adjacent to building |
+| Input | setup round | Cases | first, second |
+| Output | placement and resources or exception | Cases | settlement and 1 victory point; second-round starting resources; `IllegalStateException`, `IllegalArgumentException` |
+
+### Method: `placeRoad(Edge edge)`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | pending settlement | Boolean | false, true |
+| Input | edge | Pointer / cases | null, outside board, on board |
+| Input | touches pending settlement | Boolean | false, true |
+| Input | edge occupied | Boolean | false, true |
+| Output | placement or exception | Cases | road recorded and setup advances; `IllegalStateException`, `IllegalArgumentException` |
+
+### Method: `legalSetupSettlements()` and `legalSetupRoads()`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | current game phase | Enum | `NOT_STARTED`, `SETUP`, `PLAYING`, `FINISHED` |
+| Input | setup completion | Boolean | incomplete, complete |
+| Input | pending road | Boolean | false, true |
+| Input | qualifying board locations | Collection | none, one, multiple |
+| Output | legal setup placements | Collection | empty list, one or more legal vertices or edges |
 
 ### Method: `legalRoads()`
 
@@ -263,7 +299,7 @@ public final class Game {
 
 ### Method under test: setup placement
 
-Covered by `GameTest`; fixtures use seeded boards or mocked boards depending on the test.
+Covered by `GameTest` and `GameSetupTest`; fixtures use seeded boards or mocked boards depending on the test. Tests unrelated to setup may initialize the playing phase using the test-only `GameTestFixtures.completeSetupForTest()` helper.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
@@ -274,7 +310,7 @@ Covered by `GameTest`; fixtures use seeded boards or mocked boards depending on 
 | Test Case 46 | Road that does not touch the settlement just placed | `IllegalArgumentException`; that player still has 0 roads |:white_check_mark:|
 | Test Case 47 | Three players place the first round, then the first player of the reverse round places a second settlement | First-round placements add no resources and 1 victory point. The next setup player is the last player. The second settlement adds one resource per adjacent non-desert hex |:white_check_mark:|
 | Test Case 48 | Setup runs until `isSetupFinished` | Each player has 2 settlements, 2 roads, 0 cities, and 2 victory points |:white_check_mark:|
-| Test Case 49 | One settlement is on a numbered hex, then `completeSetup`, then that number is distributed, then 7 is distributed | The owner gains one resource per producing hex on that corner. The roll of 7 adds nothing |:white_check_mark:|
+| Test Case 49 | One settlement is on a numbered hex, then the test fixture initializes `PLAYING`; that number is distributed, then 7 is distributed | The owner gains one resource per producing hex on that corner. The roll of 7 adds nothing |:white_check_mark:|
 | Test Case 50 | During play, the current player pays for two roads, a connected settlement, and a city upgrade | Roads, settlement, and city are recorded and victory points increase. The hand is empty after the city |:white_check_mark:|
 | Test Case 51 | During play, `buildRoad` when the player has no resources | `IllegalStateException`; the road count stays 1 |:white_check_mark:|
 
@@ -435,6 +471,8 @@ The following board membership and phase-validation cases (TC102–111) are in `
 | Test Case 110 | Player attempts to build a road in SETUP | IllegalStateException; game state remains unchanged | :white_check_mark: |
 | Test Case 111 | Player attempts to build a road in FINISHED | IllegalStateException; game state remains unchanged | :white_check_mark: |
 
+The following setup validation and integration cases (TC112–121), along with TC39, are implemented in `GameSetupTest.java`.
+
 ### Method under test: `placeSettlement(Vertex vertex)` setup sequencing
 
 | | State of the System | Expected output | Implemented? |
@@ -487,7 +525,9 @@ The following board membership and phase-validation cases (TC102–111) are in `
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 120 | Both setup rounds are finished or game is outside the SETUP phase | Both legal setup placement methods return empty lists | :white_check_mark: |
+| Test Case 120 | Both setup rounds are finished while in `SETUP`, then the game transitions to `PLAYING` | Both legal setup placement methods return empty lists in both states | :white_check_mark: |
+
+Additional phase coverage: the implementation also returns empty lists in `NOT_STARTED` and `FINISHED`; TC120 does not directly assert these two states.
 
 ### Method under test: Complete setup integration
 
