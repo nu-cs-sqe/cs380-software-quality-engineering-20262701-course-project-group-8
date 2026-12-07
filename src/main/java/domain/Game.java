@@ -131,12 +131,18 @@ public final class Game {
     }
 
     public List<Vertex> legalSetupSettlements() {
+        if (awaitingRoad) {
+            return List.of();
+        }
+
         List<Vertex> sites = new ArrayList<>();
+
         for (Vertex vertex : board.getVertices()) {
             if (!tooClose(vertex)) {
                 sites.add(vertex);
             }
         }
+
         return sites;
     }
 

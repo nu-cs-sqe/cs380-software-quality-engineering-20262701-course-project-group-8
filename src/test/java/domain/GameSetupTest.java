@@ -420,6 +420,57 @@ public class GameSetupTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC119
+    @Test
+    public void legalSetupSettlements_awaitingRoad_returnsEmptyList() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        List<Player> players = List.of(alice, bob, cara);
+
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        Vertex first = vertex(0);
+        Vertex second = vertex(4);
+        Edge road = new Edge(first, vertex(1));
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(first, second));
+
+        expect(board.getAdjacentVertices(isA(Vertex.class)))
+            .andStubReturn(List.of());
+
+        expect(board.getEdges())
+            .andStubReturn(List.of(road));
+
+        for (Player player : players) {
+            stubSetupPlayer(player);
+        }
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(players, board, bank);
+
+        assertEquals(List.of(first, second),
+            game.legalSetupSettlements());
+
+        game.placeSettlement(first);
+
+        assertTrue(game.legalSetupSettlements().isEmpty());
+        assertEquals(List.of(road), game.legalSetupRoads());
+
+        game.placeRoad(road);
+
+        assertSame(bob, game.getSetupPlayer());
+
+        assertEquals(List.of(second),
+            game.legalSetupSettlements());
+
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static void stubSetupPlayer(Player player) {
         List<Vertex> settlements = new ArrayList<>();
         List<Edge> roads = new ArrayList<>();

@@ -476,3 +476,9 @@ The following board membership and phase-validation cases (TC102–111) are in `
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 118 | Two board edges touch the newly placed settlement; one edge is occupied by another player's road | Returns only the unoccupied edge | :white_check_mark: |
+
+### Method under test: `legalSetupSettlements()` placement sequencing
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 119 | Current setup player has placed a settlement but has not placed the required road; another unoccupied vertex exists | Returns an empty list | :white_check_mark: |
