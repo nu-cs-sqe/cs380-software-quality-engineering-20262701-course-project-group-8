@@ -332,6 +332,27 @@ public final class Game {
         bank.giveResource(type, amount);
         player.addResource(type, amount);
     }
+
+    private void validatePurchase(Player player, PurchaseType type) {
+        for (Map.Entry<ResourceType, Integer> cost
+                : GameRules.costOf(type).entrySet()) {
+
+            if (player.getResourceCount(cost.getKey()) < cost.getValue()) {
+                throw new IllegalStateException(
+                    "Error: Player cannot afford " + type);
+            }
+        }
+    }
+
+    private void payForPurchase(Player player, PurchaseType type) {
+        validatePurchase(player, type);
+
+        for (Map.Entry<ResourceType, Integer> cost
+                : GameRules.costOf(type).entrySet()) {
+
+            pay(player, cost.getKey(), cost.getValue());
+        }
+    }
         
     private int productionAmount(Player player, Vertex vertex) {
         if (player.getSettlementLocations().contains(vertex)) {
@@ -396,11 +417,14 @@ public final class Game {
 
     public void buildRoad(Edge edge) {
         if (!legalRoads().contains(edge)) {
-            throw new IllegalArgumentException("Error: Road must connect to your own pieces");
+            throw new IllegalArgumentException(
+                "Error: Road must connect to your own pieces");
         }
+
         Player player = getCurrentPlayer();
-        pay(player, ResourceType.BRICK, 1);
-        pay(player, ResourceType.LUMBER, 1);
+
+        payForPurchase(player, PurchaseType.ROAD);
+
         player.addRoad(edge);
     }
 

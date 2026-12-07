@@ -3,7 +3,9 @@ package domain;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -711,53 +713,81 @@ public class GameTest {
         Player cara = mock(Player.class);
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
+
         Vertex site = vertex(0);
         Vertex far = vertex(3);
+
         Edge firstRoad = new Edge(site, vertex(1));
         Edge second = new Edge(vertex(1), vertex(2));
         Edge third = new Edge(vertex(2), far);
+
         int[] settlements = new int[1];
         int[] roads = new int[1];
         int[] cities = new int[1];
         int[] points = new int[1];
+
         List<Edge> built = new ArrayList<>();
-        stubBoard(board, List.of(site), List.of(firstRoad, second, third), List.of());
+
+        Map<ResourceType, Integer> hand = new HashMap<>(Map.of(
+            ResourceType.BRICK, 3,
+            ResourceType.LUMBER, 3,
+            ResourceType.WOOL, 1,
+            ResourceType.GRAIN, 3,
+            ResourceType.ORE, 3
+        ));
+
+        stubBoard(board, List.of(site),
+            List.of(firstRoad, second, third), List.of());
+
         stubRoadBuilder(alice, built);
         stubIdle(bob, cara);
-        stubPieces(alice, settlements, roads, cities, points);
-        expectPiece(alice, site, Building.SETTLEMENT, settlements, cities, points);
+
+        stubPieces(alice, settlements, roads, cities, points, hand);
+
+        expectPiece(alice, site, Building.SETTLEMENT,
+            settlements, cities, points);
+
         expectAddedRoad(alice, firstRoad, roads, built);
-        expectBuiltRoad(alice, bank, second, roads, built);
-        expectBuiltRoad(alice, bank, third, roads, built);
-        expectPayment(alice, bank, ResourceType.BRICK, 1);
-        expectPayment(alice, bank, ResourceType.LUMBER, 1);
-        expectPayment(alice, bank, ResourceType.WOOL, 1);
-        expectPayment(alice, bank, ResourceType.GRAIN, 1);
-        expectPiece(alice, far, Building.SETTLEMENT, settlements, cities, points);
-        expectPayment(alice, bank, ResourceType.ORE, 3);
-        expectPayment(alice, bank, ResourceType.GRAIN, 2);
-        expectPiece(alice, site, Building.CITY, settlements, cities, points);
+
+        expectBuiltRoad(alice, bank, second, roads, built, hand);
+        expectBuiltRoad(alice, bank, third, roads, built, hand);
+
+        expectPayment(alice, bank, ResourceType.BRICK, 1, hand);
+        expectPayment(alice, bank, ResourceType.LUMBER, 1, hand);
+        expectPayment(alice, bank, ResourceType.WOOL, 1, hand);
+        expectPayment(alice, bank, ResourceType.GRAIN, 1, hand);
+
+        expectPiece(alice, far, Building.SETTLEMENT,
+            settlements, cities, points);
+
+        expectPayment(alice, bank, ResourceType.ORE, 3, hand);
+        expectPayment(alice, bank, ResourceType.GRAIN, 2, hand);
+
+        expectPiece(alice, site, Building.CITY,
+            settlements, cities, points);
+
         replay(alice, bob, cara, board, bank);
 
-        Game game = startedGame(List.of(alice, bob, cara), board, bank);
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
         Vertex settlement = game.legalSetupSettlements().get(0);
+
         game.placeSettlement(settlement);
         game.placeRoad(game.legalSetupRoads().get(0));
         game.completeSetup();
+
         game.buildRoad(second);
         game.buildRoad(third);
         game.buildSettlement(far);
 
-        assertEquals(2, alice.getSettlementCount());
-        assertEquals(3, alice.getRoadCount());
-        assertEquals(2, alice.getVictoryPoints());
+        assertConstructionState(alice, 2, 3, 0, 2);
 
         game.buildCity(settlement);
 
-        assertEquals(1, alice.getSettlementCount());
-        assertEquals(1, alice.getCityCount());
-        assertEquals(3, alice.getVictoryPoints());
+        assertConstructionState(alice, 1, 3, 1, 3);
         assertEquals(0, total(alice));
+
         verify(alice, bob, cara, board, bank);
     }
 
@@ -782,8 +812,6 @@ public class GameTest {
         alice.addIntersection(site, Building.SETTLEMENT);
         alice.addVictoryPoints(1);
         expectAddedRoad(alice, road, roads, built);
-        alice.removeResource(ResourceType.BRICK, 1);
-        expectLastCall().andThrow(new IllegalStateException("Not enough WOOL to remove"));
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(List.of(alice, bob, cara), board, bank);
@@ -1760,6 +1788,47 @@ public class GameTest {
         verify(board);
     }
 
+    // TC82
+    @Test
+    public void buildRoad_hasBrickButNoLumber_leavesResourcesUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Edge road = new Edge(site, vertex(1));
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.BRICK, 1);
+
+        expect(board.getEdges()).andReturn(List.of(road));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildRoad(road));
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(0, alice.getRoadCount());
+
+        verify(board);
+    }
+
 
     private static int count(int[] lumber, int[] grain) {
         ResourceType type = (ResourceType) getCurrentArguments()[0];
@@ -1882,12 +1951,29 @@ public class GameTest {
         return count;
     }
 
-    private static void stubPieces(Player player, int[] settlements, int[] roads, int[] cities, int[] points) {
-        expect(player.getSettlementCount()).andStubAnswer(() -> settlements[0]);
-        expect(player.getRoadCount()).andStubAnswer(() -> roads[0]);
-        expect(player.getCityCount()).andStubAnswer(() -> cities[0]);
-        expect(player.getVictoryPoints()).andStubAnswer(() -> points[0]);
-        expect(player.getResourceCount(isA(ResourceType.class))).andStubReturn(0);
+    private static void stubPieces(Player player,
+        int[] settlements, int[] roads, int[] cities,
+        int[] points, Map<ResourceType, Integer> hand) {
+
+        expect(player.getSettlementCount())
+            .andStubAnswer(() -> settlements[0]);
+
+        expect(player.getRoadCount())
+            .andStubAnswer(() -> roads[0]);
+
+        expect(player.getCityCount())
+            .andStubAnswer(() -> cities[0]);
+
+        expect(player.getVictoryPoints())
+            .andStubAnswer(() -> points[0]);
+
+        expect(player.getResourceCount(isA(ResourceType.class)))
+            .andStubAnswer(() -> {
+                ResourceType type =
+                    (ResourceType) getCurrentArguments()[0];
+
+                return hand.getOrDefault(type, 0);
+            });
     }
 
     private static void expectPiece(Player player, Vertex site, Building building,
@@ -1929,15 +2015,27 @@ public class GameTest {
         });
     }
 
-    private static void expectBuiltRoad(Player player, Bank bank, Edge edge, int[] roads,
-            List<Edge> built) {
-        expectPayment(player, bank, ResourceType.BRICK, 1);
-        expectPayment(player, bank, ResourceType.LUMBER, 1);
+    private static void expectBuiltRoad(Player player, Bank bank,
+        Edge edge, int[] roads, List<Edge> built,
+        Map<ResourceType, Integer> hand) {
+
+        expectPayment(player, bank, ResourceType.BRICK, 1, hand);
+        expectPayment(player, bank, ResourceType.LUMBER, 1, hand);
+
         expectAddedRoad(player, edge, roads, built);
     }
 
-    private static void expectPayment(Player player, Bank bank, ResourceType type, int amount) {
+    private static void expectPayment(Player player, Bank bank,
+            ResourceType type, int amount,
+            Map<ResourceType, Integer> hand) {
+
         player.removeResource(type, amount);
+
+        expectLastCall().andAnswer(() -> {
+            hand.put(type, hand.get(type) - amount);
+            return null;
+        });
+
         bank.receiveResource(type, amount);
     }
 
@@ -1950,5 +2048,14 @@ public class GameTest {
             new HexCoordinate(n, 0),
             new HexCoordinate(n, 1),
             new HexCoordinate(n + 1, 0));
+    }
+
+    private static void assertConstructionState(Player player,
+        int settlements, int roads, int cities, int points) {
+
+        assertEquals(settlements, player.getSettlementCount());
+        assertEquals(roads, player.getRoadCount());
+        assertEquals(cities, player.getCityCount());
+        assertEquals(points, player.getVictoryPoints());
     }
 }
