@@ -10,7 +10,7 @@ import java.util.Random;
 
 public final class Game {
 
-    private static final int MIN_PLAYERS = 2;
+    private static final int MIN_PLAYERS = 3;
     private static final int MAX_PLAYERS = 4;
     private static final int SECOND_SETUP_ROUND = 1;
     private static final int SETUP_ROUNDS = 2;

@@ -56,7 +56,7 @@ public class GameTest {
     // TC3
     @Test
     public void constructor_twoPlayers_createsGame() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
 
         Game game = new Game(players);
 
@@ -95,7 +95,7 @@ public class GameTest {
     // TC7
     @Test
     public void startGame_notStarted_changesPhaseToSetup() {
-        Game game = createGame(2);
+        Game game = createGame(3);
 
         game.startGame();
 
@@ -105,7 +105,7 @@ public class GameTest {
     // TC8
     @Test
     public void startGame_assignsFirstPlayerAsCurrentPlayer() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = new Game(players);
 
         game.startGame();
@@ -116,7 +116,7 @@ public class GameTest {
     // TC9
     @Test
     public void startGame_alreadyInSetup_throwsIllegalStateException() {
-        Game game = createGame(2);
+        Game game = createGame(3);
         game.startGame();
 
         assertThrows(IllegalStateException.class,
@@ -126,7 +126,7 @@ public class GameTest {
     // TC10
     @Test
     public void startGame_alreadyPlaying_throwsIllegalStateException() {
-        Game game = createPlayingGame(createPlayers(2));
+        Game game = createPlayingGame(createPlayers(3));
 
         assertThrows(IllegalStateException.class,
                 game::startGame);
@@ -135,7 +135,7 @@ public class GameTest {
     // TC11
     @Test
     public void startGame_alreadyFinished_throwsIllegalStateException() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
         game.endGame(players.get(0));
 
@@ -146,7 +146,7 @@ public class GameTest {
     // TC12
     @Test
     public void getPhase_newGame_returnsNotStarted() {
-        Game game = createGame(2);
+        Game game = createGame(3);
 
         assertEquals(GamePhase.NOT_STARTED, game.getPhase());
     }
@@ -154,7 +154,7 @@ public class GameTest {
     // TC13
     @Test
     public void getPhase_afterStartGame_returnsSetup() {
-        Game game = createGame(2);
+        Game game = createGame(3);
         game.startGame();
 
         assertEquals(GamePhase.SETUP, game.getPhase());
@@ -163,7 +163,7 @@ public class GameTest {
     // TC14
     @Test
     public void getPhase_afterCompletingSetup_returnsPlaying() {
-        Game game = createGame(2);
+        Game game = createGame(3);
         game.startGame();
 
         game.completeSetup();
@@ -174,7 +174,7 @@ public class GameTest {
     // TC15
     @Test
     public void getPhase_afterEndingGame_returnsFinished() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
 
         game.endGame(players.get(0));
@@ -185,7 +185,7 @@ public class GameTest {
     // TC16
     @Test
     public void getCurrentPlayer_gameNotStarted_returnsNull() {
-        Game game = createGame(2);
+        Game game = createGame(3);
 
         assertNull(game.getCurrentPlayer());
     }
@@ -193,7 +193,7 @@ public class GameTest {
     // TC17
     @Test
     public void getCurrentPlayer_gameStarted_returnsFirstPlayer() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = new Game(players);
 
         game.startGame();
@@ -204,7 +204,7 @@ public class GameTest {
     // TC18
     @Test
     public void getCurrentPlayer_firstPlayersTurn_returnsFirstPlayer() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
     
         assertSame(players.get(0), game.getCurrentPlayer());
@@ -226,7 +226,7 @@ public class GameTest {
     // TC20
     @Test
     public void advanceTurn_gameNotStarted_throwsIllegalStateException() {
-        Game game = createGame(2);
+        Game game = createGame(3);
 
         assertThrows(IllegalStateException.class,
                 game::advanceTurn);
@@ -235,7 +235,7 @@ public class GameTest {
     // TC21
     @Test
     public void advanceTurn_gameInSetup_throwsIllegalStateException() {
-        Game game = createGame(2);
+        Game game = createGame(3);
         game.startGame();
 
         assertThrows(IllegalStateException.class,
@@ -245,7 +245,7 @@ public class GameTest {
     // TC22
     @Test
     public void advanceTurn_twoPlayers_firstPlayerAdvancesToSecond() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
 
         game.advanceTurn();
@@ -255,11 +255,15 @@ public class GameTest {
 
     // TC23
     @Test
-    public void advanceTurn_twoPlayers_lastPlayerWrapsToFirst() {
-        List<Player> players = createPlayers(2);
+    public void advanceTurn_threePlayers_lastPlayerWrapsToFirst() {
+        List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
 
         game.advanceTurn();
+        game.advanceTurn();
+
+        assertSame(players.get(2), game.getCurrentPlayer());
+
         game.advanceTurn();
 
         assertSame(players.get(0), game.getCurrentPlayer());
@@ -305,7 +309,7 @@ public class GameTest {
     // TC27
     @Test
     public void advanceTurn_gameFinished_throwsIllegalStateException() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
         game.endGame(players.get(0));
 
@@ -316,7 +320,7 @@ public class GameTest {
     // TC28
     @Test
     public void endGame_nullWinner_throwsNullPointerException() {
-        Game game = createPlayingGame(createPlayers(2));
+        Game game = createPlayingGame(createPlayers(3));
 
         assertThrows(NullPointerException.class,
                 () -> game.endGame(null));
@@ -325,7 +329,7 @@ public class GameTest {
     // TC29
     @Test
     public void endGame_validWinner_changesPhaseAndRecordsWinner() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
 
         game.endGame(players.get(0));
@@ -337,7 +341,7 @@ public class GameTest {
     // TC30
     @Test
     public void endGame_externalWinner_throwsIllegalArgumentException() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
         Player externalPlayer = mock(Player.class);
 
@@ -348,7 +352,7 @@ public class GameTest {
     // TC31
     @Test
     public void endGame_gameNotStarted_throwsIllegalStateException() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = new Game(players);
 
         assertThrows(IllegalStateException.class,
@@ -358,7 +362,7 @@ public class GameTest {
     // TC32
     @Test
     public void endGame_gameInSetup_throwsIllegalStateException() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = new Game(players);
         game.startGame();
 
@@ -369,7 +373,7 @@ public class GameTest {
     // TC33
     @Test
     public void endGame_gameAlreadyFinished_throwsIllegalStateException() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
         game.endGame(players.get(0));
 
@@ -380,7 +384,7 @@ public class GameTest {
     // TC34
     @Test
     public void getWinner_gameNotStarted_returnsNull() {
-        Game game = createGame(2);
+        Game game = createGame(3);
 
         assertNull(game.getWinner());
     }
@@ -388,7 +392,7 @@ public class GameTest {
     // TC35
     @Test
     public void getWinner_gameInProgress_returnsNull() {
-        Game game = createPlayingGame(createPlayers(2));
+        Game game = createPlayingGame(createPlayers(3));
 
         assertNull(game.getWinner());
     }
@@ -396,7 +400,7 @@ public class GameTest {
     // TC36
     @Test
     public void getWinner_firstPlayerWins_returnsFirstPlayer() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
 
         game.endGame(players.get(0));
@@ -418,7 +422,7 @@ public class GameTest {
     // TC38
     @Test
     public void completeSetup_beforeStart_throwsIllegalStateException() {
-        Game game = createGame(2);
+        Game game = createGame(3);
 
         assertThrows(IllegalStateException.class, () -> game.completeSetup());
         assertEquals(GamePhase.NOT_STARTED, game.getPhase());
@@ -427,7 +431,7 @@ public class GameTest {
     // TC39
     @Test
     public void completeSetup_duringSetup_changesPhaseToPlaying() {
-        Game game = createGame(2);
+        Game game = createGame(3);
         game.startGame();
 
         game.completeSetup();
@@ -438,7 +442,7 @@ public class GameTest {
     // TC40
     @Test
     public void completeSetup_duringPlaying_throwsIllegalStateException() {
-        Game game = createPlayingGame(createPlayers(2));
+        Game game = createPlayingGame(createPlayers(3));
 
         assertThrows(IllegalStateException.class, () -> game.completeSetup());
         assertEquals(GamePhase.PLAYING, game.getPhase());
@@ -447,7 +451,7 @@ public class GameTest {
     // TC41
     @Test
     public void completeSetup_afterFinished_throwsIllegalStateException() {
-        List<Player> players = createPlayers(2);
+        List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
 
         game.endGame(players.get(0));
@@ -1307,29 +1311,38 @@ public class GameTest {
         Player alice = mock(Player.class);
         Player bob = mock(Player.class);
         Player cara = mock(Player.class);
+        Player dan = mock(Player.class);
+
         Board board = mock(Board.class);
         Bank bank = mock(Bank.class);
+
         int[] aliceWool = {2};
         int[] aliceBrick = {0};
         int[] bobWool = {0};
         int[] bobBrick = {1};
-        expect(alice.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
-            hand(aliceWool, aliceBrick));
-        expect(bob.getResourceCount(isA(ResourceType.class))).andStubAnswer(() ->
-            hand(bobWool, bobBrick));
-        replay(alice, bob, cara, board, bank);
 
-        Game game = new Game(List.of(bob, cara), board, bank);
+        expect(alice.getResourceCount(isA(ResourceType.class)))
+            .andStubAnswer(() -> hand(aliceWool, aliceBrick));
+
+        expect(bob.getResourceCount(isA(ResourceType.class)))
+            .andStubAnswer(() -> hand(bobWool, bobBrick));
+
+        replay(alice, bob, cara, dan, board, bank);
+
+        Game game = new Game(List.of(bob, cara, dan), board, bank);
+
         assertThrows(IllegalArgumentException.class,
-            () -> game.trade(alice, ResourceType.WOOL, 2, bob, ResourceType.BRICK, 1));
+            () -> game.trade(
+                alice, ResourceType.WOOL, 2,
+                bob, ResourceType.BRICK, 1));
 
         assertEquals(2, alice.getResourceCount(ResourceType.WOOL));
         assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
         assertEquals(0, bob.getResourceCount(ResourceType.WOOL));
         assertEquals(1, bob.getResourceCount(ResourceType.BRICK));
-        verify(alice, bob, cara, board, bank);
-    }
 
+        verify(alice, bob, cara, dan, board, bank);
+    }
     // TC69
     @Test
     public void tradeWithBank_fourLumberForOneGrain_updatesHandAndBank() {
