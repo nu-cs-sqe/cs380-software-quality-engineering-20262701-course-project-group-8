@@ -370,4 +370,4 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 90 | Player owns 3 cities and 1 settlement and has sufficient resources to upgrade the settlement | Player owns 4 cities and 0 settlements; required resources are transferred to the bank; victory points increase by 1 | :white_check_mark: |
-| Test Case 91 | Player owns 4 cities and 1 settlement and has sufficient resources to upgrade the settlement | IllegalStateException; player's buildings, resources, bank resources, and victory points remain unchanged | :x: |
+| Test Case 91 | Player owns 4 cities and 1 settlement and has sufficient resources to upgrade the settlement | IllegalStateException; player's buildings, resources, bank resources, and victory points remain unchanged | :white_check_mark: |

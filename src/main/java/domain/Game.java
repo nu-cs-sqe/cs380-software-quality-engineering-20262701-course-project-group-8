@@ -20,6 +20,7 @@ public final class Game {
     private static final int CITY_PRODUCTION = 2;
     private static final int MAX_ROADS = 15;
     private static final int MAX_SETTLEMENTS = 5;
+    private static final int MAX_CITIES = 4;
 
     private final List<Player> players;
     private final Board board;
@@ -460,6 +461,11 @@ public final class Game {
 
     public void buildCity(Vertex vertex) {
         Player player = getCurrentPlayer();
+
+        if (player.getCityCount() >= MAX_CITIES) {
+            throw new IllegalStateException(
+                "Error: Player has reached maximum city count");
+        }
 
         payForPurchase(player, PurchaseType.CITY);
 
