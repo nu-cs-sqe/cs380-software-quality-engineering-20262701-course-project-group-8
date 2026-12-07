@@ -3,7 +3,9 @@ package domain;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -527,6 +529,107 @@ public class GameSetupTest {
         assertTrue(game.legalSetupRoads().isEmpty());
 
         verify(alice, bob, cara, board, bank);
+    }
+
+    // TC121
+    @Test
+    public void setup_fourPlayers_completesSetupAndEntersPlaying() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+        Player dan = new Player("Dan", PlayerColor.WHITE);
+
+        List<Player> players = List.of(alice, bob, cara, dan);
+
+        Game game = new Game(players, new Random(42));
+        game.startGame();
+
+        List<Player> expectedOrder = List.of(
+            alice, bob, cara, dan,
+            dan, cara, bob, alice);
+
+        Map<Player, Vertex> secondSettlements = new HashMap<>();
+
+        for (Player player : expectedOrder) {
+            assertFalse(game.isSetupFinished());
+            assertSame(player, game.getSetupPlayer());
+
+            Vertex settlement = game.legalSetupSettlements().get(0);
+            game.placeSettlement(settlement);
+
+            if (player.getSettlementCount() == 2) {
+                secondSettlements.put(player, settlement);
+            }
+
+            Edge road = game.legalSetupRoads().get(0);
+            game.placeRoad(road);
+        }
+
+        assertTrue(game.isSetupFinished());
+
+        for (Player player : players) {
+            assertEquals(2, player.getSettlementCount());
+            assertEquals(2, player.getRoadCount());
+            assertEquals(0, player.getCityCount());
+            assertEquals(2, player.getVictoryPoints());
+
+            assertStartingResources(
+                game, player, secondSettlements.get(player));
+        }
+
+        assertBankResources(game, players);
+
+        game.completeSetup();
+
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertSame(alice, game.getCurrentPlayer());
+    }
+
+    private static void assertStartingResources(
+        Game game, Player player, Vertex second) {
+
+        for (ResourceType type : ResourceType.values()) {
+            int expected = 0;
+
+            for (Hex hex : game.getBoard().getHexesAt(second)) {
+                if (producesResource(hex, type)) {
+                    expected++;
+                }
+            }
+
+            assertEquals(expected, player.getResourceCount(type));
+        }
+    }
+
+    private static boolean producesResource(Hex hex, ResourceType type) {
+        TerrainType terrain = hex.getTerrainType();
+
+        switch (type) {
+            case LUMBER:
+                return terrain == TerrainType.FORESTS;
+            case BRICK:
+                return terrain == TerrainType.HILLS;
+            case ORE:
+                return terrain == TerrainType.MOUNTAINS;
+            case GRAIN:
+                return terrain == TerrainType.FIELDS;
+            case WOOL:
+                return terrain == TerrainType.PASTURES;
+            default:
+                return false;
+        }
+    }
+
+    private static void assertBankResources(Game game, List<Player> players) {
+        for (ResourceType type : ResourceType.values()) {
+            int total = game.getBank().getResourceCount(type);
+
+            for (Player player : players) {
+                total += player.getResourceCount(type);
+            }
+
+            assertEquals(Bank.RESOURCE_SUPPLY, total);
+        }
     }
 
     private static void stubSetupPlayer(Player player) {

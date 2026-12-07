@@ -488,3 +488,9 @@ The following board membership and phase-validation cases (TC102–111) are in `
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 120 | Both setup rounds are finished or game is outside the SETUP phase | Both legal setup placement methods return empty lists | :white_check_mark: |
+
+### Method under test: Complete setup integration
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 121 | Four players complete both setup rounds using legal placements | Each player owns 2 settlements, 2 roads, 0 cities, and 2 victory points; starting resources are distributed correctly; game transitions to PLAYING with the first player as current player | :white_check_mark: |
