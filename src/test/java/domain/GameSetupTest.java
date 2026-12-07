@@ -82,4 +82,57 @@ public class GameSetupTest {
 
         verify(board);
     }
+
+    // TC113
+    @Test
+    public void placeRoad_edgeOutsideBoard_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Edge legalRoad = new Edge(site, vertex(1));
+        Edge illegalRoad = new Edge(site, vertex(2));
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(site));
+
+        expect(board.getAdjacentVertices(site))
+            .andStubReturn(List.of());
+
+        expect(board.getEdges())
+            .andStubReturn(List.of(legalRoad));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.placeSettlement(site);
+
+        assertEquals(List.of(legalRoad), game.legalSetupRoads());
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.placeRoad(illegalRoad));
+
+        assertEquals(GamePhase.SETUP, game.getPhase());
+        assertSame(alice, game.getSetupPlayer());
+
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(0, alice.getRoadCount());
+        assertEquals(1, alice.getVictoryPoints());
+
+        assertFalse(alice.getRoadLocations().contains(illegalRoad));
+        assertEquals(List.of(legalRoad), game.legalSetupRoads());
+
+        for (ResourceType type : ResourceType.values()) {
+            assertEquals(0, alice.getResourceCount(type));
+            assertEquals(19, bank.getResourceCount(type));
+        }
+
+        verify(board);
+    }
 }

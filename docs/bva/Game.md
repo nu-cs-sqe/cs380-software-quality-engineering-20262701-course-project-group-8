@@ -440,3 +440,9 @@ The following board membership and phase-validation cases (TC102–111) are in `
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 112 | Player attempts to place another settlement before placing the required road | IllegalStateException; settlement count, road count, victory points, resources, and current setup player remain unchanged | :white_check_mark: |
+
+### Method under test: `placeRoad(Edge edge)` board membership
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 113 | Player attempts to place a setup road on an edge outside the board that touches the newly placed settlement | IllegalArgumentException; game state remains unchanged | :white_check_mark: |

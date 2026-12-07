@@ -175,14 +175,25 @@ public final class Game {
 
     public void placeRoad(Edge edge) {
         if (!awaitingRoad) {
-            throw new IllegalStateException("Error: Place a settlement before placing a road");
+            throw new IllegalStateException(
+                "Error: Place a settlement before placing a road");
         }
-        if (edge == null || !touches(edge, pendingSettlement)) {
-            throw new IllegalArgumentException("Error: Road must connect to the new settlement");
+
+        if (edge == null || !board.getEdges().contains(edge)) {
+            throw new IllegalArgumentException(
+                "Error: Edge does not belong to this board");
         }
+
+        if (!touches(edge, pendingSettlement)) {
+            throw new IllegalArgumentException(
+                "Error: Road must connect to the new settlement");
+        }
+
         getSetupPlayer().addRoad(edge);
+
         awaitingRoad = false;
         pendingSettlement = null;
+
         advanceSetup();
     }
 
