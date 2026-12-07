@@ -412,4 +412,4 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 105 | Player attempts to build a settlement on a vertex outside the board that connects to an owned road | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
 | Test Case 106 | Player attempts to build a settlement in NOT_STARTED | IllegalStateException; game state remains unchanged | :white_check_mark: |
 | Test Case 107 | Player attempts to build a settlement in SETUP | IllegalStateException; game state remains unchanged | :white_check_mark: |
-| Test Case 108 | Player attempts to build a settlement in FINISHED | IllegalStateException; game state remains unchanged | :x: |
+| Test Case 108 | Player attempts to build a settlement in FINISHED | IllegalStateException; game state remains unchanged | :white_check_mark: |

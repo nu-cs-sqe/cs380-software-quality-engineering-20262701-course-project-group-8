@@ -359,5 +359,74 @@ public class GameConstructionPhaseTest {
         verify(board);
     }
 
+    // TC108
+    @Test
+    public void buildSettlement_gameFinished_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
 
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex start = vertex(0);
+        Vertex target = vertex(1);
+
+        alice.addRoad(new Edge(start, target));
+        alice.addVictoryPoints(10);
+
+        List<ResourceType> resources = List.of(
+            ResourceType.BRICK,
+            ResourceType.LUMBER,
+            ResourceType.WOOL,
+            ResourceType.GRAIN
+        );
+
+        for (ResourceType type : resources) {
+            bank.giveResource(type, 1);
+            alice.addResource(type, 1);
+        }
+
+        expect(board.getVertices())
+            .andStubReturn(List.of(start, target));
+
+        expect(board.getAdjacentVertices(start))
+            .andStubReturn(List.of(target));
+
+        expect(board.getAdjacentVertices(target))
+            .andStubReturn(List.of(start));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertTrue(game.legalSettlements().contains(target));
+
+        game.endGame(alice);
+
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertEquals(alice, game.getWinner());
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildSettlement(target));
+
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertEquals(alice, game.getWinner());
+
+        assertEquals(0, alice.getSettlementCount());
+        assertEquals(10, alice.getVictoryPoints());
+        assertEquals(1, alice.getRoadCount());
+
+        assertFalse(alice.getSettlementLocations().contains(target));
+
+        for (ResourceType type : resources) {
+            assertEquals(1, alice.getResourceCount(type));
+            assertEquals(18, bank.getResourceCount(type));
+        }
+
+        verify(board);
+    }
 }
