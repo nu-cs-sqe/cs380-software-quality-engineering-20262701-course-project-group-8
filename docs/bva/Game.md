@@ -420,4 +420,4 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 |---|---|---|---|
 | Test Case 109 | Player attempts to build a road in NOT_STARTED | IllegalStateException; game state remains unchanged | :white_check_mark: |
 | Test Case 110 | Player attempts to build a road in SETUP | IllegalStateException; game state remains unchanged | :white_check_mark: |
-| Test Case 111 | Player attempts to build a road in FINISHED | IllegalStateException; game state remains unchanged | :x: |
+| Test Case 111 | Player attempts to build a road in FINISHED | IllegalStateException; game state remains unchanged | :white_check_mark: |

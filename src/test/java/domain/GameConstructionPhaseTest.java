@@ -534,4 +534,64 @@ public class GameConstructionPhaseTest {
 
         verify(board);
     }
+
+    // TC111
+    @Test
+    public void buildRoad_gameFinished_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Edge target = new Edge(site, vertex(1));
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(10);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andStubReturn(List.of(target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertTrue(game.legalRoads().contains(target));
+
+        game.endGame(alice);
+
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertEquals(alice, game.getWinner());
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildRoad(target));
+
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertEquals(alice, game.getWinner());
+
+        assertEquals(0, alice.getRoadCount());
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(10, alice.getVictoryPoints());
+
+        assertFalse(alice.getRoadLocations().contains(target));
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(18, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
+    }
 }
