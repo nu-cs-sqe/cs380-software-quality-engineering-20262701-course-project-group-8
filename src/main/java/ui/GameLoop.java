@@ -30,6 +30,7 @@ public final class GameLoop {
     private static final String BANK_TRADE = "7";
     private static final String CANNOT_BUILD = "turn.cannot";
     private static final String SETTLEMENT_PROMPT = "setup.settlement";
+    private static final int ROBBER_ROLL = 7;
 
     private final Scanner in;
     private final PrintStream out;
@@ -164,6 +165,9 @@ public final class GameLoop {
         int roll = dice.roll();
         out.println(messages.format("turn.roll", current.getName(), roll));
         game.distributeResources(roll);
+        if (roll == ROBBER_ROLL) {
+            resolveRobber(game, messages);
+        }
         printStatus(messages, current);
         while (true) {
             out.println(messages.get("turn.menu"));
@@ -261,6 +265,17 @@ public final class GameLoop {
             printOption(messages, i + 1, types[i].toString());
         }
         return types[readListedChoice(messages, types.length) - 1];
+    }
+
+    private void resolveRobber(Game game, Messages messages) {
+        List<Hex> sites = new ArrayList<>();
+        for (Hex hex : game.getBoard().getHexes()) {
+            if (!hex.hasRobber()) {
+                sites.add(hex);
+            }
+        }
+        game.getBoard().moveRobber(
+            sites.get(readListedChoice(messages, sites.size()) - 1));
     }
 
     private int readPositiveAmount(Messages messages) {

@@ -78,6 +78,13 @@ public class GameLoopTest {
         return new Dice(random);
     }
 
+    private static Dice diceRollingSeven() {
+        Random random = mock(Random.class);
+        expect(random.nextInt(6)).andReturn(0).andReturn(5);
+        replay(random);
+        return new Dice(random);
+    }
+
     private static int countOccurrences(String text, String target) {
         int count = 0;
         int index = text.indexOf(target);
@@ -873,6 +880,46 @@ public class GameLoopTest {
         assertEquals(8, a.getResourceCount(ResourceType.LUMBER));
         assertEquals(TerrainType.DESERTS, robber.getTerrainType());
         assertFalse(output.contains("Discard a card:"));
+    }
+
+    // TC74
+    @Test
+    public void playTurn_rollSevenWithSevenLumber_movesRobberAndAdvances() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        a.addResource(ResourceType.LUMBER, 7);
+        Game game = playingGame(a, b, c);
+        Hex chosen = firstOpenHex(game);
+        GameLoop loop = loopWithInput("1\n1\n", diceRollingSeven());
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+        assertEquals(7, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, b.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, c.getResourceCount(ResourceType.LUMBER));
+        assertEquals(chosen, game.getBoard().getRobberHex());
+        assertFalse(desert(game).hasRobber());
+    }
+
+    private static Hex firstOpenHex(Game game) {
+        for (Hex hex : game.getBoard().getHexes()) {
+            if (!hex.hasRobber()) {
+                return hex;
+            }
+        }
+        return null;
+    }
+
+    private static Hex desert(Game game) {
+        for (Hex hex : game.getBoard().getHexes()) {
+            if (hex.getTerrainType() == TerrainType.DESERTS) {
+                return hex;
+            }
+        }
+        return null;
     }
 
     // TC29
