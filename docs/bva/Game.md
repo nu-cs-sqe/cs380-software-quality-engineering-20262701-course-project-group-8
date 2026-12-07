@@ -363,4 +363,4 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 88 | Player owns 4 settlements, has sufficient resources, and selects a legal vertex | Player owns 5 settlements; required resources are transferred to the bank; victory points increase by 1 | :white_check_mark: |
-| Test Case 89 | Player owns 5 settlements, has sufficient resources, and selects an otherwise legal vertex | IllegalStateException; player's settlements, resources, bank resources, and victory points remain unchanged | :x: |
+| Test Case 89 | Player owns 5 settlements, has sufficient resources, and selects an otherwise legal vertex | IllegalStateException; player's settlements, resources, bank resources, and victory points remain unchanged | :white_check_mark: |

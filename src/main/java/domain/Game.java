@@ -19,6 +19,7 @@ public final class Game {
     private static final int SETTLEMENT_PRODUCTION = 1;
     private static final int CITY_PRODUCTION = 2;
     private static final int MAX_ROADS = 15;
+    private static final int MAX_SETTLEMENTS = 5;
 
     private final List<Player> players;
     private final Board board;
@@ -445,6 +446,11 @@ public final class Game {
         }
 
         Player player = getCurrentPlayer();
+
+        if (player.getSettlementCount() >= MAX_SETTLEMENTS) {
+            throw new IllegalStateException(
+                "Error: Player has reached maximum settlement count");
+        }
 
         payForPurchase(player, PurchaseType.SETTLEMENT);
 
