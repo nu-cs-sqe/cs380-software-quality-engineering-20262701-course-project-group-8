@@ -378,5 +378,5 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 |---|---|---|---|
 | Test Case 92 | Player attempts to build a city on an empty vertex with sufficient resources | IllegalArgumentException; buildings, resources, bank resources, and victory points remain unchanged | :white_check_mark: |
 | Test Case 93 | Player attempts to upgrade another player's settlement | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
-| Test Case 94 | Player attempts to upgrade an existing city | IllegalArgumentException; game state remains unchanged | :x: |
+| Test Case 94 | Player attempts to upgrade an existing city | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
 | Test Case 95 | Player attempts to build a city at a null vertex | IllegalArgumentException; game state remains unchanged | :x: |
