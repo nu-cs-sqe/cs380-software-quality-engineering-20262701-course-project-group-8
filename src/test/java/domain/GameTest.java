@@ -2566,7 +2566,65 @@ public class GameTest {
 
         verify(board);
     }
-        
+
+    // TC97
+    @Test
+    public void buildRoad_blockedByOpponentSettlement_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex start = vertex(0);
+        Vertex blocked = vertex(1);
+        Vertex end = vertex(2);
+
+        Edge existingRoad = new Edge(start, blocked);
+        Edge target = new Edge(blocked, end);
+
+        alice.addRoad(existingRoad);
+
+        bob.addIntersection(blocked, Building.SETTLEMENT);
+        bob.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andStubReturn(List.of(existingRoad, target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildRoad(target));
+
+        assertFalse(game.legalRoads().contains(target));
+
+        assertEquals(1, alice.getRoadCount());
+        assertEquals(List.of(existingRoad), alice.getRoadLocations());
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(18, bank.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(1, bob.getSettlementCount());
+        assertEquals(1, bob.getVictoryPoints());
+
+        verify(board);
+    }
+            
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {
 

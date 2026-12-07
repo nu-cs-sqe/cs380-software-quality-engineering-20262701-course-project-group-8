@@ -384,14 +384,18 @@ public final class Game {
         return sites;
     }
 
-    private static List<Vertex> roadAnchors(Player player) {
+    private List<Vertex> roadAnchors(Player player) {
         List<Vertex> anchors =
             new ArrayList<>(player.getSettlementLocations());
 
         anchors.addAll(player.getCityLocations());
 
         for (Edge road : player.getRoadLocations()) {
-            anchors.addAll(road.getEndpoints());
+            for (Vertex endpoint : road.getEndpoints()) {
+                if (!blockedByOpponentSettlement(player, endpoint)) {
+                    anchors.add(endpoint);
+                }
+            }
         }
 
         return anchors;
@@ -462,6 +466,19 @@ public final class Game {
 
         player.addIntersection(vertex, Building.SETTLEMENT);
         player.addVictoryPoints(1);
+    }
+
+    private boolean blockedByOpponentSettlement(
+        Player player, Vertex vertex) {
+
+        for (Player opponent : players) {
+            if (opponent != player
+                    && opponent.getSettlementLocations().contains(vertex)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void buildCity(Vertex vertex) {
