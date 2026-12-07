@@ -767,7 +767,7 @@ public class GameTest {
             settlements, cities, points);
 
         stubBankResources(bank, hand);
-        
+
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(
@@ -1977,6 +1977,56 @@ public class GameTest {
         assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
 
         assertEquals(0, alice.getRoadCount());
+
+        verify(board);
+    }
+
+    // TC86
+    @Test
+    public void buildRoad_fourteenRoads_canBuildFifteenthRoad() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        alice.addIntersection(vertex(0), Building.SETTLEMENT);
+
+        for (int i = 0; i < 14; i++) {
+            alice.addRoad(new Edge(vertex(i), vertex(i + 1)));
+        }
+
+        Edge target = new Edge(vertex(14), vertex(15));
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andReturn(List.of(target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertEquals(14, alice.getRoadCount());
+
+        game.buildRoad(target);
+
+        assertEquals(15, alice.getRoadCount());
+        assertTrue(alice.getRoadLocations().contains(target));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(19, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
 
         verify(board);
     }

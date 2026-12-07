@@ -350,3 +350,10 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 85 | Player can afford a road, but the bank already holds 19 lumber | IllegalStateException; player's resources, bank resources, and road count remain unchanged | :white_check_mark: |
+
+### Method under test: `buildRoad(Edge edge)` piece limits
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 86 | Player owns 14 roads, has sufficient resources, and selects a legal edge | Player owns 15 roads; 1 brick and 1 lumber are transferred to the bank | :white_check_mark: |
+| Test Case 87 | Player owns 15 roads, has sufficient resources, and selects an otherwise legal edge | IllegalStateException; player's roads, resources, and bank resources remain unchanged | :x: |
