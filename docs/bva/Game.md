@@ -452,3 +452,9 @@ The following board membership and phase-validation cases (TC102–111) are in `
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 114 | Player attempts to place a setup road on a board edge that touches the newly placed settlement but is already occupied by another player's road | IllegalArgumentException; game state remains unchanged | :white_check_mark: |
+
+### Method under test: `placeSettlement(Vertex vertex)` setup completion validation
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 115 | Both setup rounds are finished; player attempts to place another settlement on an otherwise legal vertex | IllegalStateException; settlement counts, road counts, victory points, and game phase remain unchanged | :white_check_mark: |

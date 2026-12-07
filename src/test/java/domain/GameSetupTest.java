@@ -2,6 +2,7 @@ package domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -181,5 +182,113 @@ public class GameSetupTest {
         assertEquals(List.of(occupiedRoad), bob.getRoadLocations());
 
         verify(board);
+    }
+
+    // TC115
+    @Test
+    public void placeSettlement_setupFinished_throwsAndLeavesStateUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        List<Player> players = List.of(alice, bob, cara);
+
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        List<Vertex> sites = List.of(
+            vertex(0), vertex(2), vertex(4),
+            vertex(6), vertex(8), vertex(10),
+            vertex(12));
+
+        List<Edge> roads = new ArrayList<>();
+
+        for (int i = 0; i < sites.size(); i++) {
+            roads.add(new Edge(sites.get(i), vertex(20 + i)));
+        }
+
+        expect(board.getVertices()).andStubReturn(sites);
+        expect(board.getEdges()).andStubReturn(roads);
+
+        expect(board.getAdjacentVertices(isA(Vertex.class)))
+            .andStubReturn(List.of());
+
+        expect(board.getHexesAt(isA(Vertex.class)))
+            .andStubReturn(List.of());
+
+        for (Player player : players) {
+            stubSetupPlayer(player);
+        }
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(players, board, bank);
+
+        for (int i = 0; i < 6; i++) {
+            game.placeSettlement(sites.get(i));
+            game.placeRoad(roads.get(i));
+        }
+
+        assertTrue(game.isSetupFinished());
+
+        assertThrows(IllegalStateException.class,
+            () -> game.placeSettlement(sites.get(6)));
+
+        assertTrue(game.isSetupFinished());
+        assertEquals(GamePhase.SETUP, game.getPhase());
+
+        for (Player player : players) {
+            assertEquals(2, player.getSettlementCount());
+            assertEquals(2, player.getRoadCount());
+            assertEquals(2, player.getVictoryPoints());
+        }
+
+        verify(alice, bob, cara, board, bank);
+    }
+
+    private static void stubSetupPlayer(Player player) {
+        List<Vertex> settlements = new ArrayList<>();
+        List<Edge> roads = new ArrayList<>();
+        int[] points = new int[1];
+
+        expect(player.getSettlementLocations())
+            .andStubReturn(settlements);
+
+        expect(player.getRoadLocations())
+            .andStubReturn(roads);
+
+        expect(player.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(player.getSettlementCount())
+            .andStubAnswer(settlements::size);
+
+        expect(player.getRoadCount())
+            .andStubAnswer(roads::size);
+
+        expect(player.getVictoryPoints())
+            .andStubAnswer(() -> points[0]);
+
+        player.addIntersection(
+            isA(Vertex.class), eq(Building.SETTLEMENT));
+
+        expectLastCall().andStubAnswer(() -> {
+            settlements.add((Vertex) getCurrentArguments()[0]);
+            return null;
+        });
+
+        player.addRoad(isA(Edge.class));
+
+        expectLastCall().andStubAnswer(() -> {
+            roads.add((Edge) getCurrentArguments()[0]);
+            return null;
+        });
+
+        player.addVictoryPoints(anyInt());
+
+        expectLastCall().andStubAnswer(() -> {
+            points[0] += (Integer) getCurrentArguments()[0];
+            return null;
+        });
     }
 }

@@ -152,23 +152,37 @@ public final class Game {
 
     public void placeSettlement(Vertex vertex) {
         if (phase != GamePhase.SETUP) {
-            throw new IllegalStateException("Error: No setup placement is waiting");
+            throw new IllegalStateException(
+                "Error: No setup placement is waiting");
+        }
+
+        if (isSetupFinished()) {
+            throw new IllegalStateException(
+                "Error: Setup placements are already finished");
         }
 
         if (awaitingRoad) {
             throw new IllegalStateException(
                 "Error: Place a road before placing another settlement");
         }
+
         if (vertex == null || !board.getVertices().contains(vertex)) {
-            throw new IllegalArgumentException("Error: Vertex does not belong to this board");
+            throw new IllegalArgumentException(
+                "Error: Vertex does not belong to this board");
         }
+
         if (tooClose(vertex)) {
-            throw new IllegalArgumentException("Error: Settlement violates the distance rule");
+            throw new IllegalArgumentException(
+                "Error: Settlement violates the distance rule");
         }
+
         Player player = getSetupPlayer();
+
         player.addIntersection(vertex, Building.SETTLEMENT);
         player.addVictoryPoints(1);
+
         grantStartingResources(player, vertex);
+
         pendingSettlement = vertex;
         awaitingRoad = true;
     }
