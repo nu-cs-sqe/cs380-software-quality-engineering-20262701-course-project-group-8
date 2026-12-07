@@ -595,11 +595,12 @@ public final class Game {
     }
 
     public void completeSetup() {
-        if (phase == GamePhase.SETUP) {
-            this.phase = GamePhase.PLAYING;
-        } else {
-            throw new IllegalStateException("Error: Cannot complete setup in current phase");
+        if (!isSetupFinished()) {
+            throw new IllegalStateException(
+                "Error: Cannot complete setup before all placements are finished");
         }
+
+        this.phase = GamePhase.PLAYING;
     }
 
 }

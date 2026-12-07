@@ -11,6 +11,8 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.easymock.EasyMock.*;
 
+import static domain.GameTestFixtures.completeSetupForTest;
+
 public class GameTest {
 
     // Helper method to create mock Player objects
@@ -24,16 +26,14 @@ public class GameTest {
         return players;
     }
 
-    // Helper method to create a game with the specified number of players
     private Game createGame(int count) {
         return new Game(createPlayers(count));
     }
 
-    // Helper method to start a game and complete setup
     private Game createPlayingGame(List<Player> players) {
         Game game = new Game(players);
         game.startGame();
-        game.completeSetup();
+        completeSetupForTest(game);
         return game;
     }
 
@@ -109,7 +109,7 @@ public class GameTest {
         Game game = new Game(players);
 
         game.startGame();
-        game.completeSetup();
+        completeSetupForTest(game);
         assertSame(players.get(0), game.getCurrentPlayer());
     }
 
@@ -166,7 +166,7 @@ public class GameTest {
         Game game = createGame(3);
         game.startGame();
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(GamePhase.PLAYING, game.getPhase());
     }
@@ -197,7 +197,7 @@ public class GameTest {
         Game game = new Game(players);
 
         game.startGame();
-        game.completeSetup();
+        completeSetupForTest(game);
         assertSame(players.get(0), game.getCurrentPlayer());
     }
 
@@ -424,7 +424,7 @@ public class GameTest {
     public void completeSetup_beforeStart_throwsIllegalStateException() {
         Game game = createGame(3);
 
-        assertThrows(IllegalStateException.class, () -> game.completeSetup());
+        assertThrows(IllegalStateException.class, () -> completeSetupForTest(game));
         assertEquals(GamePhase.NOT_STARTED, game.getPhase());
     }
 
@@ -434,7 +434,7 @@ public class GameTest {
         Game game = createGame(3);
         game.startGame();
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(GamePhase.PLAYING, game.getPhase());
     }
@@ -444,7 +444,7 @@ public class GameTest {
     public void completeSetup_duringPlaying_throwsIllegalStateException() {
         Game game = createPlayingGame(createPlayers(3));
 
-        assertThrows(IllegalStateException.class, () -> game.completeSetup());
+        assertThrows(IllegalStateException.class, () -> completeSetupForTest(game));
         assertEquals(GamePhase.PLAYING, game.getPhase());
     }
 
@@ -456,7 +456,7 @@ public class GameTest {
 
         game.endGame(players.get(0));
 
-        assertThrows(IllegalStateException.class, () -> game.completeSetup());
+        assertThrows(IllegalStateException.class, () -> completeSetupForTest(game));
         assertEquals(GamePhase.FINISHED, game.getPhase());
     }
 
@@ -742,7 +742,7 @@ public class GameTest {
         Vertex site = game.getBoard().getVerticesAt(rolled).get(0);
         game.placeSettlement(site);
         game.placeRoad(game.legalSetupRoads().get(0));
-        game.completeSetup();
+        completeSetupForTest(game);
 
         int before = total(alice);
         int roll = rolled.getNumberDisc();
@@ -834,7 +834,7 @@ public class GameTest {
 
         game.placeSettlement(settlement);
         game.placeRoad(game.legalSetupRoads().get(0));
-        game.completeSetup();
+        completeSetupForTest(game);
 
         game.buildRoad(second);
         game.buildRoad(third);
@@ -876,7 +876,7 @@ public class GameTest {
         Game game = startedGame(List.of(alice, bob, cara), board, bank);
         game.placeSettlement(game.legalSetupSettlements().get(0));
         game.placeRoad(game.legalSetupRoads().get(0));
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalStateException.class, () -> game.buildRoad(extra));
         assertEquals(1, alice.getRoadCount());
@@ -902,7 +902,7 @@ public class GameTest {
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(List.of(alice, bob, cara), board, bank);
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(List.of(left, right), game.legalRoads());
         verify(alice, bob, cara, board, bank);
@@ -926,7 +926,7 @@ public class GameTest {
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(List.of(alice, bob, cara), board, bank);
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(List.of(free), game.legalRoads());
         verify(alice, bob, cara, board, bank);
@@ -964,7 +964,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(List.of(), game.legalSettlements());
 
@@ -1008,7 +1008,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(List.of(far), game.legalSettlements());
 
@@ -1037,7 +1037,7 @@ public class GameTest {
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(List.of(alice, bob, cara), board, bank);
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(List.of(besideSite, extend), game.legalRoads());
         verify(alice, bob, cara, board, bank);
@@ -1086,7 +1086,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(List.of(free), game.legalSettlements());
 
@@ -1130,7 +1130,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalArgumentException.class,
             () -> game.buildSettlement(middle));
@@ -1164,7 +1164,7 @@ public class GameTest {
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(List.of(alice, bob, cara), board, bank);
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalArgumentException.class, () -> game.buildRoad(away));
         assertEquals(0, alice.getRoadCount());
@@ -1216,7 +1216,7 @@ public class GameTest {
         replay(alice, bob, cara, board, bank);
 
         Game game = startedGame(List.of(alice, bob, cara), board, bank);
-        game.completeSetup();
+        completeSetupForTest(game);
         game.distributeResources(6);
 
         verify(alice, bob, cara, board, bank);
@@ -1572,7 +1572,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
         game.distributeResources(6);
 
         verify(alice, bob, cara, board, bank);
@@ -1610,7 +1610,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
         game.distributeResources(8);
 
         verify(alice, bob, cara, board, bank);
@@ -1627,7 +1627,7 @@ public class GameTest {
             List.of(alice, bob, cara), new Random(42));
 
         game.startGame();
-        game.completeSetup();
+        completeSetupForTest(game);
 
         Board board = game.getBoard();
 
@@ -1695,7 +1695,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
         game.distributeResources(6);
 
         verify(alice, bob, cara, board, bank);
@@ -1732,7 +1732,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
         game.distributeResources(6);
 
         assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
@@ -1771,7 +1771,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
         game.distributeResources(6);
 
         assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
@@ -1811,7 +1811,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertDoesNotThrow(() -> game.distributeResources(6));
 
@@ -1862,7 +1862,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
         game.distributeResources(6);
 
         assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
@@ -1914,7 +1914,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
         game.distributeResources(6);
 
         assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
@@ -1955,7 +1955,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalStateException.class,
             () -> game.buildRoad(road));
@@ -2013,7 +2013,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertTrue(game.legalSettlements().contains(target));
 
@@ -2063,7 +2063,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalStateException.class,
             () -> game.buildCity(site));
@@ -2110,7 +2110,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalStateException.class,
             () -> game.buildRoad(road));
@@ -2158,7 +2158,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(14, alice.getRoadCount());
 
@@ -2208,7 +2208,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(15, alice.getRoadCount());
 
@@ -2276,7 +2276,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(4, alice.getSettlementCount());
         assertTrue(game.legalSettlements().contains(target));
@@ -2344,7 +2344,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(5, alice.getSettlementCount());
         assertTrue(game.legalSettlements().contains(target));
@@ -2395,7 +2395,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(3, alice.getCityCount());
         assertEquals(1, alice.getSettlementCount());
@@ -2449,7 +2449,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertEquals(4, alice.getCityCount());
         assertEquals(1, alice.getSettlementCount());
@@ -2500,7 +2500,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalArgumentException.class,
             () -> game.buildCity(target));
@@ -2551,7 +2551,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalArgumentException.class,
             () -> game.buildCity(target));
@@ -2604,7 +2604,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalArgumentException.class,
             () -> game.buildCity(site));
@@ -2651,7 +2651,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalArgumentException.class,
             () -> game.buildCity(null));
@@ -2702,7 +2702,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertTrue(game.legalRoads().contains(target));
 
@@ -2759,7 +2759,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalArgumentException.class,
             () -> game.buildRoad(target));
@@ -2817,7 +2817,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalArgumentException.class,
             () -> game.buildRoad(target));
@@ -2875,7 +2875,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertTrue(game.legalRoads().contains(target));
 
@@ -2942,7 +2942,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalArgumentException.class,
             () -> game.buildSettlement(target));
@@ -3009,7 +3009,7 @@ public class GameTest {
         Game game = startedGame(
             List.of(alice, bob, cara), board, bank);
 
-        game.completeSetup();
+        completeSetupForTest(game);
 
         assertThrows(IllegalArgumentException.class,
             () -> game.buildSettlement(target));

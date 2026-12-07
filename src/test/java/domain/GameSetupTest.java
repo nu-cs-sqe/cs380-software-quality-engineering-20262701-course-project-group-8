@@ -246,6 +246,34 @@ public class GameSetupTest {
         verify(alice, bob, cara, board, bank);
     }
 
+    // TC116
+    @Test
+    public void completeSetup_placementsIncomplete_throwsAndLeavesPhaseUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        assertFalse(game.isSetupFinished());
+
+        assertThrows(IllegalStateException.class,
+            game::completeSetup);
+
+        assertEquals(GamePhase.SETUP, game.getPhase());
+        assertFalse(game.isSetupFinished());
+        assertNull(game.getCurrentPlayer());
+        assertSame(alice, game.getSetupPlayer());
+
+        verify(alice, bob, cara, board, bank);
+    }
+
     private static void stubSetupPlayer(Player player) {
         List<Vertex> settlements = new ArrayList<>();
         List<Edge> roads = new ArrayList<>();

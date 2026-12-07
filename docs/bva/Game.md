@@ -257,7 +257,7 @@ public final class Game {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 38 | Game has not been started (`NOT_STARTED`) | `IllegalStateException` is thrown; phase remains `NOT_STARTED` |:white_check_mark:|
-| Test Case 39 | Game is in the setup phase (`SETUP`) | Game phase changes to `PLAYING` |:white_check_mark:|
+| Test Case 39 | Game is in SETUP and both setup rounds have been completed | Game phase changes to PLAYING | :white_check_mark: |
 | Test Case 40 | Game is already in the playing phase (`PLAYING`) | `IllegalStateException` is thrown; phase remains `PLAYING` |:white_check_mark:|
 | Test Case 41 | Game has finished (`FINISHED`) | `IllegalStateException` is thrown; phase remains `FINISHED` |:white_check_mark:|
 
@@ -458,3 +458,9 @@ The following board membership and phase-validation cases (TC102–111) are in `
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 115 | Both setup rounds are finished; player attempts to place another settlement on an otherwise legal vertex | IllegalStateException; settlement counts, road counts, victory points, and game phase remain unchanged | :white_check_mark: |
+
+### Method under test: `completeSetup()` placement completion validation
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 116 | Game is in SETUP but not all required settlements and roads have been placed | IllegalStateException; game phase remains SETUP | :white_check_mark: |
