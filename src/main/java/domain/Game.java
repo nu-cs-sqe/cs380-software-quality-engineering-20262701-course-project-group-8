@@ -443,6 +443,8 @@ public final class Game {
     }
 
     public void buildRoad(Edge edge) {
+        validatePlayingPhase();
+
         if (!legalRoads().contains(edge)) {
             throw new IllegalArgumentException(
                 "Error: Road must connect to your own pieces");

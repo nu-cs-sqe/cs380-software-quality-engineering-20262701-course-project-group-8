@@ -413,3 +413,11 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 106 | Player attempts to build a settlement in NOT_STARTED | IllegalStateException; game state remains unchanged | :white_check_mark: |
 | Test Case 107 | Player attempts to build a settlement in SETUP | IllegalStateException; game state remains unchanged | :white_check_mark: |
 | Test Case 108 | Player attempts to build a settlement in FINISHED | IllegalStateException; game state remains unchanged | :white_check_mark: |
+
+### Method under test: `buildRoad(Edge edge)` phase validation
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 109 | Player attempts to build a road in NOT_STARTED | IllegalStateException; game state remains unchanged | :white_check_mark: |
+| Test Case 110 | Player attempts to build a road in SETUP | IllegalStateException; game state remains unchanged | :x: |
+| Test Case 111 | Player attempts to build a road in FINISHED | IllegalStateException; game state remains unchanged | :x: |
