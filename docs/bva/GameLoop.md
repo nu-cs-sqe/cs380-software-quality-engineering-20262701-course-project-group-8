@@ -457,7 +457,7 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 ### Method under test: `chooseRobberHex(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 78 | Hands are small enough that nobody discards. Input for the hex list is `0`, then `abc`, then a number past the list, then `1` | `setup.invalid` is printed three times. The robber moves to the first listed hex | :x: |
+| Test Case 78 | Hands are small enough that nobody discards. Input for the hex list is `0`, then `abc`, then a number past the list, then `1` | `setup.invalid` is printed three times. The robber moves to the first listed hex | :white_check_mark: |
 | Test Case 79 | Input is hex `1` | The chosen hex has the robber and the desert does not | covered by Test Case 74 |
 
 ### Method under test: `stealFromNeighbor(Game game, Messages messages)`

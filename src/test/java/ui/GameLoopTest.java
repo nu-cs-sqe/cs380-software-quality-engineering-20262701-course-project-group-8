@@ -944,6 +944,21 @@ public class GameLoopTest {
             game.getBank().getResourceCount(ResourceType.LUMBER));
     }
 
+    // TC78
+    @Test
+    public void playTurn_invalidHexThenFirst_printsInvalidThreeTimesAndMovesRobber() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        Hex chosen = firstOpenHex(game);
+        GameLoop loop = loopWithInput("0\nabc\n19\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(3, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(chosen, game.getBoard().getRobberHex());
+    }
+
     private static Hex firstOpenHex(Game game) {
         for (Hex hex : game.getBoard().getHexes()) {
             if (!hex.hasRobber()) {
