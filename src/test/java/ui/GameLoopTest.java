@@ -33,6 +33,8 @@ import java.util.Random;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 
+import static domain.GameTestFixtures.completeSetupForTest;
+
 public class GameLoopTest {
 
     private static final String LOOP_BUNDLE = "i18n/loop";
@@ -91,7 +93,7 @@ public class GameLoopTest {
     private static Game playingGame(Player... players) {
         Game game = new Game(List.of(players));
         game.startGame();
-        game.completeSetup();
+        completeSetupForTest(game);
         return game;
     }
 

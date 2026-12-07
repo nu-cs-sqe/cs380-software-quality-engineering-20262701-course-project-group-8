@@ -51,10 +51,12 @@ public final class Game {
 
     private static void validatePlayerCount(List<Player> players) {
         if (players.size() < MIN_PLAYERS) {
-            throw new IllegalArgumentException("Error: Game must have at least 2 players");
+            throw new IllegalArgumentException(
+                "Error: Game must have at least " + MIN_PLAYERS + " players");
         }
         if (players.size() > MAX_PLAYERS) {
-            throw new IllegalArgumentException("Error: Game cannot have more than 4 players");
+            throw new IllegalArgumentException(
+                "Error: Game cannot have more than " + MAX_PLAYERS + " players");
         }
     }
 
@@ -131,53 +133,100 @@ public final class Game {
     }
 
     public List<Vertex> legalSetupSettlements() {
+        if (!canPlaceSetupPieces() || awaitingRoad) {
+            return List.of();
+        }
+
         List<Vertex> sites = new ArrayList<>();
+
         for (Vertex vertex : board.getVertices()) {
             if (!tooClose(vertex)) {
                 sites.add(vertex);
             }
         }
+
         return sites;
     }
 
     public List<Edge> legalSetupRoads() {
+        if (!canPlaceSetupPieces() || !awaitingRoad) {
+            return List.of();
+        }
+
         List<Edge> sites = new ArrayList<>();
+
         for (Edge edge : board.getEdges()) {
-            if (touches(edge, pendingSettlement)) {
+            if (touches(edge, pendingSettlement) && !roadTaken(edge)) {
                 sites.add(edge);
             }
         }
+
         return sites;
     }
 
     public void placeSettlement(Vertex vertex) {
         if (phase != GamePhase.SETUP) {
-            throw new IllegalStateException("Error: No setup placement is waiting");
+            throw new IllegalStateException(
+                "Error: No setup placement is waiting");
         }
+
+        if (isSetupFinished()) {
+            throw new IllegalStateException(
+                "Error: Setup placements are already finished");
+        }
+
+        if (awaitingRoad) {
+            throw new IllegalStateException(
+                "Error: Place a road before placing another settlement");
+        }
+
         if (vertex == null || !board.getVertices().contains(vertex)) {
-            throw new IllegalArgumentException("Error: Vertex does not belong to this board");
+            throw new IllegalArgumentException(
+                "Error: Vertex does not belong to this board");
         }
+
         if (tooClose(vertex)) {
-            throw new IllegalArgumentException("Error: Settlement violates the distance rule");
+            throw new IllegalArgumentException(
+                "Error: Settlement violates the distance rule");
         }
+
         Player player = getSetupPlayer();
+
         player.addIntersection(vertex, Building.SETTLEMENT);
         player.addVictoryPoints(1);
+
         grantStartingResources(player, vertex);
+
         pendingSettlement = vertex;
         awaitingRoad = true;
     }
 
     public void placeRoad(Edge edge) {
         if (!awaitingRoad) {
-            throw new IllegalStateException("Error: Place a settlement before placing a road");
+            throw new IllegalStateException(
+                "Error: Place a settlement before placing a road");
         }
-        if (edge == null || !touches(edge, pendingSettlement)) {
-            throw new IllegalArgumentException("Error: Road must connect to the new settlement");
+
+        if (edge == null || !board.getEdges().contains(edge)) {
+            throw new IllegalArgumentException(
+                "Error: Edge does not belong to this board");
         }
+
+        if (!touches(edge, pendingSettlement)) {
+            throw new IllegalArgumentException(
+                "Error: Road must connect to the new settlement");
+        }
+
+        if (roadTaken(edge)) {
+            throw new IllegalArgumentException(
+                "Error: Road edge is already occupied");
+        }
+
         getSetupPlayer().addRoad(edge);
+
         awaitingRoad = false;
         pendingSettlement = null;
+
         advanceSetup();
     }
 
@@ -462,6 +511,7 @@ public final class Game {
         player.addRoad(edge);
     }
 
+
     public void buildSettlement(Vertex vertex) {
         validatePlayingPhase();
 
@@ -482,6 +532,7 @@ public final class Game {
         player.addIntersection(vertex, Building.SETTLEMENT);
         player.addVictoryPoints(1);
     }
+
 
     private boolean blockedByOpponentBuilding(
             Player player, Vertex vertex) {
@@ -560,11 +611,15 @@ public final class Game {
     }
 
     public void completeSetup() {
-        if (phase == GamePhase.SETUP) {
-            this.phase = GamePhase.PLAYING;
-        } else {
-            throw new IllegalStateException("Error: Cannot complete setup in current phase");
+        if (!isSetupFinished()) {
+            throw new IllegalStateException(
+                "Error: Cannot complete setup before all placements are finished");
         }
+
+        this.phase = GamePhase.PLAYING;
     }
 
+    private boolean canPlaceSetupPieces() {
+        return phase == GamePhase.SETUP && !isSetupFinished();
+    }
 }
