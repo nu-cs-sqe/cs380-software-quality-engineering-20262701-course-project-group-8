@@ -434,3 +434,9 @@ The following board membership and phase-validation cases (TC102–111) are in `
 | Test Case 109 | Player attempts to build a road in NOT_STARTED | IllegalStateException; game state remains unchanged | :white_check_mark: |
 | Test Case 110 | Player attempts to build a road in SETUP | IllegalStateException; game state remains unchanged | :white_check_mark: |
 | Test Case 111 | Player attempts to build a road in FINISHED | IllegalStateException; game state remains unchanged | :white_check_mark: |
+
+### Method under test: `placeSettlement(Vertex vertex)` setup sequencing
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 112 | Player attempts to place another settlement before placing the required road | IllegalStateException; settlement count, road count, victory points, resources, and current setup player remain unchanged | :white_check_mark: |

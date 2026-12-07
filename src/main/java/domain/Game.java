@@ -154,6 +154,11 @@ public final class Game {
         if (phase != GamePhase.SETUP) {
             throw new IllegalStateException("Error: No setup placement is waiting");
         }
+
+        if (awaitingRoad) {
+            throw new IllegalStateException(
+                "Error: Place a road before placing another settlement");
+        }
         if (vertex == null || !board.getVertices().contains(vertex)) {
             throw new IllegalArgumentException("Error: Vertex does not belong to this board");
         }
