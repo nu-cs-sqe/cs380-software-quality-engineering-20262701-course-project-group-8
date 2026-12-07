@@ -255,11 +255,15 @@ public class GameTest {
 
     // TC23
     @Test
-    public void advanceTurn_twoPlayers_lastPlayerWrapsToFirst() {
+    public void advanceTurn_threePlayers_lastPlayerWrapsToFirst() {
         List<Player> players = createPlayers(3);
         Game game = createPlayingGame(players);
 
         game.advanceTurn();
+        game.advanceTurn();
+
+        assertSame(players.get(2), game.getCurrentPlayer());
+
         game.advanceTurn();
 
         assertSame(players.get(0), game.getCurrentPlayer());
