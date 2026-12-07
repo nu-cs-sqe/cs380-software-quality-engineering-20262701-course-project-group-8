@@ -90,4 +90,15 @@ public final class DevelopmentCardActions {
         board.moveRobber(target);
         card.play(currentTurn);
     }
+
+    public int countVictoryPoints(List<DevelopmentCard> cards) {
+        Objects.requireNonNull(cards);
+        int points = 0;
+        for (DevelopmentCard card : cards) {
+            if (card.isVictoryPoint()) {
+                points++;
+            }
+        }
+        return points;
+    }
 }
