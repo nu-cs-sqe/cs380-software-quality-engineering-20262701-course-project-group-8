@@ -3,13 +3,14 @@
 ## Design Under Test
 
 ```java
-public class Game {
+public final class Game {
     public Game(List<Player> players)
     public Game(List<Player> players, Random random)
     public void startGame()
     public GamePhase getPhase()
     public Board getBoard()
     public Bank getBank()
+    public List<Player> getPlayers()
     public Player getCurrentPlayer()
     public Player getSetupPlayer()
     public boolean isSetupFinished()
@@ -33,24 +34,24 @@ public class Game {
 }
 ```
 
-- `Game(List<Player> players)` initializes a new game with the supplied players. The player list must not be `null` and must contain a valid number of players. For this analysis, assume a game requires 3–4 players. Invalid player counts or a `null` list throw `IllegalArgumentException`.
-- `startGame()` starts the game. It can only be called when the game has not started. It transitions the game into the setup phase and initializes the first player's turn.
+- `Game(List<Player> players)` initializes a new game with the supplied players. The player list must not be `null` and must contain a valid number of players. A game requires 3–4 players, using the bounds in `GameRules`. Invalid player counts throw `IllegalArgumentException`; a `null` list throws `NullPointerException`.
+- `startGame()` starts the game. It can only be called when the game has not started. It transitions the game into `SETUP`, with the first player assigned as the setup player. The first normal turn begins after `completeSetup()`.
 - `getPhase()` returns the current game phase. The possible phases are `NOT_STARTED`, `SETUP`, `PLAYING`, and `FINISHED`.
-- `getCurrentPlayer()` returns the player whose turn it currently is. Before the game starts, there is no current player.
+- `getCurrentPlayer()` returns the player whose turn it currently is. Returns `null` in `NOT_STARTED` and `SETUP`, the current player in `PLAYING`, and the winner in `FINISHED`.
 - `advanceTurn()` advances the current turn to the next player. Turns proceed in player order and wrap around from the last player to the first player. It can only be called while the game is in the `PLAYING` phase.
-- `endGame(Player winner)` ends the game and records the winning player. The winner must belong to the game. The game must already have started and must not already be finished.
+- `endGame(Player winner)` ends the game and records the winning player. The winner must belong to the game. The game must be in `PLAYING`. An external winner throws `IllegalArgumentException`; a null winner throws `NullPointerException` with the current immutable player-list implementation. The score and current-turn winner restrictions are not yet enforced by `Game.endGame`.
 - `getWinner()` returns the winning player after the game ends. Before the game ends, it returns `null`.
 - `GamePhase` is an enum representing the lifecycle of the game: `NOT_STARTED`, `SETUP`, `PLAYING`, and `FINISHED`.
 - `completeSetup()` transitions between `GamePhase`. The console places every starting piece before it calls this. The method itself still moves `SETUP` to `PLAYING` so the lifecycle tests can enter play without a full placement.
 - During `SETUP`, `getCurrentPlayer()` stays `null`. `getSetupPlayer()` is the player who places next. Turn order is the order of the player list: the first round walks that list, and the second round walks it in reverse. `GameLoop` shuffles the list before it builds the game.
-- Each setup turn places one settlement, then one road that touches that settlement. A settlement cannot sit on or beside another settlement or city. The second settlement pays one resource for each adjacent non-desert hex. Each settlement is worth 1 victory point.
-- After setup, `distributeResources(int)` pays 1 resource for a settlement and 2 for a city on every hex whose number was rolled. A roll of 7 pays nothing. `buildRoad`, `buildSettlement`, and `buildCity` spend the usual costs and follow the distance rule, road connection, and city-upgrade rule.
-- `legalRoads()` lists, for the current player, every edge with no road on it where at least one endpoint has that player's settlement or city, or touches one of that player's roads. When no edge qualifies it returns an empty list.
-- `legalSettlements()` lists, for the current player, every vertex that passes the distance rule and touches one of that player's roads. When no vertex qualifies it returns an empty list.
-- `buildRoad` and `buildSettlement` throw `IllegalArgumentException` for a spot that is not in the matching legal list. They check the spot before taking any resources, so a rejected build leaves the hand unchanged.
-- `trade` exchanges resources between two players in this game. `giver` gives `giveAmount` of `give` and receives `receiveAmount` of `receive`. `receiver` does the opposite. The bank is unchanged. Both amounts must be at least 1, and each player must already hold what they give. A short hand throws `IllegalStateException` and leaves both hands unchanged.
+- The intended setup sequence is one settlement and then one road touching that settlement. Settlement placement checks board membership and rejects occupied or adjacent-to-building vertices. Setup still lacks complete guards against repeated settlement placement, occupied or off-board roads, and extra placements after two rounds. The second settlement pays one resource for each adjacent non-desert hex. Each settlement is worth 1 victory point.
+- `distributeResources(int)` pays 1 resource per settlement and 2 per city adjacent to matching productive hexes, excluding desert and robber-blocked hexes. A roll of 7 pays nothing; robber resolution is not yet integrated. If the bank cannot meet total demand for a resource, no player receives it unless there is only one claimant, who receives the remaining stock.
+- `legalRoads()` lists unoccupied board edges connected to the current player's settlement, city, or existing road endpoint. An opponent's settlement or city blocks extension through that vertex, but another valid endpoint may still permit construction. When no edge qualifies it returns an empty list.
+- `legalSettlements()` lists distinct board vertices connected to the current player's roads that are unoccupied and not adjacent to any settlement or city. When no vertex qualifies it returns an empty list.
+- `buildRoad`, `buildSettlement`, and `buildCity` require `PLAYING`. They validate placement or settlement ownership, piece limits (15 roads, 5 settlements, 4 cities), affordability, and bank capacity before deducting resources. Road costs are 1 brick and 1 lumber; settlement costs are 1 brick, 1 lumber, 1 wool, and 1 grain; city costs are 3 ore and 2 grain. Invalid locations throw `IllegalArgumentException`; invalid phase, insufficient resources, bank capacity, or exhausted pieces throw `IllegalStateException`. A successful settlement adds 1 victory point; a city replaces an owned settlement and adds 1 point; a road adds no immediate point. Longest Road integration remains pending.
+- `trade` exchanges resources between two players in this game. `giver` gives `giveAmount` of `give` and receives `receiveAmount` of `receive`. `receiver` does the opposite. The bank is unchanged. The intended rule requires both amounts to be positive and both players to belong to the game. Currently, only giver membership and positive `giveAmount` are explicitly validated, along with both players' ability to pay. A short hand throws `IllegalStateException` before transfer. Receiver membership, positive `receiveAmount`, distinct parties, current-player/phase restrictions, and mutual consent remain incomplete; invalid receive amounts can cause partial transfers.
 - `tradeWithBank` trades 4 of `offer` to the bank for 1 of `request`. The player must hold at least 4. The bank must hold at least 1 of `request` and must have room for 4 more of `offer` without passing `Bank.RESOURCE_SUPPLY` (19). A trade that fails one of those checks throws `IllegalStateException` and leaves the hand and the bank unchanged.
-- Invalid lifecycle operations throw `IllegalStateException`. Invalid player arguments throw `IllegalArgumentException`.
+- Invalid lifecycle operations throw `IllegalStateException`. Exception types for invalid player arguments depend on the specific method and input; see the test cases.
 
 ## Step 1-3: Analysis
 
@@ -60,7 +61,7 @@ public class Game {
 |---|---|---|---|
 | Input | `players` | Pointer | `null`, non-null |
 | Input | number of players | Interval [3, 4] | 1, 2, 3, 4, 5 |
-| Output | a new `Game` object, or an exception | Cases | object created, `IllegalArgumentException` |
+| Output | a new `Game` object, or an exception | Cases | object created, `NullPointerException`, `IllegalArgumentException` |
 
 ### Method: `startGame()`
 
@@ -68,7 +69,7 @@ public class Game {
 |---|---|---|---|
 | Input | current game phase | Enum | `NOT_STARTED`, `SETUP`, `PLAYING`, `FINISHED` |
 | Output | updated game phase, or an exception | Cases | transitions to `SETUP`, `IllegalStateException` |
-| Output | current player | Pointer | first player initialized, no player initialized |
+| Output | current player / setup player | Pointer | current player is `null` during setup; first setup player initialized |
 
 ### Method: `getPhase()`
 
@@ -101,7 +102,7 @@ public class Game {
 |---|---|---|---|
 | Input | `winner` | Pointer | `null`, valid player, external player |
 | Input | current game phase | Enum | `NOT_STARTED`, `SETUP`, `PLAYING`, `FINISHED` |
-| Output | updated game phase, or an exception | Cases | transitions to `FINISHED`, `IllegalArgumentException`, `IllegalStateException` |
+| Output | updated game phase, or an exception | Cases | transitions to `FINISHED`, `NullPointerException`, `IllegalArgumentException`, `IllegalStateException` |
 | Output | winner | Pointer | valid winner recorded |
 
 ### Method: `getWinner()`
@@ -122,7 +123,8 @@ public class Game {
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | current player's pieces | Collection | settlements only, settlements and roads |
+| Input | current player's pieces | Collection | settlements, cities, existing roads |
+| Input | opponent building at road endpoint | Cases | none, settlement, city, other endpoint remains valid |
 | Input | edges already taken | Collection | none, own road, another player's road |
 | Output | legal edges | Collection | empty, one or more edges |
 
@@ -130,17 +132,23 @@ public class Game {
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | road end distance from own settlement | Interval | 1 (too close), 2 (allowed) |
-| Input | vertex already taken | Boolean | free, occupied |
+| Input | road end distance from any building | Interval | 0 (occupied), 1 (too close), 2 (allowed if otherwise legal) |
+| Input | board membership | Boolean | on board, off board |
+| Input | vertex already taken | Cases | free, settlement, city |
 | Output | legal vertices | Collection | empty, one or more vertices |
 
-### Method: `buildRoad(Edge edge)` / `buildSettlement(Vertex vertex)`
+### Method: `buildRoad(Edge edge)` / `buildSettlement(Vertex vertex)` / `buildCity(Vertex vertex)`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `edge` / `vertex` | Cases | in the legal list, not in the legal list |
-| Input | player's resources | Cases | enough, not enough |
-| Output | piece built, or an exception | Cases | built and paid; `IllegalArgumentException` with nothing paid; `IllegalStateException` |
+| Input | game phase | Enum | `NOT_STARTED`, `SETUP`, `PLAYING`, `FINISHED` |
+| Input | `edge` / `vertex` | Cases | legal road or settlement location, owned settlement for city upgrade, invalid location, null |
+| Input | roads owned | Interval [0, 15] | 14, 15 |
+| Input | settlements owned | Interval [0, 5] | 4, 5 |
+| Input | cities owned | Interval [0, 4] | 3, 4 |
+| Input | player's resources | Cases | exact cost, one required resource short |
+| Input | bank capacity for required payment | Cases | sufficient capacity, insufficient capacity |
+| Output | piece built, or an exception | Cases | built and paid; `IllegalArgumentException` or `IllegalStateException` with no state change on validation failure |
 
 ### Method: `trade(Player giver, ResourceType give, int giveAmount, Player receiver, ResourceType receive, int receiveAmount)`
 
@@ -164,7 +172,10 @@ public class Game {
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | terrain of the rolled hex | Enum | `FORESTS`, `HILLS`, `MOUNTAINS`, `FIELDS`, `PASTURES` |
+| Input | terrain of the rolled hex | Enum | `FORESTS`, `HILLS`, `MOUNTAINS`, `FIELDS`, `PASTURES`, desert |
+| Input | dice result / hex | Cases | matching roll, nonmatching roll, 7, robber-blocked hex |
+| Input | adjacent building | Cases | none, settlement, city |
+| Input | bank stock relative to demand | Cases | 0, insufficient for one claimant, insufficient for multiple claimants, sufficient |
 | Output | resource paid to the owner | Cases | `FORESTS` -> `LUMBER`, `HILLS` -> `BRICK`, `MOUNTAINS` -> `ORE`, `FIELDS` -> `GRAIN`, `PASTURES` -> `WOOL` |
 
 ## Step 4: Test Cases
@@ -173,9 +184,9 @@ public class Game {
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 1 | `players` is `null` | `IllegalArgumentException` is thrown |:white_check_mark:|
+| Test Case 1 | `players` is `null` | `NullPointerException` is thrown | :white_check_mark: |
 | Test Case 2 | Player list contains 1 player | `IllegalArgumentException` is thrown |:white_check_mark:|
-| Test Case 3 | Player list contains 2 players | `IllegalArgumentException` is thrown |:white_check_mark:|
+| Test Case 3 | Player list contains 2 players | `IllegalArgumentException` is thrown | :x: |
 | Test Case 4 | Player list contains 3 players | A `Game` object is created successfully |:white_check_mark:|
 | Test Case 5 | Player list contains 4 players | A `Game` object is created successfully |:white_check_mark:|
 | Test Case 6 | Player list contains 5 players | `IllegalArgumentException` is thrown |:white_check_mark:|
@@ -185,7 +196,7 @@ public class Game {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 7 | Game has been constructed but not started | Game phase changes to `SETUP` |:white_check_mark:|
-| Test Case 8 | Game has been constructed with 3 players | First player is assigned as the current player |:white_check_mark:|
+| Test Case 8 | Game has been constructed with 3 players; game starts and setup is completed | First player is assigned as the current player | :white_check_mark: |
 | Test Case 9 | Game has already entered `SETUP` | `IllegalStateException` is thrown |:white_check_mark:|
 | Test Case 10 | Game is already in `PLAYING` | `IllegalStateException` is thrown |:white_check_mark:|
 | Test Case 11 | Game is already `FINISHED` | `IllegalStateException` is thrown |:white_check_mark:|
@@ -204,7 +215,7 @@ public class Game {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 16 | Game has not started | Returns `null` |:white_check_mark:|
-| Test Case 17 | Game has started with 3 players | Returns the first player |:white_check_mark:|
+| Test Case 17 | Game has started with 3 players and setup is complete | Returns the first player | :white_check_mark: |
 | Test Case 18 | Game is in `PLAYING` and current player is the first player | Returns the first player |:white_check_mark:|
 | Test Case 19 | Game is in `PLAYING` and current player is the last player | Returns the last player |:white_check_mark:|
 
@@ -214,8 +225,8 @@ public class Game {
 |---|---|---|---|
 | Test Case 20 | Game has not started | `IllegalStateException` is thrown |:white_check_mark:|
 | Test Case 21 | Game is in `SETUP` | `IllegalStateException` is thrown |:white_check_mark:|
-| Test Case 22 | Game is in `PLAYING` with 3 players; first player is current | Current player changes to the second player |:white_check_mark:|
-| Test Case 23 | Game is in `PLAYING` with 3 players; last player is current | Current player wraps around to the first player |:white_check_mark:|
+| Test Case 22 | Game is in `PLAYING` with 3 players; second player is current | Current player changes to the third player | :x: |
+| Test Case 23 | Game is in `PLAYING` with 3 players; last player is current | Current player wraps around to the first player | :x: |
 | Test Case 24 | Game is in `PLAYING` with 3 players; first player is current | Current player changes to the second player |:white_check_mark:|
 | Test Case 25 | Game is in `PLAYING` with 4 players; second player is current | Current player changes to the third player |:white_check_mark:|
 | Test Case 26 | Game is in `PLAYING` with 4 players; last player is current | Current player wraps around to the first player |:white_check_mark:|
@@ -225,7 +236,7 @@ public class Game {
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 28 | `winner` is `null` | `IllegalArgumentException` is thrown |:white_check_mark:|
+| Test Case 28 | `winner` is `null` | `NullPointerException` is thrown | :white_check_mark: |
 | Test Case 29 | `winner` is a player belonging to the game, and game is in `PLAYING` | Game phase changes to `FINISHED` and winner is recorded |:white_check_mark:|
 | Test Case 30 | `winner` is a player not belonging to the game | `IllegalArgumentException` is thrown |:white_check_mark:|
 | Test Case 31 | Game has not started | `IllegalStateException` is thrown |:white_check_mark:|
@@ -252,7 +263,7 @@ public class Game {
 
 ### Method under test: setup placement
 
-Covered by `GameTest`. The board is created from a seeded `Random`.
+Covered by `GameTest`; fixtures use seeded boards or mocked boards depending on the test.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
@@ -297,7 +308,7 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | Test Case 65 | `A` has 1 `WOOL` and offers 2; `B` has 1 `BRICK` | `IllegalStateException`. Both hands stay unchanged | :white_check_mark: |
 | Test Case 66 | `A` has 2 `WOOL` and `B` has 0 `BRICK` | `IllegalStateException`. Both hands stay unchanged | :white_check_mark: |
 | Test Case 67 | `giveAmount` is 0 | `IllegalArgumentException`. Both hands stay unchanged | :white_check_mark: |
-| Test Case 68 | The giver is not a player in this game | `IllegalArgumentException`. Both hands stay unchanged | :white_check_mark: |
+| Test Case 68 | Game contains 3 valid players; the giver is not a member of the game | `IllegalArgumentException`. Both hands stay unchanged | :x: |
 
 ### Method under test: `tradeWithBank(Player player, ResourceType offer, ResourceType request)`
 
@@ -396,6 +407,8 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 |---|---|---|---|
 | Test Case 100 | Player attempts to build a settlement on a vertex occupied by an opponent's city | IllegalArgumentException; buildings, resources, bank resources, and victory points remain unchanged | :white_check_mark: |
 | Test Case 101 | Player attempts to build a settlement adjacent to an existing city | IllegalArgumentException; buildings, resources, bank resources, and victory points remain unchanged | :white_check_mark: |
+
+The following board membership and phase-validation cases (TC102–111) are in `GameConstructionPhaseTest.java`.
 
 ### Method under test: `buildCity(Vertex vertex)` phase validation
 
