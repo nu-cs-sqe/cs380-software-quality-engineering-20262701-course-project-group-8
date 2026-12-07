@@ -1829,6 +1829,66 @@ public class GameTest {
         verify(board);
     }
 
+    // TC83
+    @Test
+    public void buildSettlement_missingGrain_leavesResourcesUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Vertex middle = vertex(1);
+        Vertex target = vertex(2);
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+
+        alice.addRoad(new Edge(site, middle));
+        alice.addRoad(new Edge(middle, target));
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+        bank.giveResource(ResourceType.WOOL, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+        alice.addResource(ResourceType.WOOL, 1);
+
+        expect(board.getAdjacentVertices(middle))
+            .andStubReturn(List.of(site, target));
+
+        expect(board.getAdjacentVertices(target))
+            .andStubReturn(List.of(middle));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildSettlement(target));
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(18, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(18, bank.getResourceCount(ResourceType.WOOL));
+        assertEquals(19, bank.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(1, alice.getVictoryPoints());
+        assertEquals(List.of(site), alice.getSettlementLocations());
+
+        verify(board);
+    }
 
     private static int count(int[] lumber, int[] grain) {
         ResourceType type = (ResourceType) getCurrentArguments()[0];

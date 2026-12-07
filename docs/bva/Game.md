@@ -332,3 +332,9 @@ Covered by `GameTest`. The board is created from a seeded `Random`.
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 82 | Player has 1 brick and 0 lumber and attempts to build on a legal edge | IllegalStateException; player's resources, bank resources, and road count remain unchanged | :white_check_mark: |
+
+### Method under test: `buildSettlement(Vertex vertex)` resource payment
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 83 | Player has 1 brick, 1 lumber, 1 wool, and 0 grain and attempts to build at a legal vertex | IllegalStateException; player's resources, bank resources, settlement count, and victory points remain unchanged | :white_check_mark: |
