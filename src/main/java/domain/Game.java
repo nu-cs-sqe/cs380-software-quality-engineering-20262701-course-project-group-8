@@ -15,8 +15,6 @@ public final class Game {
     private static final int SECOND_SETUP_ROUND = 1;
     private static final int SETUP_ROUNDS = 2;
     private static final int NO_PRODUCTION_ROLL = 7;
-    private static final int CITY_ORE = 3;
-    private static final int CITY_GRAIN = 2;
     private static final int BANK_TRADE_OFFER = 4;
     private static final int SETTLEMENT_PRODUCTION = 1;
     private static final int CITY_PRODUCTION = 2;
