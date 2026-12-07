@@ -721,7 +721,7 @@ public class GameTest {
         Edge second = new Edge(vertex(1), vertex(2));
         Edge third = new Edge(vertex(2), far);
 
-        int[] settlements = new int[1];
+        List<Vertex> settlements = new ArrayList<>();
         int[] roads = new int[1];
         int[] cities = new int[1];
         int[] points = new int[1];
@@ -739,7 +739,8 @@ public class GameTest {
         stubBoard(board, List.of(site),
             List.of(firstRoad, second, third), List.of());
 
-        stubRoadBuilder(alice, built);
+        expect(alice.getRoadLocations())
+            .andStubAnswer(() -> List.copyOf(built));
         stubIdle(bob, cara);
 
         stubPieces(alice, settlements, roads, cities, points, hand);
@@ -2315,6 +2316,54 @@ public class GameTest {
 
         verify(board);
     }
+
+    // TC92
+    @Test
+    public void buildCity_emptyVertex_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        Vertex site = vertex(0);
+        Vertex target = vertex(2);
+
+        alice.addIntersection(site, Building.SETTLEMENT);
+        alice.addVictoryPoints(1);
+
+        bank.giveResource(ResourceType.ORE, 3);
+        bank.giveResource(ResourceType.GRAIN, 2);
+
+        alice.addResource(ResourceType.ORE, 3);
+        alice.addResource(ResourceType.GRAIN, 2);
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.buildCity(target));
+
+        assertEquals(1, alice.getSettlementCount());
+        assertEquals(0, alice.getCityCount());
+        assertEquals(1, alice.getVictoryPoints());
+
+        assertTrue(alice.getSettlementLocations().contains(site));
+        assertFalse(alice.getCityLocations().contains(target));
+
+        assertEquals(3, alice.getResourceCount(ResourceType.ORE));
+        assertEquals(2, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(16, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(17, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(board);
+    }
         
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {
@@ -2451,11 +2500,14 @@ public class GameTest {
     }
 
     private static void stubPieces(Player player,
-        int[] settlements, int[] roads, int[] cities,
+        List<Vertex> settlements, int[] roads, int[] cities,
         int[] points, Map<ResourceType, Integer> hand) {
 
         expect(player.getSettlementCount())
-            .andStubAnswer(() -> settlements[0]);
+            .andStubAnswer(settlements::size);
+
+        expect(player.getSettlementLocations())
+            .andStubAnswer(() -> List.copyOf(settlements));
 
         expect(player.getRoadCount())
             .andStubAnswer(() -> roads[0]);
@@ -2475,19 +2527,25 @@ public class GameTest {
             });
     }
 
-    private static void expectPiece(Player player, Vertex site, Building building,
-            int[] settlements, int[] cities, int[] points) {
+    private static void expectPiece(Player player,
+        Vertex site, Building building,
+        List<Vertex> settlements, int[] cities, int[] points) {
+
         player.addIntersection(site, building);
+
         expectLastCall().andAnswer(() -> {
             if (building == Building.CITY) {
-                settlements[0] = settlements[0] - 1;
+                settlements.remove(site);
                 cities[0] = cities[0] + 1;
             } else {
-                settlements[0] = settlements[0] + 1;
+                settlements.add(site);
             }
+
             return null;
         });
+
         player.addVictoryPoints(1);
+
         expectLastCall().andAnswer(() -> {
             points[0] = points[0] + 1;
             return null;

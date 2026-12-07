@@ -462,6 +462,12 @@ public final class Game {
     public void buildCity(Vertex vertex) {
         Player player = getCurrentPlayer();
 
+        if (vertex == null
+                || !player.getSettlementLocations().contains(vertex)) {
+            throw new IllegalArgumentException(
+                "Error: Player must own a settlement at this vertex");
+        }
+
         if (player.getCityCount() >= MAX_CITIES) {
             throw new IllegalStateException(
                 "Error: Player has reached maximum city count");
