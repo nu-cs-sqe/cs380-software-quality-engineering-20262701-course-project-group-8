@@ -2082,6 +2082,68 @@ public class GameTest {
         verify(board);
     }
 
+    // TC88
+    @Test
+    public void buildSettlement_fourSettlements_canBuildFifthSettlement() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        for (int i = 0; i < 4; i++) {
+            alice.addIntersection(vertex(i * 2), Building.SETTLEMENT);
+            alice.addVictoryPoints(1);
+        }
+
+        Vertex middle = vertex(7);
+        Vertex target = vertex(8);
+
+        alice.addRoad(new Edge(vertex(6), middle));
+        alice.addRoad(new Edge(middle, target));
+
+        List<ResourceType> resources = List.of(
+            ResourceType.BRICK,
+            ResourceType.LUMBER,
+            ResourceType.WOOL,
+            ResourceType.GRAIN
+        );
+
+        for (ResourceType type : resources) {
+            bank.giveResource(type, 1);
+            alice.addResource(type, 1);
+        }
+
+        expect(board.getAdjacentVertices(middle))
+            .andStubReturn(List.of(vertex(6), target));
+
+        expect(board.getAdjacentVertices(target))
+            .andStubReturn(List.of(middle));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertEquals(4, alice.getSettlementCount());
+
+        game.buildSettlement(target);
+
+        assertEquals(5, alice.getSettlementCount());
+        assertEquals(5, alice.getVictoryPoints());
+        assertTrue(alice.getSettlementLocations().contains(target));
+
+        for (ResourceType type : resources) {
+            assertEquals(0, alice.getResourceCount(type));
+            assertEquals(19, bank.getResourceCount(type));
+        }
+
+        verify(board);
+    }
+
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {
 
