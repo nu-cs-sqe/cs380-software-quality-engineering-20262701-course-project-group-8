@@ -18,6 +18,7 @@ public final class Game {
     private static final int BANK_TRADE_OFFER = 4;
     private static final int SETTLEMENT_PRODUCTION = 1;
     private static final int CITY_PRODUCTION = 2;
+    private static final int MAX_ROADS = 15;
 
     private final List<Player> players;
     private final Board board;
@@ -426,6 +427,11 @@ public final class Game {
         }
 
         Player player = getCurrentPlayer();
+
+        if (player.getRoadCount() >= MAX_ROADS) {
+            throw new IllegalStateException(
+                "Error: Player has reached maximum road count");
+        }
 
         payForPurchase(player, PurchaseType.ROAD);
 

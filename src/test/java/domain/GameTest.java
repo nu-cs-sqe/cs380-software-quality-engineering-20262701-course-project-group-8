@@ -2031,6 +2031,57 @@ public class GameTest {
         verify(board);
     }
 
+    // TC87
+    @Test
+    public void buildRoad_fifteenRoads_cannotBuildSixteenthRoad() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+
+        Board board = mock(Board.class);
+        Bank bank = new Bank(new Random(42));
+
+        alice.addIntersection(vertex(0), Building.SETTLEMENT);
+
+        for (int i = 0; i < 15; i++) {
+            alice.addRoad(new Edge(vertex(i), vertex(i + 1)));
+        }
+
+        Edge target = new Edge(vertex(15), vertex(16));
+
+        bank.giveResource(ResourceType.BRICK, 1);
+        bank.giveResource(ResourceType.LUMBER, 1);
+
+        alice.addResource(ResourceType.BRICK, 1);
+        alice.addResource(ResourceType.LUMBER, 1);
+
+        expect(board.getEdges())
+            .andReturn(List.of(target));
+
+        replay(board);
+
+        Game game = startedGame(
+            List.of(alice, bob, cara), board, bank);
+
+        game.completeSetup();
+
+        assertEquals(15, alice.getRoadCount());
+
+        assertThrows(IllegalStateException.class,
+            () -> game.buildRoad(target));
+
+        assertEquals(15, alice.getRoadCount());
+        assertFalse(alice.getRoadLocations().contains(target));
+
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, alice.getResourceCount(ResourceType.LUMBER));
+
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+        assertEquals(18, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(board);
+    }
+
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {
 
