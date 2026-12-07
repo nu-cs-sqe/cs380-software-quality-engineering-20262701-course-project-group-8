@@ -981,6 +981,29 @@ public class GameLoopTest {
         assertEquals(0, b.getResourceCount(ResourceType.WOOL));
     }
 
+    // TC81
+    @Test
+    public void playTurn_neighborOnHexWithNoCards_skipsStealPrompt() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        Hex chosen = firstOpenHex(game);
+        b.addIntersection(game.getBoard().getVerticesAt(chosen).get(0),
+            Building.SETTLEMENT);
+        GameLoop loop = loopWithInput("1\n1\n", diceRollingSeven());
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+        assertFalse(output.contains("choose a player:"));
+        for (ResourceType type : ResourceType.values()) {
+            assertEquals(0, a.getResourceCount(type));
+            assertEquals(0, b.getResourceCount(type));
+        }
+    }
+
     private static Hex firstOpenHex(Game game) {
         for (Hex hex : game.getBoard().getHexes()) {
             if (!hex.hasRobber()) {
