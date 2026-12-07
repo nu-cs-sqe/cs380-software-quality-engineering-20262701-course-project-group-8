@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.Bank;
+import domain.Building;
 import domain.Dice;
 import domain.Game;
 import domain.GamePhase;
@@ -957,6 +958,27 @@ public class GameLoopTest {
         String output = out.toString(StandardCharsets.UTF_8);
         assertEquals(3, countOccurrences(output, "Enter a number from the list."));
         assertEquals(chosen, game.getBoard().getRobberHex());
+    }
+
+    // TC80
+    @Test
+    public void playTurn_stealLastCardFromNeighbor_givesWoolToCurrentPlayer() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        Hex chosen = firstOpenHex(game);
+        b.addIntersection(game.getBoard().getVerticesAt(chosen).get(0),
+            Building.SETTLEMENT);
+        b.addResource(ResourceType.BRICK, 1);
+        b.addResource(ResourceType.WOOL, 1);
+        GameLoop loop = loopWithInput("1\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        assertEquals(0, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, b.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, b.getResourceCount(ResourceType.WOOL));
     }
 
     private static Hex firstOpenHex(Game game) {

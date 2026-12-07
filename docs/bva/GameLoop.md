@@ -463,7 +463,7 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 ### Method under test: `stealFromNeighbor(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 80 | `B` has a settlement on the chosen hex and holds 1 brick and 1 wool. Input chooses `B`, and `random.nextInt` returns `n - 1` | `A` gains 1 wool. `B` has 1 brick and 0 wool | :x: |
+| Test Case 80 | `B` has a settlement on the chosen hex and holds 1 brick and 1 wool. Input chooses `B`, and `random.nextInt` returns `n - 1` | `A` gains 1 wool. `B` has 1 brick and 0 wool | :white_check_mark: |
 | Test Case 81 | `B` has a settlement on the chosen hex and holds no cards | No steal prompt is shown. `B` still has no cards | :x: |
 | Test Case 82 | `B` and `C` both have a settlement on the chosen hex and each holds 1 wool. Input chooses player `2` (`C`) | `C` has 0 wool. `A` has 1 wool. `B` still has 1 wool | :x: |
 

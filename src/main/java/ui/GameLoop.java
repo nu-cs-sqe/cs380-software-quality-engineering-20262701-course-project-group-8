@@ -276,8 +276,48 @@ public final class GameLoop {
                 sites.add(hex);
             }
         }
-        game.getBoard().moveRobber(
-            sites.get(readListedChoice(messages, sites.size()) - 1));
+        Hex chosen = sites.get(readListedChoice(messages, sites.size()) - 1);
+        game.getBoard().moveRobber(chosen);
+        stealFromNeighbor(game, messages, chosen);
+    }
+
+    private void stealFromNeighbor(Game game, Messages messages, Hex hex) {
+        Player current = game.getCurrentPlayer();
+        List<Player> victims = new ArrayList<>();
+        for (Player player : game.getPlayers()) {
+            if (player != current && cardCount(player) > 0
+                    && hasBuildingOn(game, player, hex)) {
+                victims.add(player);
+            }
+        }
+        if (victims.isEmpty()) {
+            return;
+        }
+        Player victim = victims.get(readListedChoice(messages, victims.size()) - 1);
+        ResourceType stolen = cardAt(victim, random.nextInt(cardCount(victim)));
+        victim.removeResource(stolen, 1);
+        current.addResource(stolen, 1);
+    }
+
+    private static boolean hasBuildingOn(Game game, Player player, Hex hex) {
+        for (Vertex vertex : game.getBoard().getVerticesAt(hex)) {
+            if (player.getSettlementLocations().contains(vertex)
+                    || player.getCityLocations().contains(vertex)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static ResourceType cardAt(Player player, int index) {
+        ResourceType[] types = ResourceType.values();
+        int position = 0;
+        int remaining = index;
+        while (remaining >= player.getResourceCount(types[position])) {
+            remaining -= player.getResourceCount(types[position]);
+            position++;
+        }
+        return types[position];
     }
 
     private void discardExtraCards(Game game, Messages messages) {
