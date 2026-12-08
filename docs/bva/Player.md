@@ -20,6 +20,8 @@ public class Player {
     public List<Edge> getRoadLocations();
     public void addIntersection(Vertex vertex, Building building);
     public void addRoad(Edge edge);
+    public void addDevelopmentCard(DevelopmentCard card);
+    public List<DevelopmentCard> getDevelopmentCards();
 }
 ```
 
@@ -36,6 +38,8 @@ public class Player {
 - `getRoadLocations()` returns a defensive copy of the list of edges occupied by the player's roads, or an empty list if none exist.
 - `addIntersection(Vertex vertex, Building building)` delegates to `Intersections` to associate a city or settlement with a vertex. Rejects null vertices and buildings with `NullPointerException` and `Building.ROAD` with `IllegalArgumentException`. A building at the same vertex is replaced rather than counted twice.
 - `addRoad(Edge edge)` delegates to `Intersections` to record a road. Rejects null edges with `NullPointerException`. Duplicate edges do not increase the road count.
+- `addDevelopmentCard(DevelopmentCard card)` adds a bought development card to the player.
+- `getDevelopmentCards()` returns a copy of the player's development cards in the order they were added, or an empty list if the player has none.
 
 ## Current Project Assumptions
 
@@ -49,6 +53,7 @@ public class Player {
 - Returned location lists are non-null defensive copies. Their order is unspecified.
 - Replacing a settlement with a city at the same vertex changes ownership counts but does not itself award victory points or charge resources.
 - Ten victory points is a winning threshold, not a maximum score.
+- Players start with no development cards. `Player` only stores cards; paying for them and checking whether one can be played happen elsewhere.
 - Resource and point tests assume arithmetic stays within the representable integer range. Blank-name validation and overflow handling appeared in the previous BVA but are not established by the current `Player` implementation; retain them as separate follow-up requirements rather than implementing them during this coordinate migration.
 
 ## Step 1-3: Analysis
@@ -169,6 +174,13 @@ public class Player {
 | Input | `edge` | Pointer | `null`, non-null |
 | Input | Edge ownership | Cases | Unoccupied by player, already owned by player |
 | Output | Ownership updated or exception | Cases | Road added, duplicate ignored, `NullPointerException` |
+
+### Method: `addDevelopmentCard(DevelopmentCard card)` and `getDevelopmentCards()`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | Number of owned cards | Integer | 0, 1, 2 |
+| Output | Development cards | Collection | Empty `List<DevelopmentCard>`, singleton list, two cards in the order added |
 
 ## Step 4: Test Cases
 
@@ -313,6 +325,14 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | Test Case 47 | `edge = null` | `NullPointerException` | :white_check_mark: |
 | Test Case 54 | Same edge added twice | Road count remains 1 | :white_check_mark: |
 
+### Method under test: `addDevelopmentCard(DevelopmentCard card)` and `getDevelopmentCards()`
+
+| | State of the System | Expected Output | Implemented? |
+|---|---|---|---|
+| Test Case 59 | Newly constructed player | Empty list | :x: |
+| Test Case 60 | Player has no cards; add a `KNIGHT` card | List contains only that card | :x: |
+| Test Case 61 | Player has a `KNIGHT` card; add a `MONOPOLY` card | List contains the `KNIGHT` card, then the `MONOPOLY` card | :x: |
+
 ## Deferred Requirements
 
 - Blank and empty player-name rejection: previously specified, but not implemented by the current constructor. Confirm the requirement separately.
@@ -329,3 +349,4 @@ This document describes the final public API. Temporary method names used during
 | Test Case 56 | Player owns one city; caller clears returned city locations list | Player still owns one city at the original vertex | :white_check_mark: |
 | Test Case 57 | Player owns one settlement; caller clears returned settlement locations list | Player still owns one settlement at the original vertex | :white_check_mark: |
 | Test Case 58 | Player owns one road; caller clears returned road locations list | Player still owns one road at the original edge | :white_check_mark: |
+| Test Case 62 | Player owns one development card; caller clears returned card list | Player still owns that card | :x: |
