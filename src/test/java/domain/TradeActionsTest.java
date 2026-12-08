@@ -386,4 +386,43 @@ public class TradeActionsTest {
 
         verify(alice, bob, cara);
     }
+
+    // TC11
+    @Test
+    public void trade_giverHasOneExtraResource_exchangesResourcesSuccessfully() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        expect(alice.getResourceCount(ResourceType.WOOL))
+            .andReturn(3);
+
+        expect(bob.getResourceCount(ResourceType.BRICK))
+            .andReturn(1);
+
+        alice.removeResource(ResourceType.WOOL, 2);
+        expectLastCall().once();
+
+        bob.addResource(ResourceType.WOOL, 2);
+        expectLastCall().once();
+
+        bob.removeResource(ResourceType.BRICK, 1);
+        expectLastCall().once();
+
+        alice.addResource(ResourceType.BRICK, 1);
+        expectLastCall().once();
+
+        replay(alice, bob, cara);
+
+        TradeActions tradeActions = new TradeActions(
+            List.of(alice, bob, cara));
+
+        tradeActions.trade(
+            alice, ResourceType.WOOL, 2,
+            bob, ResourceType.BRICK, 1);
+
+        verify(alice, bob, cara);
+    }
+
+    
 }
