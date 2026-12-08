@@ -19,6 +19,10 @@ public class TradeActions {
         validateParticipant(giver);
         validateParticipant(receiver);
 
+        if (giver == receiver) {
+            throw new IllegalArgumentException("Error: Players cannot trade with themselves");
+        }
+
         if (giveAmount < 1 || receiveAmount < 1) {
             throw new IllegalArgumentException(
                 "Error: Trade amount must be at least 1");
