@@ -331,7 +331,7 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 |---|---|---|---|
 | Test Case 59 | Newly constructed player | Empty list | :white_check_mark: |
 | Test Case 60 | Player has no cards; add a `KNIGHT` card | List contains only that card | :white_check_mark: |
-| Test Case 61 | Player has a `KNIGHT` card; add a `MONOPOLY` card | List contains the `KNIGHT` card, then the `MONOPOLY` card | :x: |
+| Test Case 61 | Player has a `KNIGHT` card; add a `MONOPOLY` card | List contains the `KNIGHT` card, then the `MONOPOLY` card | :white_check_mark: |
 
 ## Deferred Requirements
 
