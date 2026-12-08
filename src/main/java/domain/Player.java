@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -106,5 +107,9 @@ public class Player {
 
     public void addIntersection(Vertex vertex, Building building) {
         intersections.addBuilding(vertex, building);
+    }
+
+    public List<DevelopmentCard> getDevelopmentCards() {
+        return new ArrayList<>();
     }
 }

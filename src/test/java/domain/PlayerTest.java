@@ -625,4 +625,10 @@ public class PlayerTest {
         assertEquals(1, player.getRoadCount());
         assertEquals(List.of(edge), player.getRoadLocations());
     }
+
+    // TC59
+    @Test
+    public void getDevelopmentCards_newPlayer_returnsEmptyList() {
+        assertTrue(player.getDevelopmentCards().isEmpty());
+    }
 }
