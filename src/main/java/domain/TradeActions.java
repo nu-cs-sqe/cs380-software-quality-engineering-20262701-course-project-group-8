@@ -11,14 +11,15 @@ public class TradeActions {
         this.players = List.copyOf(players);
     }
 
+
     public void trade(Player giver, ResourceType give,
-            int giveAmount, Player receiver,
-            ResourceType receive, int receiveAmount) {
-        
+        int giveAmount, Player receiver,
+        ResourceType receive, int receiveAmount) {
+
         validateParticipant(giver);
         validateParticipant(receiver);
 
-        if (giveAmount < 1) {
+        if (giveAmount < 1 || receiveAmount < 1) {
             throw new IllegalArgumentException(
                 "Error: Trade amount must be at least 1");
         }
