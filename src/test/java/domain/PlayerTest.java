@@ -653,4 +653,16 @@ public class PlayerTest {
 
         assertEquals(List.of(knight, monopoly), player.getDevelopmentCards());
     }
+
+    // TC62
+    @Test
+    public void getDevelopmentCards_modifyReturnedList_doesNotModifyPlayer() {
+        DevelopmentCard knight = new DevelopmentCard(DevelopmentCardType.KNIGHT, 0);
+        player.addDevelopmentCard(knight);
+
+        List<DevelopmentCard> cards = player.getDevelopmentCards();
+        cards.clear();
+
+        assertEquals(List.of(knight), player.getDevelopmentCards());
+    }
 }

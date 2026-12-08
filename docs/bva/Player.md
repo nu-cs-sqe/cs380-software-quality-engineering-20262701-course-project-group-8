@@ -349,4 +349,4 @@ This document describes the final public API. Temporary method names used during
 | Test Case 56 | Player owns one city; caller clears returned city locations list | Player still owns one city at the original vertex | :white_check_mark: |
 | Test Case 57 | Player owns one settlement; caller clears returned settlement locations list | Player still owns one settlement at the original vertex | :white_check_mark: |
 | Test Case 58 | Player owns one road; caller clears returned road locations list | Player still owns one road at the original edge | :white_check_mark: |
-| Test Case 62 | Player owns one development card; caller clears returned card list | Player still owns that card | :x: |
+| Test Case 62 | Player owns one development card; caller clears returned card list | Player still owns that card | :white_check_mark: |
