@@ -56,7 +56,7 @@ public class TradeActions {
 |---|---|---|---|
 | Test Case 1 | Giver belongs to the game; receiver does not belong to the game; both have sufficient resources | IllegalArgumentException; both hands remain unchanged | :white_check_mark: |
 | Test Case 2 | Requested amount is 0 | IllegalArgumentException; both hands remain unchanged | :white_check_mark: |
-| Test Case 3 | Requested amount is -1 | IllegalArgumentException; both hands remain unchanged | :x: |
+| Test Case 3 | Requested amount is -1 | IllegalArgumentException; both hands remain unchanged | :white_check_mark: |
 | Test Case 4 | Giver and receiver are the same player | IllegalArgumentException; player's hand remains unchanged | :x: |
 | Test Case 5 | Giver does not belong to the game | IllegalArgumentException; both hands remain unchanged | :x: |
 | Test Case 6 | Offered amount is 0 | IllegalArgumentException; both hands remain unchanged | :x: |
