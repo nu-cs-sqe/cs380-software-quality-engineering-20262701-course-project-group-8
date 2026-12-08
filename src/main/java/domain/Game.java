@@ -15,7 +15,6 @@ public final class Game {
     private static final int SECOND_SETUP_ROUND = 1;
     private static final int SETUP_ROUNDS = 2;
     private static final int NO_PRODUCTION_ROLL = 7;
-    private static final int BANK_TRADE_OFFER = 4;
     private static final int SETTLEMENT_PRODUCTION = 1;
     private static final int CITY_PRODUCTION = 2;
     private static final int MAX_ROADS = 15;
@@ -31,6 +30,7 @@ public final class Game {
     private int setupRound;
     private boolean awaitingRoad;
     private Vertex pendingSettlement;
+    private final TradeActions tradeActions;
 
     public Game(List<Player> players) {
         this(players, new Random());
@@ -47,6 +47,7 @@ public final class Game {
         this.bank = bank;
         this.phase = GamePhase.NOT_STARTED;
         this.currentPlayerIndex = 0;
+        this.tradeActions = new TradeActions(this.players);
     }
 
     private static void validatePlayerCount(List<Player> players) {
@@ -146,6 +147,21 @@ public final class Game {
         }
 
         return sites;
+    }
+
+    public void trade(Player giver, ResourceType give,
+        int giveAmount, Player receiver,
+        ResourceType receive, int receiveAmount) {
+
+        tradeActions.trade(
+            giver, give, giveAmount,
+            receiver, receive, receiveAmount);
+    }
+
+    public void tradeWithBank(Player player,
+            ResourceType offer, ResourceType request) {
+
+        tradeActions.tradeWithBank(player, offer, request, bank);
     }
 
     public List<Edge> legalSetupRoads() {
@@ -573,36 +589,6 @@ public final class Game {
             throw new IllegalStateException(
                 "Error: Game is not in the playing phase");
         }
-    }
-
-    public void trade(Player giver, ResourceType give, int giveAmount,
-            Player receiver, ResourceType receive, int receiveAmount) {
-        if (!players.contains(giver)) {
-            throw new IllegalArgumentException("Error: Giver must be a player in this game");
-        }
-        if (giveAmount < 1) {
-            throw new IllegalArgumentException("Error: Trade amount must be at least 1");
-        }
-        if (giver.getResourceCount(give) < giveAmount
-                || receiver.getResourceCount(receive) < receiveAmount) {
-            throw new IllegalStateException("Error: Player cannot afford this trade");
-        }
-        giver.removeResource(give, giveAmount);
-        receiver.addResource(give, giveAmount);
-        receiver.removeResource(receive, receiveAmount);
-        giver.addResource(receive, receiveAmount);
-    }
-
-    public void tradeWithBank(Player player, ResourceType offer, ResourceType request) {
-        if (player.getResourceCount(offer) < BANK_TRADE_OFFER
-                || bank.getResourceCount(request) < 1
-                || bank.getResourceCount(offer) + BANK_TRADE_OFFER > Bank.RESOURCE_SUPPLY) {
-            throw new IllegalStateException("Error: Player cannot afford this trade");
-        }
-        player.removeResource(offer, BANK_TRADE_OFFER);
-        bank.receiveResource(offer, BANK_TRADE_OFFER);
-        bank.giveResource(request, 1);
-        player.addResource(request, 1);
     }
 
     private void pay(Player player, ResourceType type, int amount) {
