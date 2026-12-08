@@ -14,11 +14,9 @@ public class TradeActions {
     public void trade(Player giver, ResourceType give,
             int giveAmount, Player receiver,
             ResourceType receive, int receiveAmount) {
-
-        if (!players.contains(giver)) {
-            throw new IllegalArgumentException(
-                "Error: Giver must be a player in this game");
-        }
+        
+        validateParticipant(giver);
+        validateParticipant(receiver);
 
         if (giveAmount < 1) {
             throw new IllegalArgumentException(
@@ -52,5 +50,12 @@ public class TradeActions {
         bank.receiveResource(offer, BANK_TRADE_OFFER);
         bank.giveResource(request, 1);
         player.addResource(request, 1);
+    }
+
+    private void validateParticipant(Player player) {
+        if (!players.contains(player)) {
+            throw new IllegalArgumentException(
+                "Error: Giver must be a player in this game");
+        }
     }
 }
