@@ -65,7 +65,7 @@ public class TradeActions {
 | Test Case 9 | Receiver has one fewer resource than requested amount | IllegalStateException; both hands remain unchanged | :white_check_mark: |
 | Test Case 10 | Both players have exactly the required resources | Resources are exchanged successfully | :white_check_mark: |
 | Test Case 11 | Giver has one more resource than offered amount | Trade succeeds; giver retains one offered resource | :white_check_mark: |
-| Test Case 12 | Receiver has one more resource than requested amount | Trade succeeds; receiver retains one requested resource | :x: |
+| Test Case 12 | Receiver has one more resource than requested amount | Trade succeeds; receiver retains one requested resource | :white_check_mark: |
 
 ### Method under test: `tradeWithBank()`
 
