@@ -631,4 +631,14 @@ public class PlayerTest {
     public void getDevelopmentCards_newPlayer_returnsEmptyList() {
         assertTrue(player.getDevelopmentCards().isEmpty());
     }
+
+    // TC60
+    @Test
+    public void addDevelopmentCard_noCards_listContainsOnlyThatCard() {
+        DevelopmentCard knight = new DevelopmentCard(DevelopmentCardType.KNIGHT, 0);
+
+        player.addDevelopmentCard(knight);
+
+        assertEquals(List.of(knight), player.getDevelopmentCards());
+    }
 }
