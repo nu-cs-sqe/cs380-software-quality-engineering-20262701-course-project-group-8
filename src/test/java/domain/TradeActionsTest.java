@@ -158,4 +158,43 @@ public class TradeActionsTest {
 
         verify(alice, bob, cara);
     }
+
+    // TC5
+    @Test
+    public void trade_outsiderGiver_throwsAndLeavesHandsUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Player dan = mock(Player.class);
+
+        expect(dan.getResourceCount(ResourceType.WOOL))
+            .andStubReturn(2);
+
+        expect(dan.getResourceCount(ResourceType.BRICK))
+            .andStubReturn(0);
+
+        expect(alice.getResourceCount(ResourceType.WOOL))
+            .andStubReturn(0);
+
+        expect(alice.getResourceCount(ResourceType.BRICK))
+            .andStubReturn(1);
+
+        replay(alice, bob, cara, dan);
+
+        TradeActions tradeActions = new TradeActions(
+            List.of(alice, bob, cara));
+
+        assertThrows(IllegalArgumentException.class,
+            () -> tradeActions.trade(
+                dan, ResourceType.WOOL, 2,
+                alice, ResourceType.BRICK, 1));
+
+        assertEquals(2, dan.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, dan.getResourceCount(ResourceType.BRICK));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+
+        verify(alice, bob, cara, dan);
+    }
 }
