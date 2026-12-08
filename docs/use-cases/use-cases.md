@@ -5,12 +5,12 @@
 | UC-01 | Start New Catan Game | Implemented in console game loop |
 | UC-02 | Select Language | Implemented in console game loop |
 | UC-03 | Place Initial Settlements and Roads | Implemented |
-| UC-04 | Roll Dice and Collect Resources | Partial: console dice roll; limited domain resource distribution |
-| UC-05 | Build Road | Partial: domain implementation only |
-| UC-06 | Build Settlement | Partial: domain implementation only |
-| UC-07 | Upgrade Settlement to City | Partial: domain implementation only |
-| UC-08 | Handle a Roll of Seven and Move Robber | Partial: domain helpers only |
-| UC-09 | Trade Resources | Not implemented |
+| UC-04 | Roll Dice and Collect Resources | Implemented in the console game loop |
+| UC-05 | Build Road | Implemented in the console game loop; Longest Road is not awarded |
+| UC-06 | Build Settlement | Implemented in the console game loop |
+| UC-07 | Upgrade Settlement to City | Implemented in the console game loop |
+| UC-08 | Handle a Roll of Seven and Move Robber | Implemented in the console game loop |
+| UC-09 | Trade Resources | Partial: player trade and 4:1 bank trade are in the console; no acceptance step and no harbors |
 | UC-10 | Buy Development Card | Domain implementation only |
 | UC-11 | Play Development Card | Partial: domain implementation only |
 | UC-12 | Earn Special Victory Point Awards | Partial: qualification rules only |
@@ -89,7 +89,7 @@ Acceptance Criteria:
 - Alternate Flows:
   - 2.a If the input is blank, nonnumeric, or outside the available choices, the system displays an error and accepts another choice.
 - Postconditions: The selected language is used for subsequent console prompts.
-- Implementation Notes: Implemented by `GameLoop`, `LanguageSelector`, `LanguageCatalog`, and `Messages`. Localization of future gameplay interactions remains to be integrated.
+- Implementation Notes: Implemented by `GameLoop`, `LanguageSelector`, `LanguageCatalog`, and `Messages`. The current console prompts, including setup, building, and trading, use the selected language.
 - Related tests: `GameLoopTest`, `LanguageSelectorTest`, `LanguageCatalogTest`, `MessagesTest`.
 
 # User Story: Place Starting Pieces
@@ -159,8 +159,8 @@ Acceptance Criteria:
   - 3.b Desert and robber-occupied hexes produce no resources.
   - 4.a Apply the bank shortage rule for the affected resource.
 - Postconditions: Eligible players' hands and bank balances reflect the distribution.
-- Implementation Notes: The console announces the roll but does not call `Game.distributeResources`. Domain distribution currently pays only forest resources to settlement owners, skips seven, and checks availability one payout at a time. City production, full terrain mapping, and the aggregate shortage rule remain incomplete.
-- Related tests: `DiceTest`, `GameTest`, `HexTest`, `BoardTest`, `BankTest`.
+- Implementation Notes: `GameLoop.playTurn` announces the current player, rolls two dice, displays the total, calls `Game.distributeResources`, prints the hand, and then opens the turn menu. Distribution pays lumber, brick, ore, grain, and wool. Desert hexes and robber-blocked hexes pay nothing. A settlement receives 1 card and a city receives 2. If the bank cannot cover every claim for one resource, nobody receives it, unless there is a single claimant, who receives whatever remains. A roll of 7 pays nothing and starts UC-08 before the turn menu. The prompts are `robber.discard`, `robber.hex`, and `robber.steal` in the selected language.
+- Related tests: `DiceTest`, `GameTest`, `GameLoopTest`, `HexTest`, `BoardTest`, `BankTest`.
 
 # User Story: Expand the Player's Position
 
@@ -191,8 +191,8 @@ Acceptance Criteria:
   - 3.a Invalid, occupied, or disconnected edge: reject the selection without changing state.
   - 4.a Insufficient resources or no road pieces remaining: reject the purchase without deducting resources.
 - Postconditions: One road is added, the appropriate resources are paid, and the turn continues.
-- Implementation Notes: `Game.buildRoad` implements payment and placement, but does not fully validate edge legality, piece limits, or all resources before making deductions. The console menu advertises the action but `GameLoop.playTurn` does not handle it.
-- Related tests: `GameTest`, `GameRulesTest`, `PlayerTest`, `IntersectionsTest`.
+- Implementation Notes: `Game.buildRoad` checks the playing phase, `legalRoads()`, the 15-road limit, and the full cost before paying 1 brick and 1 lumber and recording the road. Menu choice 3 lists those edges and builds the selected one. A rejected build prints `turn.cannot` and leaves the hand unchanged. Longest Road (UC-12) is not reevaluated.
+- Related tests: `GameTest`, `GameLoopTest`, `GameRulesTest`, `PlayerTest`, `IntersectionsTest`.
 
 ## Use Case 6: Build Settlement
 
@@ -209,8 +209,8 @@ Acceptance Criteria:
   - 3.a Occupied, adjacent-to-building, disconnected, or off-board vertex: reject without changing state.
   - 4.a Insufficient resources or pieces: reject without deducting resources.
 - Postconditions: One settlement and one victory point are added; the turn continues.
-- Implementation Notes: `Game.buildSettlement` implements sequential payment, placement, and scoring. Normal-game placement constraints, complete prevalidation, piece limits, and console integration are incomplete.
-- Related tests: `GameTest`, `GameRulesTest`, `PlayerTest`, `IntersectionsTest`.
+- Implementation Notes: `Game.buildSettlement` checks the playing phase, `legalSettlements()`, the 5-settlement limit, and the full cost before paying and awarding 1 victory point. Menu choice 4 lists those vertices. A rejected build prints `turn.cannot` and leaves the hand unchanged.
+- Related tests: `GameTest`, `GameLoopTest`, `GameRulesTest`, `PlayerTest`, `IntersectionsTest`.
 
 ## Use Case 7: Upgrade Settlement to City
 
@@ -227,8 +227,8 @@ Acceptance Criteria:
   - 3.a The selected vertex does not contain the player's settlement: reject without changing state.
   - 4.a Insufficient resources or cities remaining: reject without deducting resources.
 - Postconditions: The player owns one fewer settlement and one more city, earns one additional victory point, and may collect two resources per adjacent productive hex on future matching rolls.
-- Implementation Notes: `Game.buildCity` implements sequential payment, replacement through the vertex map, and scoring; ownership validation, piece limits, full payment prevalidation, double production, and console integration are incomplete.
-- Related tests: `GameTest`, `GameRulesTest`, `PlayerTest`, `IntersectionsTest`.
+- Implementation Notes: `Game.buildCity` checks the playing phase, ownership of a settlement at the vertex, the 4-city limit, and the full cost before replacing that settlement with a city and awarding 1 victory point. Menu choice 5 lists the player's settlements. A later matching roll pays 2 for that city. A rejected upgrade prints `turn.cannot` and leaves the hand unchanged.
+- Related tests: `GameTest`, `GameLoopTest`, `GameRulesTest`, `PlayerTest`, `IntersectionsTest`.
 
 # User Story: Resolve the Robber
 
@@ -259,8 +259,8 @@ Acceptance Criteria:
   - 3.a Target is outside the board or already contains the robber: request another hex.
   - 5.a No eligible opponent has resources: skip stealing.
 - Postconditions: Required resources are discarded, the robber occupies its new hex, and any valid theft is resolved.
-- Implementation Notes: `GameRules.getDiscardCount`, `Board.moveRobber`, `Hex.producesResource`, and `ResourceHand.removeRandom` support individual steps. The integrated discard, victim-selection, theft, and console flows are not implemented.
-- Related tests: `GameRulesTest`, `BoardTest`, `HexTest`, `ResourceHandTest`.
+- Implementation Notes: On a roll of 7, `GameLoop` discards before moving the robber. A hand of 7 or fewer is not prompted. A larger hand discards half its cards, rounded down, one held resource at a time, and each card returns to the bank. A resource the player does not hold prints `setup.invalid` and does not count. The current player then chooses a hex other than the robber's current hex. Opponents with a building on the new hex and at least one card are listed; an empty list skips theft. The stolen card is chosen with the loop's `Random` in `ResourceType` order. Prompts use `robber.discard`, `robber.hex`, and `robber.steal`.
+- Related tests: `GameLoopTest`, `GameRulesTest`, `BoardTest`, `HexTest`, `ResourceHandTest`.
 
 # User Story: Trade Resources
 
@@ -287,7 +287,8 @@ Acceptance Criteria:
   - 3.b Invalid bank rate or insufficient bank supply: reject without changing balances.
   - 4.a Insufficient offered resources: reject without changing balances.
 - Postconditions: A successful trade exchanges the specified resources; otherwise no state changes.
-- Implementation Notes: Intended base-game functionality. No integrated trading or harbor support was found on the reviewed branch; `Bank` and `ResourceHand` provide basic resource operations.
+- Implementation Notes: `Game.trade` exchanges cards between two players in the game when both amounts are at least 1 and both hands can pay. `Game.tradeWithBank` trades 4 of one resource for 1 of another when the player can pay, the bank has the requested card, and the bank can hold 4 more of the offered card. A rejected trade leaves both balances unchanged. Menu choices 6 and 7 collect those choices from the current player during `PLAYING`. The other player is not asked to accept, and there are no 3:1 or 2:1 harbor rates.
+- Related tests: `GameTest`, `GameLoopTest`.
 
 # User Story: Use Development Cards
 
@@ -404,7 +405,7 @@ Acceptance Criteria:
   - 1.a Fewer than ten points: gameplay continues.
   - 1.b The threshold is reached outside the player's own turn: do not declare that player the winner until their turn.
 - Postconditions: The winner is recorded, the phase is `FINISHED`, and no further turns are played.
-- Implementation Notes: `GameLoop.endTurn` currently checks victory only when End turn is selected; immediate victory detection during a turn and all scoring sources are not integrated. `Game.endGame` records a participant as winner but does not independently validate their score.
+- Implementation Notes: `GameLoop.endTurn` checks the stored victory-point total only when End turn is selected. Settlements and cities contribute to that total. Longest Road, Largest Army, and victory-point cards do not. `Game.endGame` records a participant as the winner and does not check the score itself.
 - Related tests: `GameLoopTest`, `GameTest`, `GameRulesTest`.
 
 ## Use Case 15: Quit Game

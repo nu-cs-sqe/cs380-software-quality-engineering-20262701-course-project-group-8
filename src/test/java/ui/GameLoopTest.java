@@ -11,13 +11,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.Bank;
+import domain.Building;
 import domain.Dice;
 import domain.Game;
 import domain.GamePhase;
 import domain.GameRules;
+import domain.Hex;
 import domain.Player;
 import domain.PlayerColor;
 import domain.ResourceType;
+import domain.TerrainType;
 import domain.Vertex;
 import localization.LanguageCatalog;
 import localization.LanguageSelector;
@@ -72,6 +75,13 @@ public class GameLoopTest {
     private static Dice diceRolling(int total) {
         Random random = mock(Random.class);
         expect(random.nextInt(6)).andReturn(total / 2 - 1).anyTimes();
+        replay(random);
+        return new Dice(random);
+    }
+
+    private static Dice diceRollingSeven() {
+        Random random = mock(Random.class);
+        expect(random.nextInt(6)).andReturn(0).andReturn(5);
         replay(random);
         return new Dice(random);
     }
@@ -853,6 +863,185 @@ public class GameLoopTest {
         assertEquals(1, a.getResourceCount(ResourceType.BRICK));
         assertEquals(1, b.getResourceCount(ResourceType.WOOL));
         assertEquals(0, b.getResourceCount(ResourceType.BRICK));
+    }
+
+    // TC73
+    @Test
+    public void playTurn_rollEightWithEightLumber_keepsHandAndRobber() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addResource(ResourceType.LUMBER, 8);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        Hex robber = game.getBoard().getRobberHex();
+        assertEquals(8, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(TerrainType.DESERTS, robber.getTerrainType());
+        assertFalse(output.contains("Discard a card:"));
+    }
+
+    // TC74
+    @Test
+    public void playTurn_rollSevenWithSevenLumber_movesRobberAndAdvances() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        a.addResource(ResourceType.LUMBER, 7);
+        Game game = playingGame(a, b, c);
+        Hex chosen = firstOpenHex(game);
+        GameLoop loop = loopWithInput("1\n1\n", diceRollingSeven());
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+        assertEquals(7, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, b.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, c.getResourceCount(ResourceType.LUMBER));
+        assertEquals(chosen, game.getBoard().getRobberHex());
+        assertFalse(desert(game).hasRobber());
+    }
+
+    // TC75
+    @Test
+    public void playTurn_rollSevenWithEightLumber_discardsHalfToBank() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        Game game = playingGame(a, b, c);
+        giveFromBank(game, a, ResourceType.LUMBER, 8);
+        GameLoop loop = loopWithInput("2\n2\n2\n2\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(4, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(Bank.RESOURCE_SUPPLY - 4,
+            game.getBank().getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, b.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, c.getResourceCount(ResourceType.LUMBER));
+        assertEquals(4, countOccurrences(output, "Discard a card:"));
+    }
+
+    // TC77
+    @Test
+    public void playTurn_discardBrickWhenHoldingLumber_printsInvalidThenDiscardsLumber() {
+        Player a = new Player("A", PlayerColor.RED);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        giveFromBank(game, a, ResourceType.LUMBER, 8);
+        GameLoop loop = loopWithInput("1\n2\n2\n2\n2\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(4, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(Bank.RESOURCE_SUPPLY - 4,
+            game.getBank().getResourceCount(ResourceType.LUMBER));
+    }
+
+    // TC78
+    @Test
+    public void playTurn_invalidHexThenFirst_printsInvalidThreeTimesAndMovesRobber() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        Hex chosen = firstOpenHex(game);
+        GameLoop loop = loopWithInput("0\nabc\n19\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(3, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(chosen, game.getBoard().getRobberHex());
+    }
+
+    // TC80
+    @Test
+    public void playTurn_stealLastCardFromNeighbor_givesWoolToCurrentPlayer() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        Hex chosen = firstOpenHex(game);
+        b.addIntersection(game.getBoard().getVerticesAt(chosen).get(0),
+            Building.SETTLEMENT);
+        b.addResource(ResourceType.BRICK, 1);
+        b.addResource(ResourceType.WOOL, 1);
+        GameLoop loop = loopWithInput("1\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        assertEquals(0, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, b.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, b.getResourceCount(ResourceType.WOOL));
+    }
+
+    // TC81
+    @Test
+    public void playTurn_neighborOnHexWithNoCards_skipsStealPrompt() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        Hex chosen = firstOpenHex(game);
+        b.addIntersection(game.getBoard().getVerticesAt(chosen).get(0),
+            Building.SETTLEMENT);
+        GameLoop loop = loopWithInput("1\n1\n", diceRollingSeven());
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+        assertFalse(output.contains("choose a player:"));
+        for (ResourceType type : ResourceType.values()) {
+            assertEquals(0, a.getResourceCount(type));
+            assertEquals(0, b.getResourceCount(type));
+        }
+    }
+
+    // TC82
+    @Test
+    public void playTurn_stealFromSecondNeighbor_takesWoolFromC() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        Game game = playingGame(a, b, c);
+        Hex chosen = firstOpenHex(game);
+        List<Vertex> vertices = game.getBoard().getVerticesAt(chosen);
+        b.addIntersection(vertices.get(0), Building.SETTLEMENT);
+        c.addIntersection(vertices.get(1), Building.SETTLEMENT);
+        b.addResource(ResourceType.WOOL, 1);
+        c.addResource(ResourceType.WOOL, 1);
+        GameLoop loop = loopWithInput("1\n2\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, c.getResourceCount(ResourceType.WOOL));
+    }
+
+    private static Hex firstOpenHex(Game game) {
+        for (Hex hex : game.getBoard().getHexes()) {
+            if (!hex.hasRobber()) {
+                return hex;
+            }
+        }
+        return null;
+    }
+
+    private static Hex desert(Game game) {
+        for (Hex hex : game.getBoard().getHexes()) {
+            if (hex.getTerrainType() == TerrainType.DESERTS) {
+                return hex;
+            }
+        }
+        return null;
     }
 
     // TC29

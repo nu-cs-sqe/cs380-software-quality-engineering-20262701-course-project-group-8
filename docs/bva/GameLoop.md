@@ -27,6 +27,11 @@ public final class GameLoop {
     private Player readOtherPlayer(Game game, Messages messages)
     private ResourceType readResource(Messages messages)
     private int readPositiveAmount(Messages messages)
+    private void resolveRobber(Game game, Messages messages)
+    private void discardExtraCards(Game game, Messages messages)
+    private void discardOneCard(Game game, Messages messages, Player player)
+    private void chooseRobberHex(Game game, Messages messages)
+    private void stealFromNeighbor(Game game, Messages messages)
     private void printVertices(Game game, Messages messages, List<Vertex> sites)
     private void printEdges(Game game, Messages messages, List<Edge> sites)
     private String describeVertex(Game game, Vertex vertex)
@@ -42,14 +47,14 @@ Input and output are passed in, so tests drive it with a `Scanner` over a fixed 
 Test setup:
 - `selector` is created from `languages_two.properties` with test bundles `loop_en` / `loop_ja` in `src/test/resources/i18n/`
 - `defaultMessages` is the `loop_en` bundle
-- `dice` uses a stub `Random` so `roll()` always returns 8
+- `dice` uses a stub `Random` so `roll()` always returns 8, except where a case supplies a roll of 7
 - `random` is a stub whose `nextInt(n)` returns `n - 1`, so shuffling keeps the entered order
 - Players are named `A`, `B`, `C`, `D`
 
 Rules:
 - `chooseLanguage()` prints the prompt and the numbered language names, reads a line and calls `selector.select()`. On `IllegalArgumentException` it prints `language.invalid` and asks again.
 - `readPlayers()` asks for a count in [`GameRules.MIN_PLAYERS`, `GameRules.MAX_PLAYERS`] = [3, 4]. Invalid count -> print `players.countInvalid`, ask again. Then asks each name; names are trimmed; empty name -> print `players.nameEmpty`, ask again. Colors are given in `PlayerColor` order.
-- `playTurn()` prints whose turn it is, rolls the dice, pays resources for that roll, prints the hand, then shows the turn menu.
+- `playTurn()` prints whose turn it is and rolls the dice. A total other than 7 calls `distributeResources`. A total of 7 pays nothing and calls `resolveRobber()` before the menu. The hand is printed, then the turn menu is shown.
   - `1` (end turn): if the current player has ≥ `WINNING_POINTS` -> `endGame`, print `game.winner`, return `false`; otherwise `advanceTurn()` and return `true`.
   - `2` (quit): print `game.goodbye`, return `false`.
   - `3` / `4` / `5`: build a road, settlement, or city from the legal list. An empty list or an unaffordable build prints `turn.cannot` and stays on the menu.
@@ -67,6 +72,11 @@ Rules:
 - `chooseBankTrade()` asks for the offered resource and the requested resource, using that same list. The rate is fixed at 4 for 1, so it does not ask for an amount. It calls `game.tradeWithBank(current, offer, request)` through `tryTrade()`.
 - `readOtherPlayer()` and `readResource()` use `readListedChoice()`. `readPositiveAmount()` accepts an integer of at least 1. `0`, a negative number, and a non-numeric line print `setup.invalid` and ask again.
 - `tryTrade()` runs the trade. On success it prints `turn.traded` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves both hands and the bank unchanged.
+- `resolveRobber()` runs only after a roll of 7, and it runs before the turn menu. It discards, moves the robber, then steals.
+- `discardExtraCards()` walks the players in list order. `GameRules.getDiscardCount` is 0 for a hand of `DISCARD_THRESHOLD` (7) or fewer, and that player is not prompted. A larger hand discards half its cards, rounded down, one card at a time through `discardOneCard()`.
+- `discardOneCard()` uses `readResource()`. A resource the player does not hold prints `setup.invalid` and does not count. An accepted card leaves the player and returns to the bank.
+- `chooseRobberHex()` lists every board hex except the hex that currently holds the robber. Each option is `TERRAIN number`, numbered from 1. `readListedChoice()` selects one, and `Board.moveRobber` moves the robber there. The previous hex no longer has it.
+- `stealFromNeighbor()` lists the other players who have a settlement or city on the new robber hex and at least one card, in player-list order. An empty list skips the prompt. Otherwise `readListedChoice()` selects one victim. The loop's `random` picks one of that player's cards the same way `ResourceHand.removeRandom` does: `nextInt(hand size)` indexes `ResourceType` order. The test random returns `n - 1`, so the stolen card is the last resource type the victim holds. That card moves to the current player.
 - `choosePlayRoad()`, `choosePlaySettlement()`, and `choosePlayCity()` use `legalRoads()`, `legalSettlements()`, and the current player's `getSettlementLocations()` (any own settlement can become a city). An empty list prints `turn.cannot` and does not read a spot. Otherwise they print the same prompts and options as setup, read a listed choice, and call `tryBuild()`.
 - `tryBuild()` runs the build. On success it prints `turn.built` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves the pieces unchanged.
 - `printVertices()` and `printEdges()` number each site from 1. `describeVertex()` joins each adjacent hex as `TERRAIN number`, separated by `, `. A vertex with no hexes is an empty description. `describeEdge()` joins the two endpoint descriptions with ` | `.
@@ -93,8 +103,8 @@ Rules:
 | Input | menu choice | Cases | `1`, `2`, `3`, `4`, `5`, `6`, `7`, out-of-range number, non-numeric |
 | Input | current player's VP | Interval | `WINNING_POINTS - 1`, `WINNING_POINTS` |
 | Input | legal build list | Collection | empty, one site, several sites |
-| Input | dice roll | Cases | a number on a hex beside the current player's settlement, a number on no such hex |
-| Output | | Cases | `true` + turn advanced; `false` + quit; `false` + game finished; stay on the menu after a build, a trade, or an invalid choice |
+| Input | dice roll | Cases | 7, a number on a hex beside the current player's settlement, a number on no such hex |
+| Output | | Cases | `true` + turn advanced; `false` + quit; `false` + game finished; stay on the menu after a build, a trade, a resolved 7, or an invalid choice |
 
 ### Method: `run()`
 | | Description | Category | Boundary Values |
@@ -207,6 +217,39 @@ Rules:
 |---|---|---|---|
 | Input | line read | Interval [1, ...) | 0, 1, non-numeric then a positive number |
 | Output | amount | Cases | the entered number; `setup.invalid` once per rejected line |
+
+### Method: `resolveRobber(Game game, Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | dice total | Cases | 7, any other total |
+| Output | before the turn menu | Cases | discard, then move the robber, then steal; a non-seven roll does none of these |
+
+### Method: `discardExtraCards(Game game, Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | each hand size | Interval | 7, 8 |
+| Input | `getDiscardCount` | Cases | 0, half the hand rounded down |
+| Output | hands and bank | Cases | a hand of 7 is unchanged and is not prompted; a hand of 8 loses 4 cards and the bank receives those cards |
+
+### Method: `discardOneCard(Game game, Messages messages, Player player)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | chosen resource | Cases | a resource the player holds, a resource the player does not hold |
+| Output | one card, or another prompt | Cases | that card returns to the bank; `setup.invalid` and the hand stays unchanged |
+
+### Method: `chooseRobberHex(Game game, Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | listed hexes | Collection | every board hex except the current robber hex |
+| Input | listed choice | Interval [1, list size] | 0, 1, last index, last index + 1, non-numeric |
+| Output | robber location | Cases | the chosen hex has the robber and the previous hex does not; `setup.invalid` once per rejected line |
+
+### Method: `stealFromNeighbor(Game game, Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | eligible opponents | Collection | none, one, both other players |
+| Input | victim's hand | Cases | one resource type, the last type in `ResourceType` order when several are held |
+| Output | one stolen card, or no prompt | Cases | the current player gains that card and the victim loses it; an empty list skips the prompt |
 
 ### Method: `printVertices(Game game, Messages messages, List<Vertex> sites)`
 | | Description | Category | Boundary Values |
@@ -391,6 +434,38 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 |--------------|---------------------|-----------------|--------------|
 | Test Case 71 | Input `0`, then `-1`, then `abc`, then `2` | `setup.invalid` is printed three times; the amount used is 2 | :white_check_mark: |
 | Test Case 72 | Input `1` | The amount used is 1 | :white_check_mark: |
+
+### Method under test: `resolveRobber(Game game, Messages messages)`
+The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex `1` is the first listed hex that does not hold the robber. Cards a player holds were taken from the bank first, so the bank has room to receive a discard.
+
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 73 | The roll is 8. `A` has 8 lumber. Input is `1` | `A` still has 8 lumber. The robber is still on the desert. No discard prompt is shown | :white_check_mark: |
+| Test Case 74 | `A` has 7 lumber. `B` and `C` have none. Input is hex `1`, then `1` | `A` still has 7 lumber. The robber is on the chosen hex and no longer on the desert. No card is stolen, and the turn advances | :white_check_mark: |
+
+### Method under test: `discardExtraCards(Game game, Messages messages)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 75 | `A` has 8 lumber, so the bank holds 11. `B` and `C` have none. Input is lumber `2` four times, then hex `1`, then `1` | `A` has 4 lumber. The bank has 15 lumber. `B` and `C` are not prompted to discard | :white_check_mark: |
+| Test Case 76 | `A` has 7 cards | `A` is not prompted, and the hand and the bank stay unchanged | covered by Test Case 74 |
+
+### Method under test: `discardOneCard(Game game, Messages messages, Player player)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 77 | `A` has 8 lumber and no brick. The first discard line is brick `1`, then lumber `2` four times | `setup.invalid` is printed once. `A` has 4 lumber and the bank received those 4 | :white_check_mark: |
+
+### Method under test: `chooseRobberHex(Game game, Messages messages)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 78 | Hands are small enough that nobody discards. Input for the hex list is `0`, then `abc`, then a number past the list, then `1` | `setup.invalid` is printed three times. The robber moves to the first listed hex | :white_check_mark: |
+| Test Case 79 | Input is hex `1` | The chosen hex has the robber and the desert does not | covered by Test Case 74 |
+
+### Method under test: `stealFromNeighbor(Game game, Messages messages)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 80 | `B` has a settlement on the chosen hex and holds 1 brick and 1 wool. Input chooses `B`, and `random.nextInt` returns `n - 1` | `A` gains 1 wool. `B` has 1 brick and 0 wool | :white_check_mark: |
+| Test Case 81 | `B` has a settlement on the chosen hex and holds no cards | No steal prompt is shown. `B` still has no cards | :white_check_mark: |
+| Test Case 82 | `B` and `C` both have a settlement on the chosen hex and each holds 1 wool. Input chooses player `2` (`C`) | `C` has 0 wool. `A` has 1 wool. `B` still has 1 wool | :white_check_mark: |
 
 ### Method under test: `printVertices(Game game, Messages messages, List<Vertex> sites)`
 |              | State of the System | Expected output | Implemented? |
