@@ -61,7 +61,7 @@ public class TradeActions {
 | Test Case 5 | Giver does not belong to the game | IllegalArgumentException; both hands remain unchanged | :white_check_mark: |
 | Test Case 6 | Offered amount is 0 | IllegalArgumentException; both hands remain unchanged | :white_check_mark: |
 | Test Case 7 | Offered amount is -1 | IllegalArgumentException; both hands remain unchanged | :white_check_mark: |
-| Test Case 8 | Giver has one fewer resource than offered amount | IllegalStateException; both hands remain unchanged | :x: |
+| Test Case 8 | Giver has one fewer resource than offered amount | IllegalStateException; both hands remain unchanged | :white_check_mark: |
 | Test Case 9 | Receiver has one fewer resource than requested amount | IllegalStateException; both hands remain unchanged | :x: |
 | Test Case 10 | Both players have exactly the required resources | Resources are exchanged successfully | :x: |
 | Test Case 11 | Giver has one more resource than offered amount | Trade succeeds; giver retains one offered resource | :x: |

@@ -273,4 +273,42 @@ public class TradeActionsTest {
 
         verify(alice, bob, cara);
     }
+
+    // TC8
+    @Test
+    public void trade_giverShortOneResource_throwsAndLeavesHandsUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        expect(alice.getResourceCount(ResourceType.WOOL))
+            .andStubReturn(1);
+
+        expect(alice.getResourceCount(ResourceType.BRICK))
+            .andStubReturn(0);
+
+        expect(bob.getResourceCount(ResourceType.WOOL))
+            .andStubReturn(0);
+
+        expect(bob.getResourceCount(ResourceType.BRICK))
+            .andStubReturn(1);
+
+        replay(alice, bob, cara);
+
+        TradeActions tradeActions = new TradeActions(
+            List.of(alice, bob, cara));
+
+        assertThrows(IllegalStateException.class,
+            () -> tradeActions.trade(
+                alice, ResourceType.WOOL, 2,
+                bob, ResourceType.BRICK, 1));
+
+        assertEquals(1, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+
+        assertEquals(0, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, bob.getResourceCount(ResourceType.BRICK));
+
+        verify(alice, bob, cara);
+    }
 }
