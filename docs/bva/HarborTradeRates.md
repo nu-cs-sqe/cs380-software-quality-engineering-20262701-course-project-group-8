@@ -22,7 +22,7 @@
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 1 | Player owns a settlement at a general harbor | Returns 3 | :white_check_mark |
-| Test Case 2 | Board has no harbors | Returns 4 | :x: |
+| Test Case 2 | Board has no harbors | Returns 4 | :white_check_mark: |
 | Test Case 3 | Player has no buildings at any harbor | Returns 4 | :x: |
 | Test Case 4 | Player owns a city at the second endpoint of a general harbor | Returns 3 | :x: |
 | Test Case 5 | Player owns a lumber harbor and offers LUMBER | Returns 2 | :x: |

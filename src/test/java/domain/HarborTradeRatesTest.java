@@ -41,4 +41,19 @@ public class HarborTradeRatesTest {
 
         verify(alice);
     }
+
+    // TC2
+    @Test
+    public void getRate_noHarbors_returnsFour() {
+        Player alice = mock(Player.class);
+
+        replay(alice);
+
+        assertEquals(4, HarborTradeRates.getRate(
+            alice, ResourceType.LUMBER, List.of()));
+
+        verify(alice);
+    }
+
+    
 }
