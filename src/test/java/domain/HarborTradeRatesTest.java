@@ -150,4 +150,36 @@ public class HarborTradeRatesTest {
 
         verify(alice);
     }
+
+    // TC6
+    @Test
+    public void getRate_nonmatchingResourceHarbor_returnsFour() {
+        Vertex first = new Vertex(
+            new HexCoordinate(2, 0),
+            new HexCoordinate(3, 0),
+            new HexCoordinate(3, -1));
+
+        Vertex second = new Vertex(
+            new HexCoordinate(2, 0),
+            new HexCoordinate(3, 0),
+            new HexCoordinate(2, 1));
+
+        Edge edge = new Edge(first, second);
+        Harbor harbor = new Harbor(edge, HarborType.LUMBER);
+
+        Player alice = mock(Player.class);
+
+        expect(alice.getSettlementLocations())
+            .andStubReturn(List.of(first));
+
+        expect(alice.getCityLocations())
+            .andStubReturn(List.of());
+
+        replay(alice);
+
+        assertEquals(4, HarborTradeRates.getRate(
+            alice, ResourceType.BRICK, List.of(harbor)));
+
+        verify(alice);
+    }
 }
