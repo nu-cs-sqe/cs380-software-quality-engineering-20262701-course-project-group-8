@@ -55,5 +55,37 @@ public class HarborTradeRatesTest {
         verify(alice);
     }
 
+    // TC3
+    @Test
+    public void getRate_noAccessibleHarbors_returnsFour() {
+        Vertex first = new Vertex(
+            new HexCoordinate(2, 0),
+            new HexCoordinate(3, 0),
+            new HexCoordinate(3, -1));
+
+        Vertex second = new Vertex(
+            new HexCoordinate(2, 0),
+            new HexCoordinate(3, 0),
+            new HexCoordinate(2, 1));
+
+        Edge edge = new Edge(first, second);
+        Harbor harbor = new Harbor(edge, HarborType.GENERAL);
+
+        Player alice = mock(Player.class);
+
+        expect(alice.getSettlementLocations())
+            .andStubReturn(List.of());
+
+        expect(alice.getCityLocations())
+            .andStubReturn(List.of());
+
+        replay(alice);
+
+        assertEquals(4, HarborTradeRates.getRate(
+            alice, ResourceType.LUMBER, List.of(harbor)));
+
+        verify(alice);
+    }
+
     
 }
