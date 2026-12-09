@@ -665,4 +665,44 @@ public class TradeActionsTest {
 
         verify(alice, bob, cara, bank);
     }
+
+    // TC18
+    @Test
+    public void tradeWithBank_insufficientBankCapacity_throwsAndLeavesBalancesUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        Bank bank = mock(Bank.class);
+
+        expect(alice.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(4);
+
+        expect(alice.getResourceCount(ResourceType.GRAIN))
+            .andStubReturn(0);
+
+        expect(bank.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(16);
+
+        expect(bank.getResourceCount(ResourceType.GRAIN))
+            .andStubReturn(1);
+
+        replay(alice, bob, cara, bank);
+
+        TradeActions tradeActions = new TradeActions(
+            List.of(alice, bob, cara));
+
+        assertThrows(IllegalStateException.class,
+            () -> tradeActions.tradeWithBank(
+                alice, ResourceType.LUMBER,
+                ResourceType.GRAIN, bank));
+
+        assertEquals(4, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(16, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(alice, bob, cara, bank);
+    }
 }
