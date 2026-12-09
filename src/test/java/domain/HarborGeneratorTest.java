@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -98,5 +99,24 @@ public class HarborGeneratorTest {
         }
 
         assertEquals(18, occupiedVertices.size());
+    }
+
+    // TC5
+    @Test
+    public void generate_correctHarborTypeDistribution() {
+        Board board = new Board(new Random(42));
+
+        List<Harbor> harbors = HarborGenerator.generate(board);
+
+        List<HarborType> types = harbors.stream()
+            .map(Harbor::getType)
+            .collect(java.util.stream.Collectors.toList());
+
+        assertEquals(4, Collections.frequency(types, HarborType.GENERAL));
+        assertEquals(1, Collections.frequency(types, HarborType.LUMBER));
+        assertEquals(1, Collections.frequency(types, HarborType.BRICK));
+        assertEquals(1, Collections.frequency(types, HarborType.ORE));
+        assertEquals(1, Collections.frequency(types, HarborType.GRAIN));
+        assertEquals(1, Collections.frequency(types, HarborType.WOOL));
     }
 }
