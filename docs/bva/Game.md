@@ -547,3 +547,11 @@ Additional phase coverage: the implementation also returns empty lists in `NOT_S
 | Test Case 123 | Domestic trade initiated by a non-current player during PLAYING | Trade rejected; hands remain unchanged | :white_check_mark: |
 | Test Case 124 | Bank trade attempted during NOT_STARTED, SETUP, or FINISHED | IllegalStateException; hand and bank remain unchanged | :white_check_mark: |
 | Test Case 125 | Bank trade initiated by a non-current player during PLAYING | Trade rejected; hand and bank remain unchanged | :white_check_mark: |
+
+### Method under test: `tradeWithBank(Player player, ResourceType offer, ResourceType request)` harbor trading
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 126 | Current player owns a general harbor and has 3 offered resources | Exchanges 3 resources for 1 requested resource | :x: |
+| Test Case 127 | Current player owns a matching resource-specific harbor and has 2 offered resources | Exchanges 2 resources for 1 requested resource | :x: |
+| Test Case 128 | Current player has no accessible harbors and has 3 offered resources | IllegalStateException; balances remain unchanged | :x: |
