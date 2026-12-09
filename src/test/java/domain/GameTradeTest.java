@@ -209,4 +209,43 @@ public class GameTradeTest {
         assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
         assertEquals(18, bank.getResourceCount(ResourceType.GRAIN));
     }
+
+    // TC127
+    @Test
+    public void tradeWithBank_matchingResourceHarbor_exchangesTwoForOne() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player charlie = new Player("Charlie", PlayerColor.WHITE);
+
+        Game game = new Game(
+            List.of(alice, bob, charlie), new Random(42));
+
+        game.startGame();
+        completeSetupForTest(game);
+
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == HarborType.LUMBER)
+            .findFirst()
+            .orElseThrow();
+
+        alice.addIntersection(
+            harbor.getEdge().getEndpoints().get(0),
+            Building.SETTLEMENT);
+
+        Bank bank = game.getBank();
+
+        bank.giveResource(ResourceType.LUMBER, 2);
+        alice.addResource(ResourceType.LUMBER, 2);
+
+        game.tradeWithBank(
+            alice, ResourceType.LUMBER, ResourceType.GRAIN);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(18, bank.getResourceCount(ResourceType.GRAIN));
+    }
+
+    
 }
