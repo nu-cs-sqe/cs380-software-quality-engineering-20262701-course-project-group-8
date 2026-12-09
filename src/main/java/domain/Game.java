@@ -612,6 +612,8 @@ public final class Game {
     }
 
     public DevelopmentCard buyDevelopmentCard() {
+        validatePlayingPhase();
+
         if (bank.getDevelopmentCardCount() == 0) {
             throw new IllegalStateException("Error: No development cards left");
         }

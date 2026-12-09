@@ -3127,6 +3127,46 @@ public class GameTest {
         }
     }
 
+    // TC128
+    @Test
+    public void buyDevelopmentCard_turnTwo_cardPlayableFromTurnThree() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+        Bank bank = new Bank(keepOrderRandom());
+        Game game = startedGame(List.of(alice, bob, cara), mock(Board.class), bank);
+        completeSetupForTest(game);
+        game.advanceTurn();
+        game.advanceTurn();
+        giveFromBank(cara, bank, ResourceType.ORE, ResourceType.GRAIN, ResourceType.WOOL);
+
+        DevelopmentCard card = game.buyDevelopmentCard();
+
+        assertEquals(List.of(card), cara.getDevelopmentCards());
+        assertTrue(alice.getDevelopmentCards().isEmpty());
+        assertFalse(card.canBePlayed(2));
+        assertTrue(card.canBePlayed(3));
+    }
+
+    // TC129
+    @Test
+    public void buyDevelopmentCard_inSetup_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+        Bank bank = new Bank(keepOrderRandom());
+        Game game = startedGame(List.of(alice, bob, cara), mock(Board.class), bank);
+        giveFromBank(alice, bank, ResourceType.ORE, ResourceType.GRAIN, ResourceType.WOOL);
+
+        assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+
+        assertTrue(alice.getDevelopmentCards().isEmpty());
+        assertEquals(25, bank.getDevelopmentCardCount());
+        for (ResourceType type : List.of(ResourceType.ORE, ResourceType.GRAIN, ResourceType.WOOL)) {
+            assertEquals(1, alice.getResourceCount(type));
+        }
+    }
+
     private static Random keepOrderRandom() {
         return new Random() {
             @Override
