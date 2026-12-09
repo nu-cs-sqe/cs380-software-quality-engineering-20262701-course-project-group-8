@@ -67,18 +67,12 @@ public class TradeActions {
 | Test Case 11 | Giver has one more resource than offered amount | Trade succeeds; giver retains one offered resource | :white_check_mark: |
 | Test Case 12 | Receiver has one more resource than requested amount | Trade succeeds; receiver retains one requested resource | :white_check_mark: |
 
-### Method under test: `tradeWithBank()`
-
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 13 | Player does not belong to the game | IllegalArgumentException; hand and bank remain unchanged | :x: |
-| Test Case 14 | Player has 3 offered resources | IllegalStateException; hand and bank remain unchanged | :x: |
-| Test Case 15 | Player has exactly 4 offered resources | Player exchanges 4 resources for 1 requested resource | :x: |
-| Test Case 16 | Player has 5 offered resources | Trade succeeds; player retains one offered resource | :x: |
-| Test Case 17 | Bank has 0 requested resources | IllegalStateException; hand and bank remain unchanged | :x: |
-| Test Case 18 | Bank has exactly 1 requested resource | Trade succeeds; bank has 0 requested resources | :x: |
-| Test Case 19 | Bank has 2 requested resources | Trade succeeds; bank retains one requested resource | :x: |
-| Test Case 20 | Bank holds 14 offered resources | Trade succeeds; bank holds 18 offered resources | :x: |
-| Test Case 21 | Bank holds 15 offered resources | Trade succeeds; bank holds 19 offered resources | :x: |
-| Test Case 22 | Bank holds 16 offered resources | IllegalStateException; hand and bank remain unchanged | :x: |
-| Test Case 23 | Offered and requested resources are the same type | IllegalArgumentException; hand and bank remain unchanged | :x: |
+| Test Case 13 | Player does not belong to the game; otherwise valid trade | IllegalArgumentException; hand and bank remain unchanged | :white_check_mark: |
+| Test Case 14 | Player has 3 LUMBER; bank has 15 LUMBER and 1 GRAIN | IllegalStateException; hand and bank remain unchanged | :x: |
+| Test Case 15 | Player has 4 LUMBER and 0 GRAIN; bank has 15 LUMBER and 1 GRAIN | Player has 0 LUMBER and 1 GRAIN; bank has 19 LUMBER and 0 GRAIN | :x: |
+| Test Case 16 | Player has 5 LUMBER and 0 GRAIN; bank has 14 LUMBER and 2 GRAIN | Player has 1 LUMBER and 1 GRAIN; bank has 18 LUMBER and 1 GRAIN | :x: |
+| Test Case 17 | Player has 4 LUMBER; bank has 15 LUMBER and 0 GRAIN | IllegalStateException; hand and bank remain unchanged | :x: |
+| Test Case 18 | Player has 4 LUMBER; bank has 16 LUMBER and 1 GRAIN | IllegalStateException; hand and bank remain unchanged | :x: |
+| Test Case 19 | Player offers LUMBER and requests LUMBER; player has 4 LUMBER and bank has 15 LUMBER | IllegalArgumentException; hand and bank remain unchanged | :x: |
