@@ -705,4 +705,35 @@ public class TradeActionsTest {
 
         verify(alice, bob, cara, bank);
     }
+   
+    // TC19
+    @Test
+    public void tradeWithBank_sameResourceType_throwsAndLeavesBalancesUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        Bank bank = mock(Bank.class);
+
+        expect(alice.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(4);
+
+        expect(bank.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(15);
+
+        replay(alice, bob, cara, bank);
+
+        TradeActions tradeActions = new TradeActions(
+            List.of(alice, bob, cara));
+
+        assertThrows(IllegalArgumentException.class,
+            () -> tradeActions.tradeWithBank(
+                alice, ResourceType.LUMBER,
+                ResourceType.LUMBER, bank));
+
+        assertEquals(4, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(15, bank.getResourceCount(ResourceType.LUMBER));
+
+        verify(alice, bob, cara, bank);
+    }
 }

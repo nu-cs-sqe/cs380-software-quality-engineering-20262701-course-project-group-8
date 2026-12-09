@@ -44,6 +44,12 @@ public class TradeActions {
             ResourceType offer, ResourceType request, Bank bank) {
             
         validateParticipant(player);
+
+        if (offer == request) {
+            throw new IllegalArgumentException(
+                "Error: Offered and requested resources must differ");
+        }
+
         if (player.getResourceCount(offer) < BANK_TRADE_OFFER
                 || bank.getResourceCount(request) < 1
                 || bank.getResourceCount(offer) + BANK_TRADE_OFFER
