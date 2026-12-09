@@ -4,7 +4,6 @@ import java.util.List;
 
 public class TradeActions {
 
-    private static final int BANK_TRADE_OFFER = 4;
     private final List<Player> players;
 
     public TradeActions(List<Player> players) {
@@ -40,28 +39,36 @@ public class TradeActions {
         giver.addResource(receive, receiveAmount);
     }
 
-    public void tradeWithBank(Player player,
-            ResourceType offer, ResourceType request, Bank bank) {
-            
+    public void tradeWithBank(Player player, ResourceType offer,
+        ResourceType request, Bank bank, List<Harbor> harbors) {
+
         validateParticipant(player);
 
         if (offer == request) {
             throw new IllegalArgumentException(
-                "Error: Offered and requested resources must differ");
+                "Error: Cannot trade the same resource type");
         }
 
-        if (player.getResourceCount(offer) < BANK_TRADE_OFFER
+        int rate = HarborTradeRates.getRate(player, offer, harbors);
+
+        if (player.getResourceCount(offer) < rate
                 || bank.getResourceCount(request) < 1
-                || bank.getResourceCount(offer) + BANK_TRADE_OFFER
+                || bank.getResourceCount(offer) + rate
                     > Bank.RESOURCE_SUPPLY) {
             throw new IllegalStateException(
-                "Error: Player cannot afford this trade");
+                "Error: Insufficient resources for bank trade");
         }
 
-        player.removeResource(offer, BANK_TRADE_OFFER);
-        bank.receiveResource(offer, BANK_TRADE_OFFER);
+        player.removeResource(offer, rate);
+        bank.receiveResource(offer, rate);
         bank.giveResource(request, 1);
         player.addResource(request, 1);
+    }
+
+    public void tradeWithBank(Player player, ResourceType offer,
+        ResourceType request, Bank bank) {
+
+        tradeWithBank(player, offer, request, bank, List.of());
     }
 
     private void validateParticipant(Player player) {

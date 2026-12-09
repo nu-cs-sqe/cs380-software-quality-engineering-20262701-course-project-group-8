@@ -76,7 +76,7 @@ public class TradeActions {
 | Test Case 17 | Player has 4 LUMBER; bank has 15 LUMBER and 0 GRAIN | IllegalStateException; hand and bank remain unchanged | :white_check_mark: |
 | Test Case 18 | Player has 4 LUMBER; bank has 16 LUMBER and 1 GRAIN | IllegalStateException; hand and bank remain unchanged | :white_check_mark: |
 | Test Case 19 | Player offers LUMBER and requests LUMBER; player has 4 LUMBER and bank has 15 LUMBER | IllegalArgumentException; hand and bank remain unchanged | :white_check_mark: |
-| Test Case 20 | Player owns a general harbor and has 3 offered resources | Exchanges 3 resources for 1 requested resource | :x: |
+| Test Case 20 | Player owns a general harbor and has 3 offered resources | Exchanges 3 resources for 1 requested resource | :white_check_mark: |
 | Test Case 21 | Player owns a general harbor and has 2 offered resources | IllegalStateException; balances remain unchanged | :x: |
 | Test Case 22 | Player owns a matching resource-specific harbor and has 2 offered resources | Exchanges 2 resources for 1 requested resource | :x: |
 | Test Case 23 | Player owns a matching resource-specific harbor and has 1 offered resource | IllegalStateException; balances remain unchanged | :x: |
