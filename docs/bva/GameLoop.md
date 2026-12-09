@@ -477,11 +477,11 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 | Test Case 82 | `B` and `C` both have a settlement on the chosen hex and each holds 1 wool. Input chooses player `2` (`C`) | `C` has 0 wool. `A` has 1 wool. `B` still has 1 wool | :white_check_mark: |
 
 ### Method under test: `chooseBuyDevelopmentCard(Game game, Messages messages)`
-The game uses `unshuffledRandom()`, so the top development card is `MONOPOLY`. Cards a player holds were taken from the bank first.
+The game is built with `keepOrderRandom()`, so the top development card is `MONOPOLY`. Cards a player holds were taken from the bank first.
 
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 83 | `A` has 1 ore, 1 grain, and 1 wool. Input is `8`, then `1` | `turn.boughtCard` with `MONOPOLY` and then `turn.status` are printed. `A` owns 1 development card and has 0 ore, grain, and wool. The turn advances to `B` | :x: |
+| Test Case 83 | `A` has 1 ore, 1 grain, and 1 wool. Input is `8`, then `1` | `turn.boughtCard` with `MONOPOLY` and then `turn.status` are printed. `A` owns 1 development card and has 0 ore, grain, and wool. The turn advances to `B` | :white_check_mark: |
 | Test Case 84 | `A` has no cards. Input is `8`, then `1` | `turn.cannot` is printed. `A` owns no development cards. The turn advances to `B` | :x: |
 
 ### Method under test: `printVertices(Game game, Messages messages, List<Vertex> sites)`
