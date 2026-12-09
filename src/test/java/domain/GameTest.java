@@ -3104,6 +3104,29 @@ public class GameTest {
         assertEquals(18, bank.getResourceCount(ResourceType.WOOL));
     }
 
+    // TC127
+    @Test
+    public void buyDevelopmentCard_emptyDeck_throwsAndKeepsResources() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+        Bank bank = new Bank(keepOrderRandom());
+        Game game = startedGame(List.of(alice, bob, cara), mock(Board.class), bank);
+        completeSetupForTest(game);
+        giveFromBank(alice, bank, ResourceType.ORE, ResourceType.GRAIN, ResourceType.WOOL);
+        for (int i = 0; i < Bank.DEVELOPMENT_CARD_SUPPLY; i++) {
+            bank.drawDevelopmentCard(0);
+        }
+
+        assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+
+        assertTrue(alice.getDevelopmentCards().isEmpty());
+        for (ResourceType type : List.of(ResourceType.ORE, ResourceType.GRAIN, ResourceType.WOOL)) {
+            assertEquals(1, alice.getResourceCount(type));
+            assertEquals(18, bank.getResourceCount(type));
+        }
+    }
+
     private static Random keepOrderRandom() {
         return new Random() {
             @Override

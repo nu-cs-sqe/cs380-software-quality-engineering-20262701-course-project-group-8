@@ -612,6 +612,10 @@ public final class Game {
     }
 
     public DevelopmentCard buyDevelopmentCard() {
+        if (bank.getDevelopmentCardCount() == 0) {
+            throw new IllegalStateException("Error: No development cards left");
+        }
+
         Player player = getCurrentPlayer();
         payForPurchase(player, PurchaseType.DEVELOPMENT_CARD);
         DevelopmentCard card = bank.drawDevelopmentCard(turnNumber);
