@@ -3082,6 +3082,28 @@ public class GameTest {
         }
     }
 
+    // TC126
+    @Test
+    public void buyDevelopmentCard_noOre_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+        Bank bank = new Bank(keepOrderRandom());
+        Game game = startedGame(List.of(alice, bob, cara), mock(Board.class), bank);
+        completeSetupForTest(game);
+        giveFromBank(alice, bank, ResourceType.GRAIN, ResourceType.WOOL);
+
+        assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+
+        assertTrue(alice.getDevelopmentCards().isEmpty());
+        assertEquals(25, bank.getDevelopmentCardCount());
+        assertEquals(1, alice.getResourceCount(ResourceType.GRAIN));
+        assertEquals(1, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(19, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(18, bank.getResourceCount(ResourceType.GRAIN));
+        assertEquals(18, bank.getResourceCount(ResourceType.WOOL));
+    }
+
     private static Random keepOrderRandom() {
         return new Random() {
             @Override
