@@ -876,4 +876,44 @@ public class TradeActionsTest {
 
         verify(alice, bank);
     }
+
+    // TC23
+    @Test
+    public void tradeWithBank_matchingHarborInsufficientResources_throwsIllegalStateException() {
+        Vertex first = new Vertex(
+            new HexCoordinate(2, 0),
+            new HexCoordinate(3, 0),
+            new HexCoordinate(3, -1));
+
+        Vertex second = new Vertex(
+            new HexCoordinate(2, 0),
+            new HexCoordinate(3, 0),
+            new HexCoordinate(2, 1));
+
+        Harbor harbor = new Harbor(
+            new Edge(first, second), HarborType.LUMBER);
+
+        Player alice = mock(Player.class);
+        Bank bank = mock(Bank.class);
+
+        TradeActions actions = new TradeActions(List.of(alice));
+
+        expect(alice.getSettlementLocations())
+            .andStubReturn(List.of(first));
+
+        expect(alice.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(alice.getResourceCount(ResourceType.LUMBER))
+            .andReturn(1);
+
+        replay(alice, bank);
+
+        assertThrows(IllegalStateException.class, () ->
+            actions.tradeWithBank(
+                alice, ResourceType.LUMBER, ResourceType.GRAIN,
+                bank, List.of(harbor)));
+
+        verify(alice, bank);
+    }
 }

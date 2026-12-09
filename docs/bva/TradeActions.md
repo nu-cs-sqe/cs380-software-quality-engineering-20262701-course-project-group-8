@@ -79,5 +79,5 @@ public class TradeActions {
 | Test Case 20 | Player owns a general harbor and has 3 offered resources | Exchanges 3 resources for 1 requested resource | :white_check_mark: |
 | Test Case 21 | Player owns a general harbor and has 2 offered resources | IllegalStateException; balances remain unchanged | :white_check_mark: |
 | Test Case 22 | Player owns a matching resource-specific harbor and has 2 offered resources | Exchanges 2 resources for 1 requested resource | :white_check_mark: |
-| Test Case 23 | Player owns a matching resource-specific harbor and has 1 offered resource | IllegalStateException; balances remain unchanged | :x: |
+| Test Case 23 | Player owns a matching resource-specific harbor and has 1 offered resource | IllegalStateException; balances remain unchanged | :white_check_mark: |
 | Test Case 24 | Player owns a nonmatching resource-specific harbor and has 3 offered resources | IllegalStateException; balances remain unchanged | :x: |
