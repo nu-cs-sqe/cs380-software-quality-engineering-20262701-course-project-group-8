@@ -584,5 +584,45 @@ public class TradeActionsTest {
         verify(alice, bob, cara, bank);
     }
 
-    
+   // TC16
+    @Test
+    public void tradeWithBank_insideBoundaries_exchangesResourcesSuccessfully() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        Bank bank = mock(Bank.class);
+
+        expect(alice.getResourceCount(ResourceType.LUMBER))
+            .andReturn(5);
+
+        expect(bank.getResourceCount(ResourceType.GRAIN))
+            .andReturn(2);
+
+        expect(bank.getResourceCount(ResourceType.LUMBER))
+            .andReturn(14);
+
+        alice.removeResource(ResourceType.LUMBER, 4);
+        expectLastCall().once();
+
+        bank.receiveResource(ResourceType.LUMBER, 4);
+        expectLastCall().once();
+
+        bank.giveResource(ResourceType.GRAIN, 1);
+        expectLastCall().once();
+
+        alice.addResource(ResourceType.GRAIN, 1);
+        expectLastCall().once();
+
+        replay(alice, bob, cara, bank);
+
+        TradeActions tradeActions = new TradeActions(
+            List.of(alice, bob, cara));
+
+        tradeActions.tradeWithBank(
+            alice, ResourceType.LUMBER,
+            ResourceType.GRAIN, bank);
+
+        verify(alice, bob, cara, bank);
+    } 
 }
