@@ -11,7 +11,7 @@
 | UC-07 | Upgrade Settlement to City | Implemented in the console game loop |
 | UC-08 | Handle a Roll of Seven and Move Robber | Implemented in the console game loop |
 | UC-09 | Trade Resources | Partial: player trade and 4:1 bank trade are in the console; no acceptance step and no harbors |
-| UC-10 | Buy Development Card | Domain implementation only |
+| UC-10 | Buy Development Card | Implemented in the console game loop |
 | UC-11 | Play Development Card | Partial: domain implementation only |
 | UC-12 | Earn Special Victory Point Awards | Partial: qualification rules only |
 | UC-13 | End Turn | Implemented in console game loop |
@@ -313,8 +313,8 @@ Acceptance Criteria:
 - Alternate Flows:
   - 2.a Empty deck or insufficient resources: reject without charging the player.
 - Postconditions: The deck has one fewer card and the player owns the purchased card.
-- Implementation Notes: `DevelopmentCardActions.buyDevelopmentCard` validates deck availability, pays via `GameRules`, and returns a card drawn from `Bank`. Player card inventory, turn integration, and console interaction are not implemented.
-- Related tests: `DevelopmentCardActionsTest`, `DevelopmentCardTest`, `GameRulesTest`, `BankTest`.
+- Implementation Notes: `Game.buyDevelopmentCard` requires `PLAYING` and a nonempty deck, then charges the current player 1 ore, 1 grain, and 1 wool. It draws the top card from `Bank` with the purchase turn set to `Game.getTurnNumber`, which starts at 0 and goes up by 1 on each `advanceTurn`. The card is added to the player through `Player.addDevelopmentCard`. A wrong phase, an empty deck, or a short hand throws `IllegalStateException` before any change. Menu choice 8 in `GameLoop` buys a card and prints its type, or prints `turn.cannot` when the purchase fails. The card is shown in the shared console, so it is not hidden from opponents.
+- Related tests: `GameTest`, `GameLoopTest`, `PlayerTest`, `DevelopmentCardTest`, `BankTest`.
 
 ## Use Case 11: Play Development Card
 
@@ -335,7 +335,7 @@ Acceptance Criteria:
   - 3.a Illegal target or unavailable bank resources: request a legal selection.
   - 4.a Victory Point cards are counted toward victory rather than played as action cards.
 - Postconditions: The selected effect occurs once and the card cannot be played again.
-- Implementation Notes: `DevelopmentCard` enforces purchase-turn and replay restrictions. `GameRules.canPlayDevelopmentCard` checks the per-turn limit, but action methods do not themselves track or enforce that limit. `DevelopmentCardActions` implements Year of Plenty, Monopoly, and Knight robber movement. Knight theft and tracking, Road Building, Victory Point scoring, inventory, and console integration remain incomplete.
+- Implementation Notes: `DevelopmentCard` enforces purchase-turn and replay restrictions. `GameRules.canPlayDevelopmentCard` checks the per-turn limit, but action methods do not themselves track or enforce that limit. `DevelopmentCardActions` implements Year of Plenty, Monopoly, and Knight robber movement. Players now hold bought cards (UC-10). Knight theft and tracking, Road Building, Victory Point scoring, and console integration remain incomplete.
 - Related tests: `DevelopmentCardActionsTest`, `DevelopmentCardTest`, `GameRulesTest`.
 
 # User Story: Earn Special Awards

@@ -27,6 +27,7 @@ public final class Game {
     private final Bank bank;
     private GamePhase phase;
     private int currentPlayerIndex;
+    private int turnNumber;
     private int setupIndex;
     private int setupRound;
     private boolean awaitingRoad;
@@ -91,9 +92,14 @@ public final class Game {
         return this.players.get(this.currentPlayerIndex);
     }
 
+    public int getTurnNumber() {
+        return turnNumber;
+    }
+
     public void advanceTurn() {
         if (phase == GamePhase.PLAYING) {
             currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+            turnNumber++;
         } else {
             throw new IllegalStateException("Error: Cannot advance turn in current phase");
         }
@@ -603,6 +609,20 @@ public final class Game {
         bank.receiveResource(offer, BANK_TRADE_OFFER);
         bank.giveResource(request, 1);
         player.addResource(request, 1);
+    }
+
+    public DevelopmentCard buyDevelopmentCard() {
+        validatePlayingPhase();
+
+        if (bank.getDevelopmentCardCount() == 0) {
+            throw new IllegalStateException("Error: No development cards left");
+        }
+
+        Player player = getCurrentPlayer();
+        payForPurchase(player, PurchaseType.DEVELOPMENT_CARD);
+        DevelopmentCard card = bank.drawDevelopmentCard(turnNumber);
+        player.addDevelopmentCard(card);
+        return card;
     }
 
     private void pay(Player player, ResourceType type, int amount) {

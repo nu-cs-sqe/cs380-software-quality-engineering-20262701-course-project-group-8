@@ -28,6 +28,8 @@ public final class Game {
     public void trade(Player giver, ResourceType give, int giveAmount,
                       Player receiver, ResourceType receive, int receiveAmount)
     public void tradeWithBank(Player player, ResourceType offer, ResourceType request)
+    public int getTurnNumber()
+    public DevelopmentCard buyDevelopmentCard()
     public void advanceTurn()
     public void endGame(Player winner)
     public Player getWinner()
@@ -54,6 +56,8 @@ public final class Game {
 - `buildRoad`, `buildSettlement`, and `buildCity` require `PLAYING`. They validate placement or settlement ownership, piece limits (15 roads, 5 settlements, 4 cities), affordability, and bank capacity before deducting resources. Road costs are 1 brick and 1 lumber; settlement costs are 1 brick, 1 lumber, 1 wool, and 1 grain; city costs are 3 ore and 2 grain. Invalid locations throw `IllegalArgumentException`; invalid phase, insufficient resources, bank capacity, or exhausted pieces throw `IllegalStateException`. A successful settlement adds 1 victory point; a city replaces an owned settlement and adds 1 point; a road adds no immediate point. Longest Road integration remains pending.
 - `trade` exchanges resources between two players in this game. `giver` gives `giveAmount` of `give` and receives `receiveAmount` of `receive`. `receiver` does the opposite. The bank is unchanged. The intended rule requires both amounts to be positive and both players to belong to the game. Currently, only giver membership and positive `giveAmount` are explicitly validated, along with both players' ability to pay. A short hand throws `IllegalStateException` before transfer. Receiver membership, positive `receiveAmount`, distinct parties, current-player/phase restrictions, and mutual consent remain incomplete; invalid receive amounts can cause partial transfers.
 - `tradeWithBank` trades 4 of `offer` to the bank for 1 of `request`. The player must hold at least 4. The bank must hold at least 1 of `request` and must have room for 4 more of `offer` without passing `Bank.RESOURCE_SUPPLY` (19). A trade that fails one of those checks throws `IllegalStateException` and leaves the hand and the bank unchanged.
+- `getTurnNumber()` is 0 when `completeSetup()` starts the first turn. Each `advanceTurn()` adds 1, and it keeps counting after the order wraps back to the first player. A bought card stores this number, so it cannot be played on the turn it was bought.
+- `buyDevelopmentCard()` requires `PLAYING`, a non-empty deck, and 1 ore, 1 grain, and 1 wool from the current player. It pays the bank, draws the top card with the current turn number, gives it to the current player, and returns it. A wrong phase, an empty deck, or a short hand throws `IllegalStateException` and changes nothing.
 - Invalid lifecycle operations throw `IllegalStateException`. Exception types for invalid player arguments depend on the specific method and input; see the test cases.
 
 ## Step 1-3: Analysis
@@ -213,6 +217,23 @@ public final class Game {
 | Input | adjacent building | Cases | none, settlement, city |
 | Input | bank stock relative to demand | Cases | 0, insufficient for one claimant, insufficient for multiple claimants, sufficient |
 | Output | resource paid to the owner | Cases | `FORESTS` -> `LUMBER`, `HILLS` -> `BRICK`, `MOUNTAINS` -> `ORE`, `FIELDS` -> `GRAIN`, `PASTURES` -> `WOOL` |
+
+### Method: `getTurnNumber()`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `advanceTurn()` calls in `PLAYING` | Integer | 0, 1, number of players |
+| Output | turn number | Integer | 0, 1, 3 |
+
+### Method: `buyDevelopmentCard()`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | game phase | Enum | `NOT_STARTED`, `SETUP`, `PLAYING`, `FINISHED` |
+| Input | current player's ore | Integer | 0, 1 |
+| Input | cards left in the deck | Interval [0, 25] | 0, 25 |
+| Input | turn number | Integer | 0, 2 |
+| Output | bought card, or an exception | Cases | card owned by the current player; `IllegalStateException` with nothing changed |
 
 ## Step 4: Test Cases
 
@@ -534,3 +555,23 @@ Additional phase coverage: the implementation also returns empty lists in `NOT_S
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 121 | Four players complete both setup rounds using legal placements | Each player owns 2 settlements, 2 roads, 0 cities, and 2 victory points; starting resources are distributed correctly; game transitions to PLAYING with the first player as current player | :white_check_mark: |
+
+### Method under test: `getTurnNumber()`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 122 | Game has just entered `PLAYING` | 0 | :white_check_mark: |
+| Test Case 123 | `advanceTurn()` called once | 1 | :white_check_mark: |
+| Test Case 124 | Three players; `advanceTurn()` called 3 times, so the first player is current again | 3 | :white_check_mark: |
+
+### Method under test: `buyDevelopmentCard()`
+
+The bank's `Random` keeps the deck in its built order, so the top card is `MONOPOLY`. Cards a player holds were taken from the bank first.
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 125 | `PLAYING`, turn 0. `A` has 1 ore, 1 grain, and 1 wool | Returns a `MONOPOLY` card that `A` now owns. `A` has 0 ore, grain, and wool. The bank has 19 of each. The deck has 24 cards | :white_check_mark: |
+| Test Case 126 | `A` has 1 grain and 1 wool but no ore | `IllegalStateException`. `A`'s hand, the bank, and the deck are unchanged. `A` has no cards | :white_check_mark: |
+| Test Case 127 | All 25 cards were drawn. `A` has 1 ore, 1 grain, and 1 wool | `IllegalStateException`. `A` keeps 1 ore, grain, and wool. `A` has no cards | :white_check_mark: |
+| Test Case 128 | `advanceTurn()` called twice, so `C` buys on turn 2 | `C` owns the card. It cannot be played on turn 2 and can be played on turn 3 | :white_check_mark: |
+| Test Case 129 | A player with 1 ore, grain, and wool buys in `SETUP` | `IllegalStateException`. The hand and the deck are unchanged | :white_check_mark: |

@@ -625,4 +625,44 @@ public class PlayerTest {
         assertEquals(1, player.getRoadCount());
         assertEquals(List.of(edge), player.getRoadLocations());
     }
+
+    // TC59
+    @Test
+    public void getDevelopmentCards_newPlayer_returnsEmptyList() {
+        assertTrue(player.getDevelopmentCards().isEmpty());
+    }
+
+    // TC60
+    @Test
+    public void addDevelopmentCard_noCards_listContainsOnlyThatCard() {
+        DevelopmentCard knight = new DevelopmentCard(DevelopmentCardType.KNIGHT, 0);
+
+        player.addDevelopmentCard(knight);
+
+        assertEquals(List.of(knight), player.getDevelopmentCards());
+    }
+
+    // TC61
+    @Test
+    public void addDevelopmentCard_oneCard_keepsBothInOrder() {
+        DevelopmentCard knight = new DevelopmentCard(DevelopmentCardType.KNIGHT, 0);
+        DevelopmentCard monopoly = new DevelopmentCard(DevelopmentCardType.MONOPOLY, 0);
+
+        player.addDevelopmentCard(knight);
+        player.addDevelopmentCard(monopoly);
+
+        assertEquals(List.of(knight, monopoly), player.getDevelopmentCards());
+    }
+
+    // TC62
+    @Test
+    public void getDevelopmentCards_modifyReturnedList_doesNotModifyPlayer() {
+        DevelopmentCard knight = new DevelopmentCard(DevelopmentCardType.KNIGHT, 0);
+        player.addDevelopmentCard(knight);
+
+        List<DevelopmentCard> cards = player.getDevelopmentCards();
+        cards.clear();
+
+        assertEquals(List.of(knight), player.getDevelopmentCards());
+    }
 }

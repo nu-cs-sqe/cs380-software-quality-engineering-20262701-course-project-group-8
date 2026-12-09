@@ -32,6 +32,7 @@ public final class GameLoop {
     private void discardOneCard(Game game, Messages messages, Player player)
     private void chooseRobberHex(Game game, Messages messages)
     private void stealFromNeighbor(Game game, Messages messages)
+    private void chooseBuyDevelopmentCard(Game game, Messages messages)
     private void printVertices(Game game, Messages messages, List<Vertex> sites)
     private void printEdges(Game game, Messages messages, List<Edge> sites)
     private String describeVertex(Game game, Vertex vertex)
@@ -60,6 +61,7 @@ Rules:
   - `3` / `4` / `5`: build a road, settlement, or city from the legal list. An empty list or an unaffordable build prints `turn.cannot` and stays on the menu.
   - `6`: trade with another player in this game. The current player gives some of one resource and receives some of another. `Game.trade` moves those cards. The bank is unchanged. A short hand prints `turn.cannot` and stays on the menu.
   - `7`: trade 4 of one resource to the bank for 1 of another. `Game.tradeWithBank` moves those cards. A hand of fewer than 4, a bank with none of the requested resource, or a bank that already holds 19 of the offered resource prints `turn.cannot` and stays on the menu.
+  - `8`: buy a development card through `chooseBuyDevelopmentCard()`.
   - Anything else -> print `turn.invalid`, show the menu again.
 - `run()` = `chooseLanguage` -> `readPlayers` -> shuffle that list with `random` -> `new Game` -> `startGame` -> `runSetup` -> `completeSetup` -> call `playTurn` until it returns `false`.
 - `runSetup()` repeats until `isSetupFinished()`. Each pass calls `chooseSetupSettlement()` and then `chooseSetupRoad()`, because every setup turn places one settlement followed by one road. Each player places 2 settlements and 2 roads: the first round follows the shuffled list, and the second round walks it in reverse.
@@ -78,6 +80,7 @@ Rules:
 - `chooseRobberHex()` lists every board hex except the hex that currently holds the robber. Each option is `TERRAIN number`, numbered from 1. `readListedChoice()` selects one, and `Board.moveRobber` moves the robber there. The previous hex no longer has it.
 - `stealFromNeighbor()` lists the other players who have a settlement or city on the new robber hex and at least one card, in player-list order. An empty list skips the prompt. Otherwise `readListedChoice()` selects one victim. The loop's `random` picks one of that player's cards the same way `ResourceHand.removeRandom` does: `nextInt(hand size)` indexes `ResourceType` order. The test random returns `n - 1`, so the stolen card is the last resource type the victim holds. That card moves to the current player.
 - `choosePlayRoad()`, `choosePlaySettlement()`, and `choosePlayCity()` use `legalRoads()`, `legalSettlements()`, and the current player's `getSettlementLocations()` (any own settlement can become a city). An empty list prints `turn.cannot` and does not read a spot. Otherwise they print the same prompts and options as setup, read a listed choice, and call `tryBuild()`.
+- `chooseBuyDevelopmentCard()` calls `game.buyDevelopmentCard()`. On success it prints `turn.boughtCard` with the card type, then `turn.status`. `IllegalStateException` prints `turn.cannot`. `turn.menu` lists the purchase as option 8.
 - `tryBuild()` runs the build. On success it prints `turn.built` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves the pieces unchanged.
 - `printVertices()` and `printEdges()` number each site from 1. `describeVertex()` joins each adjacent hex as `TERRAIN number`, separated by `, `. A vertex with no hexes is an empty description. `describeEdge()` joins the two endpoint descriptions with ` | `.
 - `printStatus()` prints `turn.status` with the player name, victory points, and the counts of brick, lumber, ore, grain, and wool.
@@ -250,6 +253,12 @@ Rules:
 | Input | eligible opponents | Collection | none, one, both other players |
 | Input | victim's hand | Cases | one resource type, the last type in `ResourceType` order when several are held |
 | Output | one stolen card, or no prompt | Cases | the current player gains that card and the victim loses it; an empty list skips the prompt |
+
+### Method: `chooseBuyDevelopmentCard(Game game, Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | current player's hand | Cases | can pay 1 ore, 1 grain, 1 wool; cannot pay |
+| Output | console and state | Cases | `turn.boughtCard` and `turn.status`, the player owns 1 card; `turn.cannot`, the player owns no card |
 
 ### Method: `printVertices(Game game, Messages messages, List<Vertex> sites)`
 | | Description | Category | Boundary Values |
@@ -466,6 +475,14 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 | Test Case 80 | `B` has a settlement on the chosen hex and holds 1 brick and 1 wool. Input chooses `B`, and `random.nextInt` returns `n - 1` | `A` gains 1 wool. `B` has 1 brick and 0 wool | :white_check_mark: |
 | Test Case 81 | `B` has a settlement on the chosen hex and holds no cards | No steal prompt is shown. `B` still has no cards | :white_check_mark: |
 | Test Case 82 | `B` and `C` both have a settlement on the chosen hex and each holds 1 wool. Input chooses player `2` (`C`) | `C` has 0 wool. `A` has 1 wool. `B` still has 1 wool | :white_check_mark: |
+
+### Method under test: `chooseBuyDevelopmentCard(Game game, Messages messages)`
+The game is built with `keepOrderRandom()`, so the top development card is `MONOPOLY`. Cards a player holds were taken from the bank first.
+
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 83 | `A` has 1 ore, 1 grain, and 1 wool. Input is `8`, then `1` | `turn.boughtCard` with `MONOPOLY` and then `turn.status` are printed. `A` owns 1 development card and has 0 ore, grain, and wool. The turn advances to `B` | :white_check_mark: |
+| Test Case 84 | `A` has no cards. Input is `8`, then `1` | `turn.cannot` is printed. `A` owns no development cards. The turn advances to `B` | :white_check_mark: |
 
 ### Method under test: `printVertices(Game game, Messages messages, List<Vertex> sites)`
 |              | State of the System | Expected output | Implemented? |
