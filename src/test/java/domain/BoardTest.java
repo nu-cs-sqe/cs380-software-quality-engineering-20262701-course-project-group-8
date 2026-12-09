@@ -616,4 +616,17 @@ public class BoardTest {
 
         assertEquals(9, board.getHarbors().size());
     }
+
+    // TC41
+    @Test
+    public void getHarbors_callerClearsReturnedList_throwsUnsupportedOperationException() {
+        Board board = new Board(new Random(42));
+
+        List<Harbor> harbors = board.getHarbors();
+
+        assertThrows(UnsupportedOperationException.class,
+            () -> harbors.clear());
+
+        assertEquals(9, board.getHarbors().size());
+    }
 }

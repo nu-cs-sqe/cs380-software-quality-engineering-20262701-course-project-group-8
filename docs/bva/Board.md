@@ -231,4 +231,4 @@ public class Board {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 40 | Standard board is initialized | Returns exactly 9 harbors | :white_check_mark: |
-| Test Case 41 | Caller attempts to clear the returned harbor list | `UnsupportedOperationException`; board still contains 9 harbors | :x: |
+| Test Case 41 | Caller attempts to clear the returned harbor list | `UnsupportedOperationException`; board still contains 9 harbors | :wwhite_check_mark: |
