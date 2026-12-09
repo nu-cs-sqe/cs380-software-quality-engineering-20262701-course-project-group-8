@@ -624,5 +624,45 @@ public class TradeActionsTest {
             ResourceType.GRAIN, bank);
 
         verify(alice, bob, cara, bank);
-    } 
+    }
+
+    // TC17
+    @Test
+    public void tradeWithBank_noRequestedResources_throwsAndLeavesBalancesUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        Bank bank = mock(Bank.class);
+
+        expect(alice.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(4);
+
+        expect(alice.getResourceCount(ResourceType.GRAIN))
+            .andStubReturn(0);
+
+        expect(bank.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(15);
+
+        expect(bank.getResourceCount(ResourceType.GRAIN))
+            .andStubReturn(0);
+
+        replay(alice, bob, cara, bank);
+
+        TradeActions tradeActions = new TradeActions(
+            List.of(alice, bob, cara));
+
+        assertThrows(IllegalStateException.class,
+            () -> tradeActions.tradeWithBank(
+                alice, ResourceType.LUMBER,
+                ResourceType.GRAIN, bank));
+
+        assertEquals(4, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(15, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(alice, bob, cara, bank);
+    }
 }

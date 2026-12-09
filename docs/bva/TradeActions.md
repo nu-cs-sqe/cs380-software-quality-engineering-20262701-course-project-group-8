@@ -73,6 +73,6 @@ public class TradeActions {
 | Test Case 14 | Player has 3 LUMBER; bank has 15 LUMBER and 1 GRAIN | IllegalStateException; hand and bank remain unchanged | :white_check_mark: |
 | Test Case 15 | Player has 4 LUMBER and 0 GRAIN; bank has 15 LUMBER and 1 GRAIN | Player has 0 LUMBER and 1 GRAIN; bank has 19 LUMBER and 0 GRAIN | :white_check_mark: |
 | Test Case 16 | Player has 5 LUMBER and 0 GRAIN; bank has 14 LUMBER and 2 GRAIN | Player has 1 LUMBER and 1 GRAIN; bank has 18 LUMBER and 1 GRAIN | :white_check_mark: |
-| Test Case 17 | Player has 4 LUMBER; bank has 15 LUMBER and 0 GRAIN | IllegalStateException; hand and bank remain unchanged | :x: |
+| Test Case 17 | Player has 4 LUMBER; bank has 15 LUMBER and 0 GRAIN | IllegalStateException; hand and bank remain unchanged | :white_check_mark: |
 | Test Case 18 | Player has 4 LUMBER; bank has 16 LUMBER and 1 GRAIN | IllegalStateException; hand and bank remain unchanged | :x: |
 | Test Case 19 | Player offers LUMBER and requests LUMBER; player has 4 LUMBER and bank has 15 LUMBER | IllegalArgumentException; hand and bank remain unchanged | :x: |
