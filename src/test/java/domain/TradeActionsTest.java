@@ -826,4 +826,54 @@ public class TradeActionsTest {
 
         verify(alice, bank);
     }
+
+    // TC22
+    @Test
+    public void tradeWithBank_matchingResourceHarbor_exchangesTwoForOne() {
+        Vertex first = new Vertex(
+            new HexCoordinate(2, 0),
+            new HexCoordinate(3, 0),
+            new HexCoordinate(3, -1));
+
+        Vertex second = new Vertex(
+            new HexCoordinate(2, 0),
+            new HexCoordinate(3, 0),
+            new HexCoordinate(2, 1));
+
+        Harbor harbor = new Harbor(
+            new Edge(first, second), HarborType.LUMBER);
+
+        Player alice = mock(Player.class);
+        Bank bank = mock(Bank.class);
+
+        TradeActions actions = new TradeActions(List.of(alice));
+
+        expect(alice.getSettlementLocations())
+            .andStubReturn(List.of(first));
+
+        expect(alice.getCityLocations())
+            .andStubReturn(List.of());
+
+        expect(alice.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(2);
+
+        expect(bank.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(17);
+
+        expect(bank.getResourceCount(ResourceType.GRAIN))
+            .andStubReturn(1);
+
+        alice.removeResource(ResourceType.LUMBER, 2);
+        bank.receiveResource(ResourceType.LUMBER, 2);
+        bank.giveResource(ResourceType.GRAIN, 1);
+        alice.addResource(ResourceType.GRAIN, 1);
+
+        replay(alice, bank);
+
+        actions.tradeWithBank(
+            alice, ResourceType.LUMBER, ResourceType.GRAIN,
+            bank, List.of(harbor));
+
+        verify(alice, bank);
+    }
 }
