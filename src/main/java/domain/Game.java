@@ -27,6 +27,7 @@ public final class Game {
     private final Bank bank;
     private GamePhase phase;
     private int currentPlayerIndex;
+    private int turnNumber;
     private int setupIndex;
     private int setupRound;
     private boolean awaitingRoad;
@@ -92,12 +93,13 @@ public final class Game {
     }
 
     public int getTurnNumber() {
-        return 0;
+        return turnNumber;
     }
 
     public void advanceTurn() {
         if (phase == GamePhase.PLAYING) {
             currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+            turnNumber++;
         } else {
             throw new IllegalStateException("Error: Cannot advance turn in current phase");
         }

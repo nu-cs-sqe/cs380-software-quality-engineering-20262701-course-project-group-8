@@ -561,7 +561,7 @@ Additional phase coverage: the implementation also returns empty lists in `NOT_S
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 122 | Game has just entered `PLAYING` | 0 | :white_check_mark: |
-| Test Case 123 | `advanceTurn()` called once | 1 | :x: |
+| Test Case 123 | `advanceTurn()` called once | 1 | :white_check_mark: |
 | Test Case 124 | Three players; `advanceTurn()` called 3 times, so the first player is current again | 3 | :x: |
 
 ### Method under test: `buyDevelopmentCard()`
