@@ -153,6 +153,8 @@ public final class Game {
         int giveAmount, Player receiver,
         ResourceType receive, int receiveAmount) {
 
+        validatePlayingPhase();
+
         tradeActions.trade(
             giver, give, giveAmount,
             receiver, receive, receiveAmount);

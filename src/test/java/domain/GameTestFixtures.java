@@ -4,8 +4,7 @@ import java.lang.reflect.Field;
 
 public final class GameTestFixtures {
 
-    private GameTestFixtures() {
-    }
+    private GameTestFixtures() {}
 
     public static void completeSetupForTest(Game game) {
         if (game.getPhase() != GamePhase.SETUP) {

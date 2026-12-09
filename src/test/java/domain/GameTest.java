@@ -1258,6 +1258,8 @@ public class GameTest {
         replay(alice, bob, cara, board, bank);
 
         Game game = new Game(List.of(alice, bob, cara), board, bank);
+        game.startGame();
+        completeSetupForTest(game);
         game.trade(alice, ResourceType.WOOL, 2, bob, ResourceType.BRICK, 1);
 
         assertEquals(0, alice.getResourceCount(ResourceType.WOOL));
@@ -1344,7 +1346,7 @@ public class GameTest {
         replay(alice, bob, cara, board, bank);
 
         Game game = new Game(List.of(alice, bob, cara), board, bank);
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(IllegalStateException.class,
             () -> game.trade(alice, ResourceType.WOOL, 0, bob, ResourceType.BRICK, 1));
 
         assertEquals(2, alice.getResourceCount(ResourceType.WOOL));
@@ -1380,7 +1382,7 @@ public class GameTest {
 
         Game game = new Game(List.of(bob, cara, dan), board, bank);
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(IllegalStateException.class,
             () -> game.trade(
                 alice, ResourceType.WOOL, 2,
                 bob, ResourceType.BRICK, 1));
