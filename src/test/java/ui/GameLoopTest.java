@@ -1055,6 +1055,23 @@ public class GameLoopTest {
         assertEquals(b, game.getCurrentPlayer());
     }
 
+    // TC84
+    @Test
+    public void playTurn_buyDevelopmentCardWithoutResources_printsCannot() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("8\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("That build is not allowed."));
+        assertTrue(a.getDevelopmentCards().isEmpty());
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
     private static Hex firstOpenHex(Game game) {
         for (Hex hex : game.getBoard().getHexes()) {
             if (!hex.hasRobber()) {

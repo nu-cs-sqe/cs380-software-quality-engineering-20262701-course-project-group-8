@@ -238,7 +238,13 @@ public final class GameLoop {
     }
 
     private void chooseBuyDevelopmentCard(Game game, Messages messages) {
-        DevelopmentCard card = game.buyDevelopmentCard();
+        DevelopmentCard card;
+        try {
+            card = game.buyDevelopmentCard();
+        } catch (IllegalStateException e) {
+            out.println(messages.get(CANNOT_BUILD));
+            return;
+        }
         out.println(messages.format("turn.boughtCard", card.getType()));
         printStatus(messages, game.getCurrentPlayer());
     }
