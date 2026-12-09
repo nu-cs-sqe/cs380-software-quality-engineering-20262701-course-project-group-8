@@ -41,4 +41,14 @@ public class HarborGeneratorTest {
         assertTrue(coastalEdges.contains(coastalEdge));
         assertFalse(coastalEdges.contains(interiorEdge));
     }
+
+    // TC2
+    @Test
+    public void generate_standardBoard_returnsNineHarbors() {
+        Board board = new Board(new Random(42));
+
+        List<Harbor> harbors = HarborGenerator.generate(board);
+
+        assertEquals(9, harbors.size());
+    }
 }
