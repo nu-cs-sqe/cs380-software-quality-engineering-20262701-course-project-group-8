@@ -570,7 +570,7 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 125 | `PLAYING`, turn 0. `A` has 1 ore, 1 grain, and 1 wool | Returns a `MONOPOLY` card that `A` now owns. `A` has 0 ore, grain, and wool. The bank has 19 of each. The deck has 24 cards | :x: |
+| Test Case 125 | `PLAYING`, turn 0. `A` has 1 ore, 1 grain, and 1 wool | Returns a `MONOPOLY` card that `A` now owns. `A` has 0 ore, grain, and wool. The bank has 19 of each. The deck has 24 cards | :white_check_mark: |
 | Test Case 126 | `A` has 1 grain and 1 wool but no ore | `IllegalStateException`. `A`'s hand, the bank, and the deck are unchanged. `A` has no cards | :x: |
 | Test Case 127 | All 25 cards were drawn. `A` has 1 ore, 1 grain, and 1 wool | `IllegalStateException`. `A` keeps 1 ore, grain, and wool. `A` has no cards | :x: |
 | Test Case 128 | `advanceTurn()` called twice, so `C` buys on turn 2 | `C` owns the card. It cannot be played on turn 2 and can be played on turn 3 | :x: |

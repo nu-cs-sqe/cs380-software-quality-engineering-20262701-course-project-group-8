@@ -611,6 +611,14 @@ public final class Game {
         player.addResource(request, 1);
     }
 
+    public DevelopmentCard buyDevelopmentCard() {
+        Player player = getCurrentPlayer();
+        payForPurchase(player, PurchaseType.DEVELOPMENT_CARD);
+        DevelopmentCard card = bank.drawDevelopmentCard(turnNumber);
+        player.addDevelopmentCard(card);
+        return card;
+    }
+
     private void pay(Player player, ResourceType type, int amount) {
         player.removeResource(type, amount);
         bank.receiveResource(type, amount);
