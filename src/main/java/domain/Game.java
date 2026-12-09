@@ -153,8 +153,7 @@ public final class Game {
         int giveAmount, Player receiver,
         ResourceType receive, int receiveAmount) {
 
-        validatePlayingPhase();
-        validateCurrentPlayer(giver);
+        validateTradingPlayer(giver);
         tradeActions.trade(
             giver, give, giveAmount,
             receiver, receive, receiveAmount);
@@ -163,7 +162,7 @@ public final class Game {
     public void tradeWithBank(Player player,
             ResourceType offer, ResourceType request) {
         
-        validatePlayingPhase();
+        validateTradingPlayer(player);
         tradeActions.tradeWithBank(player, offer, request, bank);
     }
 
@@ -617,5 +616,10 @@ public final class Game {
             throw new IllegalArgumentException(
                 "Error: Only the current player can initiate this action");
         }
+    }
+
+    private void validateTradingPlayer(Player player) {
+        validatePlayingPhase();
+        validateCurrentPlayer(player);
     }
 }

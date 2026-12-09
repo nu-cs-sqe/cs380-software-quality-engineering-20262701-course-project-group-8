@@ -110,7 +110,53 @@ public class GameTradeTest {
         assertEquals(GamePhase.FINISHED, game.getPhase());
 
         verify(alice, bob, cara, board, bank);
-    }    
+    }
+
+    // TC125
+    @Test
+    public void tradeWithBank_nonCurrentPlayer_throwsAndLeavesBalancesUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        expect(bob.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(4);
+
+        expect(bob.getResourceCount(ResourceType.GRAIN))
+            .andStubReturn(0);
+
+        expect(bank.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(15);
+
+        expect(bank.getResourceCount(ResourceType.GRAIN))
+            .andStubReturn(1);
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(
+            List.of(alice, bob, cara), board, bank);
+
+        game.startGame();
+        completeSetupForTest(game);
+
+        assertEquals(alice, game.getCurrentPlayer());
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.tradeWithBank(
+                bob, ResourceType.LUMBER,
+                ResourceType.GRAIN));
+
+        assertEquals(4, bob.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bob.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(15, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(alice, bob, cara, board, bank);
+    }
 
     private void assertDomesticTradeRejected(Game game,
             Player giver, Player receiver
@@ -118,7 +164,7 @@ public class GameTradeTest {
         assertThrows(IllegalStateException.class, 
             () -> game.trade(giver, ResourceType.WOOL, 2, receiver, ResourceType.BRICK, 1));
     }
-    
+
     private void assertBankTradeRejected(Game game, Player player) {
         assertThrows(IllegalStateException.class,
             () -> game.tradeWithBank(
