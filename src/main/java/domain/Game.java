@@ -91,6 +91,10 @@ public final class Game {
         return this.players.get(this.currentPlayerIndex);
     }
 
+    public int getTurnNumber() {
+        return 0;
+    }
+
     public void advanceTurn() {
         if (phase == GamePhase.PLAYING) {
             currentPlayerIndex = (currentPlayerIndex + 1) % players.size();

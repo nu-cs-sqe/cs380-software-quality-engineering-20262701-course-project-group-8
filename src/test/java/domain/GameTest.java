@@ -3027,7 +3027,15 @@ public class GameTest {
 
         verify(board);
     }
-                
+
+    // TC122
+    @Test
+    public void getTurnNumber_justEnteredPlaying_returnsZero() {
+        Game game = createPlayingGame(createPlayers(3));
+
+        assertEquals(0, game.getTurnNumber());
+    }
+
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {
 
