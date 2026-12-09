@@ -182,4 +182,41 @@ public class HarborTradeRatesTest {
 
         verify(alice);
     }
+
+    // TC7
+    @Test
+    public void getRate_generalAndMatchingHarbor_returnsTwo() {
+        Board board = new Board();
+
+        Edge generalEdge = board.getEdges().get(0);
+
+        Edge lumberEdge = board.getEdges().stream()
+            .filter(edge -> !edge.getEndpoints().stream()
+                .anyMatch(generalEdge.getEndpoints()::contains))
+            .findFirst()
+            .orElseThrow();
+
+        Harbor general = new Harbor(generalEdge, HarborType.GENERAL);
+        Harbor lumber = new Harbor(lumberEdge, HarborType.LUMBER);
+
+        Player alice = mock(Player.class);
+
+        expect(alice.getSettlementLocations())
+            .andStubReturn(List.of(
+                generalEdge.getEndpoints().get(0),
+                lumberEdge.getEndpoints().get(0)));
+
+        expect(alice.getCityLocations())
+            .andStubReturn(List.of());
+
+        replay(alice);
+
+        assertEquals(2, HarborTradeRates.getRate(
+            alice, ResourceType.LUMBER, List.of(general, lumber)));
+
+        assertEquals(2, HarborTradeRates.getRate(
+            alice, ResourceType.LUMBER, List.of(lumber, general)));
+
+        verify(alice);
+    }
 }
