@@ -1,9 +1,7 @@
 package domain;
 
 import static domain.GameTestFixtures.completeSetupForTest;
-import static org.easymock.EasyMock.mock;
-import static org.easymock.EasyMock.replay;
-import static org.easymock.EasyMock.verify;
+import static org.easymock.EasyMock.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -45,10 +43,51 @@ public class GameTradeTest {
         verify(alice, bob, bob2, board, bank);
     }
 
+    // TC123
+    @Test
+    public void trade_nonCurrentPlayer_throwsAndLeavesHandsUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        expect(bob.getResourceCount(ResourceType.WOOL))
+            .andStubReturn(2);
+
+        expect(alice.getResourceCount(ResourceType.BRICK))
+            .andStubReturn(1);
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(
+            List.of(alice, bob, cara), board, bank);
+
+        game.startGame();
+        completeSetupForTest(game);
+
+        assertEquals(alice, game.getCurrentPlayer());
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.trade(
+                bob, ResourceType.WOOL, 2,
+                alice, ResourceType.BRICK, 1));
+
+        assertEquals(2, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+
+        verify(alice, bob, cara, board, bank);
+    }
+
+    
+
     private void assertDomesticTradeRejected(Game game,
             Player giver, Player receiver
     ) {
         assertThrows(IllegalStateException.class, 
             () -> game.trade(giver, ResourceType.WOOL, 2, receiver, ResourceType.BRICK, 1));
     }
+
+
 }

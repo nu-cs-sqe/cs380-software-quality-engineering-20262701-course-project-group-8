@@ -544,6 +544,6 @@ Additional phase coverage: the implementation also returns empty lists in `NOT_S
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 122 | Domestic trade attempted during NOT_STARTED, SETUP, or FINISHED | IllegalStateException; hands remain unchanged | :white_check_mark: |
-| Test Case 123 | Domestic trade initiated by a non-current player during PLAYING | Trade rejected; hands remain unchanged | :x: |
+| Test Case 123 | Domestic trade initiated by a non-current player during PLAYING | Trade rejected; hands remain unchanged | :white_check_mark: |
 | Test Case 124 | Bank trade attempted during NOT_STARTED, SETUP, or FINISHED | IllegalStateException; hand and bank remain unchanged | :x: |
 | Test Case 125 | Bank trade initiated by a non-current player during PLAYING | Trade rejected; hand and bank remain unchanged | :x: |

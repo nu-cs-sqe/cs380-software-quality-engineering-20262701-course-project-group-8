@@ -154,7 +154,7 @@ public final class Game {
         ResourceType receive, int receiveAmount) {
 
         validatePlayingPhase();
-
+        validateCurrentPlayer(giver);
         tradeActions.trade(
             giver, give, giveAmount,
             receiver, receive, receiveAmount);
@@ -609,5 +609,12 @@ public final class Game {
 
     private boolean canPlaceSetupPieces() {
         return phase == GamePhase.SETUP && !isSetupFinished();
+    }
+
+    private void validateCurrentPlayer(Player player) {
+        if (player != getCurrentPlayer()) {
+            throw new IllegalArgumentException(
+                "Error: Only the current player can initiate this action");
+        }
     }
 }
