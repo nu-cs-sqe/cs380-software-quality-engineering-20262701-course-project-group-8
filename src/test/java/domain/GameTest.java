@@ -1433,6 +1433,10 @@ public class GameTest {
         replay(alice, bob, cara, board, bank);
 
         Game game = new Game(List.of(alice, bob, cara), board, bank);
+
+        game.startGame();
+        completeSetupForTest(game);
+        
         game.tradeWithBank(alice, ResourceType.LUMBER, ResourceType.GRAIN);
 
         assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));

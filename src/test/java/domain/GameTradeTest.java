@@ -80,7 +80,37 @@ public class GameTradeTest {
         verify(alice, bob, cara, board, bank);
     }
 
-    
+    // TC124
+    @Test
+    public void tradeWithBank_outsidePlayingPhase_throwsIllegalStateException() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+
+        Board board = mock(Board.class);
+        Bank bank = mock(Bank.class);
+
+        replay(alice, bob, cara, board, bank);
+
+        Game game = new Game(
+            List.of(alice, bob, cara), board, bank);
+
+        assertBankTradeRejected(game, alice);
+        assertEquals(GamePhase.NOT_STARTED, game.getPhase());
+
+        game.startGame();
+
+        assertBankTradeRejected(game, alice);
+        assertEquals(GamePhase.SETUP, game.getPhase());
+
+        completeSetupForTest(game);
+        game.endGame(alice);
+
+        assertBankTradeRejected(game, alice);
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+
+        verify(alice, bob, cara, board, bank);
+    }    
 
     private void assertDomesticTradeRejected(Game game,
             Player giver, Player receiver
@@ -88,6 +118,12 @@ public class GameTradeTest {
         assertThrows(IllegalStateException.class, 
             () -> game.trade(giver, ResourceType.WOOL, 2, receiver, ResourceType.BRICK, 1));
     }
-
+    
+    private void assertBankTradeRejected(Game game, Player player) {
+        assertThrows(IllegalStateException.class,
+            () -> game.tradeWithBank(
+                player, ResourceType.LUMBER,
+                ResourceType.GRAIN));
+    }
 
 }

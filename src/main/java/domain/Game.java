@@ -162,7 +162,8 @@ public final class Game {
 
     public void tradeWithBank(Player player,
             ResourceType offer, ResourceType request) {
-
+        
+        validatePlayingPhase();
         tradeActions.tradeWithBank(player, offer, request, bank);
     }
 
