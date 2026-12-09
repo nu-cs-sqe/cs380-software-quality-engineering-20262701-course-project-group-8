@@ -28,4 +28,4 @@
 | Test Case 5 | Player owns a lumber harbor and offers LUMBER | Returns 2 | :white_check_mark: |
 | Test Case 6 | Player owns a lumber harbor and offers BRICK | Returns 4 | :white_check_mark: |
 | Test Case 7 | Player owns general and lumber harbors and offers LUMBER | Returns 2 | :white_check_mark: |
-| Test Case 8 | Player owns general and lumber harbors and offers BRICK | Returns 3 | :x: |
+| Test Case 8 | Player owns general and lumber harbors and offers BRICK | Returns 3 | :white_check_mark: |
