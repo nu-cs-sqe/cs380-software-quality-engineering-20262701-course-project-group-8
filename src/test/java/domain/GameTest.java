@@ -3046,6 +3046,20 @@ public class GameTest {
         assertEquals(1, game.getTurnNumber());
     }
 
+    // TC124
+    @Test
+    public void getTurnNumber_threePlayersFullRound_returnsThree() {
+        List<Player> players = createPlayers(3);
+        Game game = createPlayingGame(players);
+
+        game.advanceTurn();
+        game.advanceTurn();
+        game.advanceTurn();
+
+        assertSame(players.get(0), game.getCurrentPlayer());
+        assertEquals(3, game.getTurnNumber());
+    }
+
     private static void stubBankResources(Bank bank,
         Map<ResourceType, Integer> hand) {
 
