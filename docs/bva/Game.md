@@ -194,6 +194,8 @@ public final class Game {
 | Input | each player's hand | Cases | can afford, one short |
 | Input | players | Pointer | both in the game, one outside the game |
 | Output | both hands, or an exception | Cases | amounts swapped; `IllegalStateException` with both hands unchanged; `IllegalArgumentException` |
+| Input | Game phase | Enum | NOT_STARTED, SETUP, PLAYING, FINISHED |
+| Input | Initiating player | Cases | Current player, non-current player |
 
 ### Method: `tradeWithBank(Player player, ResourceType offer, ResourceType request)`
 
@@ -203,6 +205,8 @@ public final class Game {
 | Input | bank stock of `request` | Interval [0, 19] | 0, 1 |
 | Input | bank stock of `offer` | Interval; room for 4 more, up to 19 | 15, 16 |
 | Output | player hand and bank, or an exception | Cases | 4 given and 1 received; `IllegalStateException` with both unchanged |
+| Input | Game phase | Enum | NOT_STARTED, SETUP, PLAYING, FINISHED |
+| Input | Initiating player | Cases | Current player, non-current player |
 
 ### Method: `distributeResources(int roll)`
 
