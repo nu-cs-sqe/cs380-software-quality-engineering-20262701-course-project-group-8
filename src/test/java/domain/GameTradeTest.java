@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
+import java.util.Random;
 
 import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
@@ -172,4 +173,40 @@ public class GameTradeTest {
                 ResourceType.GRAIN));
     }
 
+    // TC126
+    @Test
+    public void tradeWithBank_generalHarbor_exchangesThreeForOne() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player charlie = new Player("Charlie", PlayerColor.WHITE);
+
+        Game game = new Game(
+            List.of(alice, bob, charlie), new Random(42));
+
+        game.startGame();
+        completeSetupForTest(game);
+
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == HarborType.GENERAL)
+            .findFirst()
+            .orElseThrow();
+
+        alice.addIntersection(
+            harbor.getEdge().getEndpoints().get(0),
+            Building.SETTLEMENT);
+
+        Bank bank = game.getBank();
+
+        bank.giveResource(ResourceType.LUMBER, 3);
+        alice.addResource(ResourceType.LUMBER, 3);
+
+        game.tradeWithBank(
+            alice, ResourceType.LUMBER, ResourceType.GRAIN);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(18, bank.getResourceCount(ResourceType.GRAIN));
+    }
 }

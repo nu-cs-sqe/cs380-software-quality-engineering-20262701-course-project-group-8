@@ -1394,6 +1394,7 @@ public class GameTest {
 
         verify(alice, bob, cara, dan, board, bank);
     }
+    
     // TC69
     @Test
     public void tradeWithBank_fourLumberForOneGrain_updatesHandAndBank() {
@@ -1430,6 +1431,9 @@ public class GameTest {
             aliceGrain[0] = 1;
             return null;
         });
+
+        expect(board.getHarbors()).andStubReturn(List.of());
+
         replay(alice, bob, cara, board, bank);
 
         Game game = new Game(List.of(alice, bob, cara), board, bank);

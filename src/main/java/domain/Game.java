@@ -163,7 +163,7 @@ public final class Game {
             ResourceType offer, ResourceType request) {
         
         validateTradingPlayer(player);
-        tradeActions.tradeWithBank(player, offer, request, bank);
+        tradeActions.tradeWithBank(player, offer, request, bank, board.getHarbors());
     }
 
     public List<Edge> legalSetupRoads() {
