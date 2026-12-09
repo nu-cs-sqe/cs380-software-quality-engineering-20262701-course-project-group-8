@@ -501,3 +501,11 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 |--------------|---------------------|-----------------|--------------|
 | Test Case 49 | `optionCount` is at least 1; input `1` | The first listed spot is used | implemented in Test Case 22 |
 | Test Case 50 | Input is `0`, then `optionCount + 1`, then a non-numeric line, then `1` | `setup.invalid` is printed three times; the first spot is used | implemented in Test Case 24 |
+
+### Method under test: `printVertices(Game game, Messages messages, List<Vertex> sites)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 83 | Listed vertex belongs to a general harbor | Vertex description includes general 3:1 harbor | :x: |
+| Test Case 84 | Listed vertex belongs to a resource-specific harbor | Vertex description includes resource type and 2:1 harbor | :x: |
+| Test Case 85 | Listed vertex does not belong to a harbor | Vertex description does not include harbor information | :x: |
