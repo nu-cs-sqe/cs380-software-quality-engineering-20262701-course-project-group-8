@@ -25,6 +25,6 @@
 |---|---|---|---|
 | Test Case 1 | Standard 19-hex board contains coastal and interior edges | Returns exactly 30 coastal edges and excludes interior edges | :white_check_mark: |
 | Test Case 2 | Harbors are generated on a standard board | Exactly 9 harbors are generated | :white_check_mark: |
-| Test Case 3 | Harbors are generated on a standard board | Every harbor is located on a coastal edge | :x: |
+| Test Case 3 | Harbors are generated on a standard board | Every harbor is located on a coastal edge | :white_check_mark: |
 | Test Case 4 | Harbors are generated on a standard board | No two harbors share an endpoint | :x: |
 | Test Case 5 | Harbors are generated on a standard board | 4 general harbors and 1 harbor for each resource type | :x: |

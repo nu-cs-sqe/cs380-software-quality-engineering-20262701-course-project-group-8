@@ -51,4 +51,30 @@ public class HarborGeneratorTest {
 
         assertEquals(9, harbors.size());
     }
+
+    // TC3
+    @Test
+    public void generate_allHarborsLocatedOnCoastalEdges() {
+        Board board = new Board(new Random(42));
+
+        List<Harbor> harbors = HarborGenerator.generate(board);
+
+        assertEquals(9, harbors.size());
+
+        for (Harbor harbor : harbors) {
+            List<Vertex> endpoints = harbor.getEdge().getEndpoints();
+
+            List<Hex> firstHexes =
+                board.getHexesAt(endpoints.get(0));
+
+            List<Hex> secondHexes =
+                board.getHexesAt(endpoints.get(1));
+
+            long sharedHexes = firstHexes.stream()
+                .filter(secondHexes::contains)
+                .count();
+
+            assertEquals(1, sharedHexes);
+        }
+    }
 }
