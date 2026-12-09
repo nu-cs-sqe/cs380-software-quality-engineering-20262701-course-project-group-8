@@ -1,7 +1,9 @@
 package domain;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -76,5 +78,25 @@ public class HarborGeneratorTest {
 
             assertEquals(1, sharedHexes);
         }
+    }
+
+    // TC4
+    @Test
+    public void generate_noHarborsShareEndpoints() {
+        Board board = new Board(new Random(42));
+
+        List<Harbor> harbors = HarborGenerator.generate(board);
+
+        Set<Vertex> occupiedVertices = new HashSet<>();
+
+        assertEquals(9, harbors.size());
+
+        for (Harbor harbor : harbors) {
+            for (Vertex vertex : harbor.getEdge().getEndpoints()) {
+                assertTrue(occupiedVertices.add(vertex));
+            }
+        }
+
+        assertEquals(18, occupiedVertices.size());
     }
 }
