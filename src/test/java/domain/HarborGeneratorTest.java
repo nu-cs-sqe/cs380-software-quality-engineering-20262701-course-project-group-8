@@ -1,0 +1,44 @@
+package domain;
+
+import java.util.List;
+import java.util.Random;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class HarborGeneratorTest {
+
+    // TC1
+    @Test
+    public void coastalEdges_standardBoard_returnsThirtyCoastalEdges() {
+        Board board = new Board(new Random(42));
+
+        Edge coastalEdge = new Edge(
+            new Vertex(
+                new HexCoordinate(2, 0),
+                new HexCoordinate(3, 0),
+                new HexCoordinate(3, -1)),
+            new Vertex(
+                new HexCoordinate(2, 0),
+                new HexCoordinate(3, 0),
+                new HexCoordinate(2, 1)));
+
+        Edge interiorEdge = new Edge(
+            new Vertex(
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(1, -1)),
+            new Vertex(
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(0, 1)));
+
+        List<Edge> coastalEdges =
+            HarborGenerator.coastalEdges(board);
+
+        assertEquals(30, coastalEdges.size());
+        assertTrue(coastalEdges.contains(coastalEdge));
+        assertFalse(coastalEdges.contains(interiorEdge));
+    }
+}
