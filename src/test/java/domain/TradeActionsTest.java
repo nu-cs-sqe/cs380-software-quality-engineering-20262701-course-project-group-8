@@ -461,6 +461,45 @@ public class TradeActionsTest {
         verify(alice, bob, cara);
     }
 
-    
+    // TC13
+    @Test
+    public void tradeWithBank_outsiderPlayer_throwsAndLeavesBalancesUnchanged() {
+        Player alice = mock(Player.class);
+        Player bob = mock(Player.class);
+        Player cara = mock(Player.class);
+        Player dan = mock(Player.class);
+
+        Bank bank = mock(Bank.class);
+
+        expect(dan.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(4);
+
+        expect(dan.getResourceCount(ResourceType.GRAIN))
+            .andStubReturn(0);
+
+        expect(bank.getResourceCount(ResourceType.LUMBER))
+            .andStubReturn(15);
+
+        expect(bank.getResourceCount(ResourceType.GRAIN))
+            .andStubReturn(1);
+
+        replay(alice, bob, cara, dan, bank);
+
+        TradeActions tradeActions = new TradeActions(
+            List.of(alice, bob, cara));
+
+        assertThrows(IllegalArgumentException.class,
+            () -> tradeActions.tradeWithBank(
+                dan, ResourceType.LUMBER,
+                ResourceType.GRAIN, bank));
+
+        assertEquals(4, dan.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, dan.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(15, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, bank.getResourceCount(ResourceType.GRAIN));
+
+        verify(alice, bob, cara, dan, bank);
+    }
 
 }

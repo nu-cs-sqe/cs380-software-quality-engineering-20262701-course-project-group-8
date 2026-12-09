@@ -42,7 +42,8 @@ public class TradeActions {
 
     public void tradeWithBank(Player player,
             ResourceType offer, ResourceType request, Bank bank) {
-
+            
+        validateParticipant(player);
         if (player.getResourceCount(offer) < BANK_TRADE_OFFER
                 || bank.getResourceCount(request) < 1
                 || bank.getResourceCount(offer) + BANK_TRADE_OFFER
