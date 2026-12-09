@@ -247,5 +247,32 @@ public class GameTradeTest {
         assertEquals(18, bank.getResourceCount(ResourceType.GRAIN));
     }
 
-    
+    // TC128
+    @Test
+    public void tradeWithBank_noAccessibleHarbor_throwsIllegalStateException() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player charlie = new Player("Charlie", PlayerColor.WHITE);
+
+        Game game = new Game(
+            List.of(alice, bob, charlie), new Random(42));
+
+        game.startGame();
+        completeSetupForTest(game);
+
+        Bank bank = game.getBank();
+
+        bank.giveResource(ResourceType.LUMBER, 3);
+        alice.addResource(ResourceType.LUMBER, 3);
+
+        assertThrows(IllegalStateException.class, () ->
+            game.tradeWithBank(
+                alice, ResourceType.LUMBER, ResourceType.GRAIN));
+
+        assertEquals(3, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
+
+        assertEquals(16, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(19, bank.getResourceCount(ResourceType.GRAIN));
+    }
 }

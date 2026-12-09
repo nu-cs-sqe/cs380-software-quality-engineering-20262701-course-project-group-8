@@ -554,4 +554,4 @@ Additional phase coverage: the implementation also returns empty lists in `NOT_S
 |---|---|---|---|
 | Test Case 126 | Current player owns a general harbor and has 3 offered resources | Exchanges 3 resources for 1 requested resource | :white_check_mark: |
 | Test Case 127 | Current player owns a matching resource-specific harbor and has 2 offered resources | Exchanges 2 resources for 1 requested resource | :white_check_mark: |
-| Test Case 128 | Current player has no accessible harbors and has 3 offered resources | IllegalStateException; balances remain unchanged | :x: |
+| Test Case 128 | Current player has no accessible harbors and has 3 offered resources | IllegalStateException; balances remain unchanged | :white_check_mark: |
