@@ -602,7 +602,7 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 |---|---|---|---|
 | Test Case 140 | `A` has no roads | 0 | :white_check_mark: |
 | Test Case 141 | `A` has 1 road | 1 | :white_check_mark: |
-| Test Case 142 | `A` has 2 roads sharing a vertex | 2 | :x: |
+| Test Case 142 | `A` has 2 roads sharing a vertex | 2 | :white_check_mark: |
 | Test Case 143 | `A` has 2 roads that share no vertex | 1 | :x: |
 | Test Case 144 | `A` has 4 roads in one chain | 4 | :x: |
 | Test Case 145 | `A` has 5 roads in one chain | 5 | :x: |
