@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class LongestRoadTest {
@@ -129,6 +130,21 @@ public class LongestRoadTest {
         assertEquals(5, alice.getRoadCount());
         assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
         assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+    }
+
+    // TC152
+    @Test
+    public void buildRoad_fourthRoadInChain_keepsGamePlaying() {
+        List<Vertex> path = boardPath(4);
+        startPlaying();
+        addBoardChain(path.subList(0, 4));
+        payForRoad();
+
+        game.buildRoad(new Edge(path.get(3), path.get(4)));
+
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertNull(game.getWinner());
+        assertEquals(4, alice.getRoadCount());
     }
 
     private void startPlaying() {

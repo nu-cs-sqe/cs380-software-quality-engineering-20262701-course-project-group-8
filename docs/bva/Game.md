@@ -617,5 +617,5 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 151 | `PLAYING`; `A` has 4 roads in one chain and 1 brick, 1 lumber; builds a legal road extending the chain | Phase is `FINISHED`; winner is `A`; `A` has 5 roads and 0 brick, 0 lumber | :white_check_mark: |
-| Test Case 152 | `PLAYING`; `A` has 3 roads in one chain; builds a legal road extending the chain | Phase stays `PLAYING`; winner is `null`; `A` has 4 roads | :x: |
+| Test Case 152 | `PLAYING`; `A` has 3 roads in one chain; builds a legal road extending the chain | Phase stays `PLAYING`; winner is `null`; `A` has 4 roads | :white_check_mark: |
 | Test Case 153 | `PLAYING`; `A` has two chains of 2 roads; builds a legal road that extends only one of them | `A` has 5 roads but longest is 3; phase stays `PLAYING`; winner is `null` | :x: |
