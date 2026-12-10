@@ -308,7 +308,6 @@ Acceptance Criteria:
 - Related tests: `GameTest`, `GameTradeTest`, `TradeActionsTest`,
   `HarborTradeRatesTest`, `HarborGeneratorTest`, `BoardTest`,
   `GameLoopTest`.
-- Related tests: `GameTest`, `GameLoopTest`.
 
 # User Story: Use Development Cards
 
