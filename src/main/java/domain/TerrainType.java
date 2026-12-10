@@ -20,6 +20,8 @@ public enum TerrainType {
                 return ResourceType.ORE;
             case FIELDS:
                 return ResourceType.GRAIN;
+            case PASTURES:
+                return ResourceType.WOOL;
             default:
                 return ResourceType.LUMBER;
         }

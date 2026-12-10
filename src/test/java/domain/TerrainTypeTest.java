@@ -43,4 +43,10 @@ public class TerrainTypeTest {
     public void getResource_fields_returnsGrain() {
         assertEquals(ResourceType.GRAIN, TerrainType.FIELDS.getResource());
     }
+
+    // TC7
+    @Test
+    public void getResource_pastures_returnsWool() {
+        assertEquals(ResourceType.WOOL, TerrainType.PASTURES.getResource());
+    }
 }
