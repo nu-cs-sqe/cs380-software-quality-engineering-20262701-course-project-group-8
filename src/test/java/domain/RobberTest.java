@@ -117,4 +117,16 @@ public class RobberTest {
 
         assertEquals(List.of(b), robber.victims(a, List.of(a, b)));
     }
+
+    // TC8
+    @Test
+    public void victims_opponentCityOnRobberHexWithOneCard_returnsOpponent() {
+        Hex target = moveRobberOffDesert();
+        Player a = playerA();
+        Player b = playerB();
+        b.addIntersection(board.getVerticesAt(target).get(0), Building.CITY);
+        b.addResource(ResourceType.WOOL, 1);
+
+        assertEquals(List.of(b), robber.victims(a, List.of(a, b)));
+    }
 }
