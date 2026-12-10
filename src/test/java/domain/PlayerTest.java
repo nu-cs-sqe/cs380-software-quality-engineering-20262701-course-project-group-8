@@ -671,4 +671,12 @@ public class PlayerTest {
     public void getResourceTotal_newPlayer_returnsZero() {
         assertEquals(0, player.getResourceTotal());
     }
+
+    // TC64
+    @Test
+    public void getResourceTotal_oneOre_returnsOne() {
+        player.addResource(ResourceType.ORE, 1);
+
+        assertEquals(1, player.getResourceTotal());
+    }
 }
