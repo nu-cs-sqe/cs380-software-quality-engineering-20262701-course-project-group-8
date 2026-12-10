@@ -564,7 +564,7 @@ public class GameLoopTest {
         assertTrue(afterRoll.indexOf(status) < afterRoll.indexOf("1. End turn"));
     }
 
-    // TC140
+    // TC94
     @Test
     public void playTurn_buildFifthRoadInChain_printsWinnerAndFinishesGame() {
         Player a = new Player("A", PlayerColor.RED);
@@ -586,7 +586,7 @@ public class GameLoopTest {
         assertEquals(a, game.getWinner());
     }
 
-    // TC141
+    // TC95
     @Test
     public void playTurn_buildFourthRoadInChain_turnContinues() {
         Player a = new Player("A", PlayerColor.RED);

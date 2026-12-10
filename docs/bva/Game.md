@@ -629,22 +629,22 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 140 | `A` has no roads | 0 | :white_check_mark: |
-| Test Case 141 | `A` has 1 road | 1 | :white_check_mark: |
-| Test Case 142 | `A` has 2 roads sharing a vertex | 2 | :white_check_mark: |
-| Test Case 143 | `A` has 2 roads that share no vertex | 1 | :white_check_mark: |
-| Test Case 144 | `A` has 4 roads in one chain | 4 | :white_check_mark: |
-| Test Case 145 | `A` has 5 roads in one chain | 5 | :white_check_mark: |
-| Test Case 146 | `A` has a chain of 3 roads plus 1 road branching from the second vertex | 3 | :white_check_mark: |
-| Test Case 147 | `A` has 6 roads forming a closed loop around one hex | 6 | :white_check_mark: |
-| Test Case 148 | `A` has the 6-road loop plus 1 road leaving the loop | 7 | :white_check_mark: |
-| Test Case 149 | `A` has 4 roads in one chain and a settlement on the middle vertex | 4 | :white_check_mark: |
-| Test Case 150 | Player is not in this game | `IllegalArgumentException` | :white_check_mark: |
+| Test Case 137 | `A` has no roads | 0 | :white_check_mark: |
+| Test Case 138 | `A` has 1 road | 1 | :white_check_mark: |
+| Test Case 139 | `A` has 2 roads sharing a vertex | 2 | :white_check_mark: |
+| Test Case 140 | `A` has 2 roads that share no vertex | 1 | :white_check_mark: |
+| Test Case 141 | `A` has 4 roads in one chain | 4 | :white_check_mark: |
+| Test Case 142 | `A` has 5 roads in one chain | 5 | :white_check_mark: |
+| Test Case 143 | `A` has a chain of 3 roads plus 1 road branching from the second vertex | 3 | :white_check_mark: |
+| Test Case 144 | `A` has 6 roads forming a closed loop around one hex | 6 | :white_check_mark: |
+| Test Case 145 | `A` has the 6-road loop plus 1 road leaving the loop | 7 | :white_check_mark: |
+| Test Case 146 | `A` has 4 roads in one chain and a settlement on the middle vertex | 4 | :white_check_mark: |
+| Test Case 147 | Player is not in this game | `IllegalArgumentException` | :white_check_mark: |
 
 ### Method under test: `buildRoad(Edge edge)` Longest Road win
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 151 | `PLAYING`; `A` has 4 roads in one chain and 1 brick, 1 lumber; builds a legal road extending the chain | Phase is `FINISHED`; winner is `A`; `A` has 5 roads and 0 brick, 0 lumber | :white_check_mark: |
-| Test Case 152 | `PLAYING`; `A` has 3 roads in one chain; builds a legal road extending the chain | Phase stays `PLAYING`; winner is `null`; `A` has 4 roads | :white_check_mark: |
-| Test Case 153 | `PLAYING`; `A` has two chains of 2 roads; builds a legal road that extends only one of them | `A` has 5 roads but longest is 3; phase stays `PLAYING`; winner is `null` | :white_check_mark: |
+| Test Case 148 | `PLAYING`; `A` has 4 roads in one chain and 1 brick, 1 lumber; builds a legal road extending the chain | Phase is `FINISHED`; winner is `A`; `A` has 5 roads and 0 brick, 0 lumber | :white_check_mark: |
+| Test Case 149 | `PLAYING`; `A` has 3 roads in one chain; builds a legal road extending the chain | Phase stays `PLAYING`; winner is `null`; `A` has 4 roads | :white_check_mark: |
+| Test Case 150 | `PLAYING`; `A` has two chains of 2 roads; builds a legal road that extends only one of them | `A` has 5 roads but longest is 3; phase stays `PLAYING`; winner is `null` | :white_check_mark: |

@@ -22,13 +22,13 @@ public class LongestRoadTest {
         game = new Game(List.of(alice, bob, cara));
     }
 
-    // TC140
+    // TC137
     @Test
     public void longestRoadLength_noRoads_returnsZero() {
         assertEquals(0, game.longestRoadLength(alice));
     }
 
-    // TC141
+    // TC138
     @Test
     public void longestRoadLength_oneRoad_returnsOne() {
         alice.addRoad(new Edge(vertex(0), vertex(1)));
@@ -36,7 +36,7 @@ public class LongestRoadTest {
         assertEquals(1, game.longestRoadLength(alice));
     }
 
-    // TC142
+    // TC139
     @Test
     public void longestRoadLength_twoConnectedRoads_returnsTwo() {
         alice.addRoad(new Edge(vertex(0), vertex(1)));
@@ -45,7 +45,7 @@ public class LongestRoadTest {
         assertEquals(2, game.longestRoadLength(alice));
     }
 
-    // TC143
+    // TC140
     @Test
     public void longestRoadLength_twoSeparateRoads_returnsOne() {
         alice.addRoad(new Edge(vertex(0), vertex(1)));
@@ -54,7 +54,7 @@ public class LongestRoadTest {
         assertEquals(1, game.longestRoadLength(alice));
     }
 
-    // TC144
+    // TC141
     @Test
     public void longestRoadLength_fourRoadChain_returnsFour() {
         addChain(alice, 0, 1, 2, 3, 4);
@@ -62,7 +62,7 @@ public class LongestRoadTest {
         assertEquals(4, game.longestRoadLength(alice));
     }
 
-    // TC145
+    // TC142
     @Test
     public void longestRoadLength_fiveRoadChain_returnsFive() {
         addChain(alice, 0, 1, 2, 3, 4, 5);
@@ -70,7 +70,7 @@ public class LongestRoadTest {
         assertEquals(5, game.longestRoadLength(alice));
     }
 
-    // TC146
+    // TC143
     @Test
     public void longestRoadLength_chainWithBranch_returnsThree() {
         addChain(alice, 0, 1, 2, 3);
@@ -79,7 +79,7 @@ public class LongestRoadTest {
         assertEquals(3, game.longestRoadLength(alice));
     }
 
-    // TC147
+    // TC144
     @Test
     public void longestRoadLength_closedLoop_countsEachRoadOnce() {
         addChain(alice, 0, 1, 2, 3, 4, 5, 0);
@@ -87,7 +87,7 @@ public class LongestRoadTest {
         assertEquals(6, game.longestRoadLength(alice));
     }
 
-    // TC148
+    // TC145
     @Test
     public void longestRoadLength_loopWithTail_returnsSeven() {
         addChain(alice, 0, 1, 2, 3, 4, 5, 0);
@@ -96,7 +96,7 @@ public class LongestRoadTest {
         assertEquals(7, game.longestRoadLength(alice));
     }
 
-    // TC149
+    // TC146
     @Test
     public void longestRoadLength_ownSettlementInsideChain_returnsFour() {
         addChain(alice, 0, 1, 2, 3, 4);
@@ -105,7 +105,7 @@ public class LongestRoadTest {
         assertEquals(4, game.longestRoadLength(alice));
     }
 
-    // TC150
+    // TC147
     @Test
     public void longestRoadLength_playerNotInGame_throwsIllegalArgumentException() {
         Player outsider = new Player("Dan", PlayerColor.WHITE);
@@ -114,7 +114,7 @@ public class LongestRoadTest {
             () -> game.longestRoadLength(outsider));
     }
 
-    // TC151
+    // TC148
     @Test
     public void buildRoad_fifthRoadInChain_endsGameWithCurrentPlayerAsWinner() {
         List<Vertex> path = GameTestFixtures.boardPath(game.getBoard(), 5);
@@ -131,7 +131,7 @@ public class LongestRoadTest {
         assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
     }
 
-    // TC152
+    // TC149
     @Test
     public void buildRoad_fourthRoadInChain_keepsGamePlaying() {
         List<Vertex> path = GameTestFixtures.boardPath(game.getBoard(), 4);
@@ -146,7 +146,7 @@ public class LongestRoadTest {
         assertEquals(4, alice.getRoadCount());
     }
 
-    // TC153
+    // TC150
     @Test
     public void buildRoad_fiveRoadsInSeparateChains_keepsGamePlaying() {
         List<Vertex> path = GameTestFixtures.boardPath(game.getBoard(), 6);
