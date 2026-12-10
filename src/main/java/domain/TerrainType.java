@@ -16,6 +16,8 @@ public enum TerrainType {
         switch (this) {
             case HILLS:
                 return ResourceType.BRICK;
+            case MOUNTAINS:
+                return ResourceType.ORE;
             default:
                 return ResourceType.LUMBER;
         }

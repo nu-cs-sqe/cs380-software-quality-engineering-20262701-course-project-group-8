@@ -31,4 +31,10 @@ public class TerrainTypeTest {
     public void getResource_hills_returnsBrick() {
         assertEquals(ResourceType.BRICK, TerrainType.HILLS.getResource());
     }
+
+    // TC5
+    @Test
+    public void getResource_mountains_returnsOre() {
+        assertEquals(ResourceType.ORE, TerrainType.MOUNTAINS.getResource());
+    }
 }
