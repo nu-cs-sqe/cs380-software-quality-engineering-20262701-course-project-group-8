@@ -212,7 +212,7 @@ public class Board {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 35 | Center hex `(0,0)` and corner hex `(2,-2)` | 6 neighbors and 3 neighbors; every neighbor link is symmetric |:white_check_mark:|
-| Test Case 38 | `hex` belongs to another board | `IllegalArgumentException` |:x:|
+| Test Case 38 | `hex` belongs to another board | `IllegalArgumentException` |:white_check_mark:|
 | Test Case 39 | Caller clears the returned neighbor list | `UnsupportedOperationException` |:white_check_mark:|
 
 ### Method under test: `getVerticesAt(Hex hex)`
@@ -220,7 +220,7 @@ public class Board {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 36 | Every hex on an initialized board | 6 unique corners; consecutive corners are adjacent |:white_check_mark:|
-| Test Case 38 | `hex` belongs to another board | `IllegalArgumentException` |:x:|
+| Test Case 38 | `hex` belongs to another board | `IllegalArgumentException` |:white_check_mark:|
 | Test Case 39 | Caller clears the returned corner list | `UnsupportedOperationException` |:white_check_mark:|
 
 ### Method under test: `getHexesAt(Vertex vertex)` / `getAdjacentVertices(Vertex vertex)`
@@ -228,7 +228,7 @@ public class Board {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 37 | Every vertex on an initialized board | 1–3 touching hexes, each listed among the vertex cells; degree 2 or 3 |:white_check_mark:|
-| Test Case 38 | `vertex` is not a board vertex | `IllegalArgumentException` |:x:|
+| Test Case 38 | `vertex` is not a board vertex | `IllegalArgumentException` |:white_check_mark:|
 | Test Case 39 | Equal vertex built from the same three cells; caller clears returned lists | Same hexes; `UnsupportedOperationException` on mutation |:white_check_mark:|
 
 ### Method under test: `getHarbors()`

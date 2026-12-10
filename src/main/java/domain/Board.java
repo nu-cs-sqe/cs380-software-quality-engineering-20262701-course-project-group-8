@@ -206,21 +206,19 @@ public class Board {
     }
 
     private void requireBoardVertex(Vertex vertex) {
-        if (vertex == null || !hexesByVertex.containsKey(vertex)) {
+        if (!hexesByVertex.containsKey(vertex)) {
             throw new IllegalArgumentException("Error: Vertex does not belong to this board");
         }
     }
 
     private void requireBoardHex(Hex hex) {
-        if (hex == null || !hexes.contains(hex)) {
+        if (!hexes.contains(hex)) {
             throw new IllegalArgumentException("Error: Hex does not belong to this board");
         }
     }
 
     public List<Hex> getNeighbors(Hex hex) {
-        if (hex == null || !hexes.contains(hex)) {
-            throw new IllegalArgumentException("Error: Hex does not belong to this board");
-        }
+        requireBoardHex(hex);
         return neighborsByHex.get(hex);
     }
 
