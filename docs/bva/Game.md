@@ -53,7 +53,15 @@ public final class Game {
 - `legalSettlements()` lists distinct board vertices connected to the current player's roads that are unoccupied and not adjacent to any settlement or city. When no vertex qualifies it returns an empty list.
 - `buildRoad`, `buildSettlement`, and `buildCity` require `PLAYING`. They validate placement or settlement ownership, piece limits (15 roads, 5 settlements, 4 cities), affordability, and bank capacity before deducting resources. Road costs are 1 brick and 1 lumber; settlement costs are 1 brick, 1 lumber, 1 wool, and 1 grain; city costs are 3 ore and 2 grain. Invalid locations throw `IllegalArgumentException`; invalid phase, insufficient resources, bank capacity, or exhausted pieces throw `IllegalStateException`. A successful settlement adds 1 victory point; a city replaces an owned settlement and adds 1 point; a road adds no immediate point. Longest Road integration remains pending.
 - `trade` exchanges resources between two players in this game. `giver` gives `giveAmount` of `give` and receives `receiveAmount` of `receive`. `receiver` does the opposite. The bank is unchanged. The intended rule requires both amounts to be positive and both players to belong to the game. Currently, only giver membership and positive `giveAmount` are explicitly validated, along with both players' ability to pay. A short hand throws `IllegalStateException` before transfer. Receiver membership, positive `receiveAmount`, distinct parties, current-player/phase restrictions, and mutual consent remain incomplete; invalid receive amounts can cause partial transfers.
-- `tradeWithBank` trades 4 of `offer` to the bank for 1 of `request`. The player must hold at least 4. The bank must hold at least 1 of `request` and must have room for 4 more of `offer` without passing `Bank.RESOURCE_SUPPLY` (19). A trade that fails one of those checks throws `IllegalStateException` and leaves the hand and the bank unchanged.
+- `tradeWithBank` exchanges resources using the best applicable
+  exchange rate. Players without an applicable harbor use the
+  standard 4:1 rate. Players with access to a general harbor
+  use a 3:1 rate, and players with access to a matching
+  resource-specific harbor use a 2:1 rate. The player's
+  resources and the bank's supply and capacity are validated
+  before any resources are transferred.
+- Domestic and bank trades may only be initiated by the current
+  player during the PLAYING phase.
 - Invalid lifecycle operations throw `IllegalStateException`. Exception types for invalid player arguments depend on the specific method and input; see the test cases.
 
 ## Step 1-3: Analysis
@@ -207,6 +215,9 @@ public final class Game {
 | Output | player hand and bank, or an exception | Cases | 4 given and 1 received; `IllegalStateException` with both unchanged |
 | Input | Game phase | Enum | NOT_STARTED, SETUP, PLAYING, FINISHED |
 | Input | Initiating player | Cases | Current player, non-current player |
+| Input | Applicable exchange rate | Discrete | 2, 3, 4 |
+| Input | Number of offered cards | Interval | rate - 1, rate, rate + 1 |
+| Input | Bank stock of offered resource | Interval | 19 - rate, 20 - rate |
 
 ### Method: `distributeResources(int roll)`
 

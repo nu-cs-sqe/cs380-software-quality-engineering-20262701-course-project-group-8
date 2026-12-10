@@ -81,6 +81,15 @@ Rules:
 - `tryBuild()` runs the build. On success it prints `turn.built` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves the pieces unchanged.
 - `printVertices()` and `printEdges()` number each site from 1. `describeVertex()` joins each adjacent hex as `TERRAIN number`, separated by `, `. A vertex with no hexes is an empty description. `describeEdge()` joins the two endpoint descriptions with ` | `.
 - `printStatus()` prints `turn.status` with the player name, victory points, and the counts of brick, lumber, ore, grain, and wool.
+- Settlement options display applicable harbor information.
+- Bank trading displays the applicable exchange rate after the
+  player selects the offered resource.
+- Domestic trading presents the trade offer to the receiving
+  player and requires explicit acceptance before executing
+  the transaction.
+- Rejected trades leave both players' resource balances unchanged.
+- Invalid consent inputs prompt the receiving player to enter
+  another selection.
 
 ## Step 1-3: Analysis
 

@@ -41,6 +41,10 @@ public class Board {
 - `getHexesAt(Vertex vertex)` returns the 1–3 board hexes that meet at that corner. A null vertex or a vertex that is not on this board throws `IllegalArgumentException`. An equal vertex constructed from the same three cells resolves to the same hexes.
 - `getAdjacentVertices(Vertex vertex)` returns the 2 or 3 corners joined to that vertex by an edge. A null vertex or a vertex that is not on this board throws `IllegalArgumentException`.
 - Terrain shuffle does not change the vertex or edge sets.
+- An initialized board contains nine coastal harbors generated
+  by `HarborGenerator`.
+- `getHarbors()` returns an unmodifiable list of the board's
+  harbors.
 
 ## Step 1-3: Analysis
 
