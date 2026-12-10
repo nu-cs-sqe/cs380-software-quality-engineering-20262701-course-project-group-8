@@ -64,4 +64,11 @@ public class RobberTest {
         assertTrue(target.hasRobber());
         assertFalse(desert.hasRobber());
     }
+
+    // TC4
+    @Test
+    public void moveTo_currentRobberHex_throwsAndRobberStays() {
+        assertThrows(IllegalArgumentException.class, () -> robber.moveTo(desert));
+        assertTrue(desert.hasRobber());
+    }
 }
