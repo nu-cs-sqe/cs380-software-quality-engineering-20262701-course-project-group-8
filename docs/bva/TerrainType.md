@@ -35,7 +35,7 @@ public enum TerrainType {
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
 | Test Case 1 | `FORESTS` | `true` | :white_check_mark: |
-| Test Case 2 | `DESERTS` | `false` | :x: |
+| Test Case 2 | `DESERTS` | `false` | :white_check_mark: |
 
 ### Method under test: `getResource()`
 |             | State of the System | Expected output | Implemented? |

@@ -9,6 +9,6 @@ public enum TerrainType {
     DESERTS;
 
     public boolean producesResource() {
-        return true;
+        return this != DESERTS;
     }
 }
