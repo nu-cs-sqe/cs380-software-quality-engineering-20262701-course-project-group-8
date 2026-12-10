@@ -518,7 +518,7 @@ public final class Game {
     }
 
     public int longestRoadLength(Player player) {
-        return 0;
+        return player.getRoadCount();
     }
 
 
