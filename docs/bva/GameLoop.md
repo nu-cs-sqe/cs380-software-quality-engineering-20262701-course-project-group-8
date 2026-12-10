@@ -516,4 +516,4 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 |---|---|---|---|
 | Test Case 86 | Player owns a general harbor and offers lumber | Displays exchange rate of 3:1 | :white_check_mark: |
 | Test Case 87 | Player owns a lumber harbor and offers lumber | Displays exchange rate of 2:1 | :white_check_mark: |
-| Test Case 88 | Player has no accessible harbor and offers lumber | Displays exchange rate of 4:1 | :x: |
+| Test Case 88 | Player has no accessible harbor and offers lumber | Displays exchange rate of 4:1 | :white_check_mark: |

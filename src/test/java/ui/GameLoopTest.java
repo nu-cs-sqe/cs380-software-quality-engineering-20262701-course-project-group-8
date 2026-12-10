@@ -1421,4 +1421,24 @@ public class GameLoopTest {
 
         assertTrue(output.contains("Exchange rate: 2:1"));
     }
+    
+    // TC88
+    @Test
+    public void playTurn_noAccessibleHarbor_displaysFourToOneRate() {
+        Player alice = new Player("A", PlayerColor.RED);
+        Player bob = new Player("B", PlayerColor.BLUE);
+        Player cara = new Player("C", PlayerColor.ORANGE);
+
+        Game game = playingGame(alice, bob, cara);
+
+        giveFromBank(game, alice, ResourceType.LUMBER, 4);
+
+        GameLoop loop = loopWithInput("7\n2\n4\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains("Exchange rate: 4:1"));
+    }
 }
