@@ -38,7 +38,10 @@ import java.util.Random;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 
+import static domain.GameTestFixtures.addRoadChain;
+import static domain.GameTestFixtures.boardPath;
 import static domain.GameTestFixtures.completeSetupForTest;
+import static domain.GameTestFixtures.pathRoad;
 
 public class GameLoopTest {
 
@@ -373,20 +376,20 @@ public class GameLoopTest {
 
     // TC18
     @Test
-    public void playTurn_endTurnAtWinningPoints_printsWinnerAndFinishesGame() {
+    public void playTurn_endTurnAtWinningPoints_gameContinues() {
         Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
         a.addVictoryPoints(GameRules.WINNING_POINTS);
-        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
-            new Player("C", PlayerColor.ORANGE));
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
         GameLoop loop = loopWithInput("1\n");
 
         boolean keepPlaying = loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertTrue(output.contains("A wins with 10 points!"));
-        assertFalse(keepPlaying);
-        assertEquals(GamePhase.FINISHED, game.getPhase());
-        assertEquals(a, game.getWinner());
+        assertFalse(output.contains("A wins"));
+        assertTrue(keepPlaying);
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertEquals(b, game.getCurrentPlayer());
     }
 
     // TC47
@@ -559,6 +562,50 @@ public class GameLoopTest {
             .findFirst().orElseThrow();
         assertTrue(status.contains("lumber 2,"));
         assertTrue(afterRoll.indexOf(status) < afterRoll.indexOf("1. End turn"));
+    }
+
+    // TC94
+    @Test
+    public void playTurn_buildFifthRoadInChain_printsWinnerAndFinishesGame() {
+        Player a = new Player("A", PlayerColor.RED);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        List<Vertex> path = boardPath(game.getBoard(), 5);
+        addRoadChain(a, path.subList(0, 5));
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        int choice = game.legalRoads().indexOf(pathRoad(path, 5)) + 1;
+        GameLoop loop = loopWithInput("3\n" + choice + "\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("A wins with a Longest Road of 5!"));
+        assertFalse(keepPlaying);
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertEquals(a, game.getWinner());
+    }
+
+    // TC95
+    @Test
+    public void playTurn_buildFourthRoadInChain_turnContinues() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        List<Vertex> path = boardPath(game.getBoard(), 4);
+        addRoadChain(a, path.subList(0, 4));
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        int choice = game.legalRoads().indexOf(pathRoad(path, 4)) + 1;
+        GameLoop loop = loopWithInput("3\n" + choice + "\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertFalse(output.contains("Longest Road"));
+        assertEquals(4, a.getRoadCount());
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
     }
 
     // TC27
