@@ -615,8 +615,7 @@ public final class Game {
 
         Player player = getCurrentPlayer();
 
-        if (vertex == null
-                || !player.getSettlementLocations().contains(vertex)) {
+        if (!player.getSettlementLocations().contains(vertex)) {
             throw new IllegalArgumentException(
                 "Error: Player must own a settlement at this vertex");
         }
