@@ -40,4 +40,17 @@ public class RobberTest {
         assertEquals(expected, robber.movableHexes());
         assertEquals(18, robber.movableHexes().size());
     }
+
+    // TC2
+    @Test
+    public void movableHexes_robberMovedOffDesert_listsDesertButNotNewHex() {
+        Hex target = firstHexWithoutRobber();
+        board.moveRobber(target);
+
+        List<Hex> hexes = robber.movableHexes();
+
+        assertEquals(18, hexes.size());
+        assertTrue(hexes.contains(desert));
+        assertFalse(hexes.contains(target));
+    }
 }

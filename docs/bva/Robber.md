@@ -63,7 +63,7 @@ public final class Robber {
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
 | Test Case 1 | New board, robber on the desert | Returns 18 hexes in board order; the desert is not listed | :white_check_mark: |
-| Test Case 2 | Robber moved from the desert to hex X | Returns 18 hexes; the desert is listed and X is not | :x: |
+| Test Case 2 | Robber moved from the desert to hex X | Returns 18 hexes; the desert is listed and X is not | :white_check_mark: |
 
 ### Method under test: `moveTo(Hex hex)`
 |             | State of the System | Expected output | Implemented? |
