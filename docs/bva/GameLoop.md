@@ -524,4 +524,4 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 |---|---|---|---|
 | Test Case 89 | Receiving player accepts a valid trade offer | Resources are exchanged and `turn.traded` is printed | :white_check_mark: |
 | Test Case 90 | Receiving player rejects a valid trade offer | Both hands remain unchanged and rejection message is printed | :white_check_mark: |
-| Test Case 91 | Receiving player enters an invalid consent choice before accepting | Invalid choice message is printed; trade executes only after acceptance | :x: |
+| Test Case 91 | Receiving player enters an invalid consent choice before accepting | Invalid choice message is printed; trade executes only after acceptance | :white_check_mark: |

@@ -1499,5 +1499,36 @@ public class GameLoopTest {
         assertEquals(1, bob.getResourceCount(ResourceType.BRICK));
 
         assertEquals(alice, game.getCurrentPlayer());
-    } 
+    }
+
+    // TC91
+    @Test
+    public void playTurn_invalidConsentThenAccept_exchangesResources() {
+        Player alice = new Player("A", PlayerColor.RED);
+        Player bob = new Player("B", PlayerColor.BLUE);
+        Player cara = new Player("C", PlayerColor.ORANGE);
+
+        Game game = playingGame(alice, bob, cara);
+
+        giveFromBank(game, alice, ResourceType.WOOL, 2);
+        giveFromBank(game, bob, ResourceType.BRICK, 1);
+
+        GameLoop loop = loopWithInput(
+            "6\n1\n5\n2\n1\n1\n0\n3\nabc\n1\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        assertEquals(3, countOccurrences(
+            output, "Enter a number from the list."));
+
+        assertEquals(1, countOccurrences(output, "Traded."));
+        assertFalse(output.contains("Trade rejected."));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, bob.getResourceCount(ResourceType.BRICK));
+    }
 }
