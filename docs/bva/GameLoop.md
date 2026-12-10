@@ -509,3 +509,11 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 | Test Case 83 | Listed vertex belongs to a general harbor | Vertex description includes general 3:1 harbor | :white_check_mark: |
 | Test Case 84 | Listed vertex belongs to a resource-specific harbor | Vertex description includes resource type and 2:1 harbor | :white_check_mark: |
 | Test Case 85 | Listed vertex does not belong to a harbor | Vertex description does not include harbor information | :white_check_mark: |
+
+### Method under test: `chooseBankTrade(Game game, Messages messages)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 86 | Player owns a general harbor and offers lumber | Displays exchange rate of 3:1 | :white_check_mark: |
+| Test Case 87 | Player owns a lumber harbor and offers lumber | Displays exchange rate of 2:1 | :x: |
+| Test Case 88 | Player has no accessible harbor and offers lumber | Displays exchange rate of 4:1 | :x: |

@@ -4,6 +4,7 @@ import domain.Dice;
 import domain.Edge;
 import domain.Game;
 import domain.GameRules;
+import domain.HarborTradeRates;
 import domain.Hex;
 import domain.Player;
 import domain.PlayerColor;
@@ -236,9 +237,18 @@ public final class GameLoop {
 
     private void chooseBankTrade(Game game, Messages messages) {
         Player player = game.getCurrentPlayer();
+
         ResourceType offer = readResource(messages);
+
+        int rate = HarborTradeRates.getRate(
+            player, offer, game.getBoard().getHarbors());
+
+        out.println(messages.format("trade.rate", rate));
+
         ResourceType request = readResource(messages);
-        tryTrade(messages, player, () -> game.tradeWithBank(player, offer, request));
+
+        tryTrade(messages, player,
+            () -> game.tradeWithBank(player, offer, request));
     }
 
     private void tryTrade(Messages messages, Player player, Runnable trade) {
