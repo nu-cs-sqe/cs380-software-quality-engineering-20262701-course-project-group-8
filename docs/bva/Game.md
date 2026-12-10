@@ -340,7 +340,7 @@ public final class Game {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 34 | Game has not started | `IllegalStateException` is thrown |:white_check_mark:|
-| Test Case 35 | Game is in `PLAYING` | `IllegalStateException` is thrown |:x:|
+| Test Case 35 | Game is in `PLAYING` | `IllegalStateException` is thrown |:white_check_mark:|
 | Test Case 36 | Game has ended with the first player as winner | Returns the first player |:white_check_mark:|
 | Test Case 37 | Game has ended with the last player as winner | Returns the last player |:white_check_mark:|
 
@@ -649,5 +649,5 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 148 | `PLAYING`; `A` has 4 roads in one chain and 1 brick, 1 lumber; builds a legal road extending the chain | Phase is `FINISHED`; winner is `A`; `A` has 5 roads and 0 brick, 0 lumber | :white_check_mark: |
-| Test Case 149 | `PLAYING`; `A` has 3 roads in one chain; builds a legal road extending the chain | Phase stays `PLAYING`; `getWinner()` throws `IllegalStateException`; `A` has 4 roads | :x: |
-| Test Case 150 | `PLAYING`; `A` has two chains of 2 roads; builds a legal road that extends only one of them | `A` has 5 roads but longest is 3; phase stays `PLAYING`; `getWinner()` throws `IllegalStateException` | :x: |
+| Test Case 149 | `PLAYING`; `A` has 3 roads in one chain; builds a legal road extending the chain | Phase stays `PLAYING`; `getWinner()` throws `IllegalStateException`; `A` has 4 roads | :white_check_mark: |
+| Test Case 150 | `PLAYING`; `A` has two chains of 2 roads; builds a legal road that extends only one of them | `A` has 5 roads but longest is 3; phase stays `PLAYING`; `getWinner()` throws `IllegalStateException` | :white_check_mark: |

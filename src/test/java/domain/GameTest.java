@@ -400,10 +400,10 @@ public class GameTest {
 
     // TC35
     @Test
-    public void getWinner_gameInProgress_returnsNull() {
+    public void getWinner_gameInProgress_throwsIllegalStateException() {
         Game game = createPlayingGame(createPlayers(3));
 
-        assertNull(game.getWinner());
+        assertThrows(IllegalStateException.class, game::getWinner);
     }
 
     // TC36
