@@ -332,7 +332,25 @@ Acceptance Criteria:
 - Alternate Flows:
   - 2.a Empty deck or insufficient resources: reject without charging the player.
 - Postconditions: The deck has one fewer card and the player owns the purchased card.
-- Implementation Notes: `Game.buyDevelopmentCard` requires `PLAYING` and a nonempty deck, then charges the current player 1 ore, 1 grain, and 1 wool. It draws the top card from `Bank` with the purchase turn set to `Game.getTurnNumber`, which starts at 0 and goes up by 1 on each `advanceTurn`. The card is added to the player through `Player.addDevelopmentCard`. A wrong phase, an empty deck, or a short hand throws `IllegalStateException` before any change. Menu choice 8 in `GameLoop` buys a card and prints its type, or prints `turn.cannot` when the purchase fails. The card is shown in the shared console, so it is not hidden from opponents.
+- Implementation Notes:
+  - `Game.buyDevelopmentCard` requires the `PLAYING` phase
+    and a nonempty development card deck.
+  - The current player pays 1 ore, 1 grain, and 1 wool
+    before drawing a development card from the bank.
+  - The purchased card records the current turn number
+    and is added to the player's development card inventory.
+  - An invalid game phase, empty deck, or insufficient
+    resources results in an `IllegalStateException`
+    without changing game state.
+  - Menu choice 8 in `GameLoop` allows the current player
+    to purchase a development card.
+  - Successful purchases display `turn.boughtCard` and
+    `turn.status` without revealing the purchased card type
+    to opponents.
+  - Failed purchases display `turn.cannot`.
+  - Purchase confirmation messages support English and Japanese.
+- Related tests: `GameTest`, `GameLoopTest`, `PlayerTest`,
+  `DevelopmentCardTest`, `BankTest`.
 - Related tests: `GameTest`, `GameLoopTest`, `PlayerTest`, `DevelopmentCardTest`, `BankTest`.
 
 ## Use Case 11: Play Development Card

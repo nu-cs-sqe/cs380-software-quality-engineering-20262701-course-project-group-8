@@ -1,6 +1,5 @@
 package ui;
 
-import domain.DevelopmentCard;
 import domain.Dice;
 import domain.Edge;
 import domain.Game;
@@ -278,15 +277,15 @@ public final class GameLoop {
             () -> game.tradeWithBank(player, offer, request));
     }
 
+
     private void chooseBuyDevelopmentCard(Game game, Messages messages) {
-        DevelopmentCard card;
         try {
-            card = game.buyDevelopmentCard();
+            game.buyDevelopmentCard();
         } catch (IllegalStateException e) {
             out.println(messages.get(CANNOT_BUILD));
             return;
         }
-        out.println(messages.format("turn.boughtCard", card.getType()));
+        out.println(messages.get("turn.boughtCard"));
         printStatus(messages, game.getCurrentPlayer());
     }
 
