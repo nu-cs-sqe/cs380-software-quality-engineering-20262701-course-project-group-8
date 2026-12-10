@@ -41,7 +41,7 @@ public enum TerrainType {
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
 | Test Case 3 | `FORESTS` | `LUMBER` | :white_check_mark: |
-| Test Case 4 | `HILLS` | `BRICK` | :x: |
+| Test Case 4 | `HILLS` | `BRICK` | :white_check_mark: |
 | Test Case 5 | `MOUNTAINS` | `ORE` | :x: |
 | Test Case 6 | `FIELDS` | `GRAIN` | :x: |
 | Test Case 7 | `PASTURES` | `WOOL` | :x: |

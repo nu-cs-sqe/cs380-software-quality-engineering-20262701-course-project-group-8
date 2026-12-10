@@ -25,4 +25,10 @@ public class TerrainTypeTest {
     public void getResource_forests_returnsLumber() {
         assertEquals(ResourceType.LUMBER, TerrainType.FORESTS.getResource());
     }
+
+    // TC4
+    @Test
+    public void getResource_hills_returnsBrick() {
+        assertEquals(ResourceType.BRICK, TerrainType.HILLS.getResource());
+    }
 }

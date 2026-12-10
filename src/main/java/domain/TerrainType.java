@@ -13,6 +13,11 @@ public enum TerrainType {
     }
 
     public ResourceType getResource() {
-        return ResourceType.LUMBER;
+        switch (this) {
+            case HILLS:
+                return ResourceType.BRICK;
+            default:
+                return ResourceType.LUMBER;
+        }
     }
 }
