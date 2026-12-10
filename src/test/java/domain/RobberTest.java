@@ -152,4 +152,23 @@ public class RobberTest {
 
         assertEquals(List.of(), robber.victims(a, List.of(a, b)));
     }
+
+    // TC11
+    @Test
+    public void victims_opponentSettlementOnlyOnNeighborHex_returnsEmptyList() {
+        Hex target = moveRobberOffDesert();
+        Player a = playerA();
+        Player b = playerB();
+        Hex neighbor = board.getNeighbors(target).get(0);
+        for (Vertex vertex : board.getVerticesAt(neighbor)) {
+            if (!board.getVerticesAt(target).contains(vertex)) {
+                b.addIntersection(vertex, Building.SETTLEMENT);
+                break;
+            }
+        }
+        b.addResource(ResourceType.WOOL, 1);
+
+        assertEquals(1, b.getSettlementCount());
+        assertEquals(List.of(), robber.victims(a, List.of(a, b)));
+    }
 }
