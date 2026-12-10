@@ -28,10 +28,10 @@ public final class GameLoop {
     private ResourceType readResource(Messages messages)
     private int readPositiveAmount(Messages messages)
     private void resolveRobber(Game game, Messages messages)
-    private void discardExtraCards(Game game, Messages messages)
-    private void discardOneCard(Game game, Messages messages, Player player)
-    private void chooseRobberHex(Game game, Messages messages)
-    private void stealFromNeighbor(Game game, Messages messages)
+    private void discardExtraCards(Game game, Messages messages, Robber robber)
+    private void discardOneCard(Messages messages, Robber robber, Player player)
+    private void chooseRobberHex(Game game, Messages messages, Robber robber)
+    private void stealFromNeighbor(Game game, Messages messages, Robber robber)
     private void chooseBuyDevelopmentCard(Game game, Messages messages)
     private void printVertices(Game game, Messages messages, List<Vertex> sites)
     private void printEdges(Game game, Messages messages, List<Edge> sites)
@@ -74,7 +74,7 @@ Rules:
 - `chooseBankTrade()` asks for the offered resource and the requested resource, using that same list. The rate is fixed at 4 for 1, so it does not ask for an amount. It calls `game.tradeWithBank(current, offer, request)` through `tryTrade()`.
 - `readOtherPlayer()` and `readResource()` use `readListedChoice()`. `readPositiveAmount()` accepts an integer of at least 1. `0`, a negative number, and a non-numeric line print `setup.invalid` and ask again.
 - `tryTrade()` runs the trade. On success it prints `turn.traded` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves both hands and the bank unchanged.
-- `resolveRobber()` runs only after a roll of 7, and it runs before the turn menu. It discards, moves the robber, then steals.
+- `resolveRobber()` runs only after a roll of 7, and it runs before the turn menu. It creates a `Robber` with the game's board, bank and the loop's `random`, then discards, moves the robber, then steals. `GameLoop` only prints and reads input; every change to hands, the bank and the robber goes through `Robber` (see `Robber.md`).
 - `discardExtraCards()` walks the players in list order. `GameRules.getDiscardCount` is 0 for a hand of `DISCARD_THRESHOLD` (7) or fewer, and that player is not prompted. A larger hand discards half its cards, rounded down, one card at a time through `discardOneCard()`.
 - `discardOneCard()` uses `readResource()`. A resource the player does not hold prints `setup.invalid` and does not count. An accepted card leaves the player and returns to the bank.
 - `chooseRobberHex()` lists every board hex except the hex that currently holds the robber. Each option is `TERRAIN number`, numbered from 1. `readListedChoice()` selects one, and `Board.moveRobber` moves the robber there. The previous hex no longer has it.
