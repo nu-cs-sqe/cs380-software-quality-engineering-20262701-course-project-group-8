@@ -608,4 +608,25 @@ public class BoardTest {
         assertEquals(new HashSet<>(first.getVertices()), new HashSet<>(second.getVertices()));
         assertEquals(new HashSet<>(first.getEdges()), new HashSet<>(second.getEdges()));
     }
+
+    // TC40
+    @Test
+    public void getHarbors_initializedBoard_returnsNineHarbors() {
+        Board board = new Board(new Random(42));
+
+        assertEquals(9, board.getHarbors().size());
+    }
+
+    // TC41
+    @Test
+    public void getHarbors_callerClearsReturnedList_throwsUnsupportedOperationException() {
+        Board board = new Board(new Random(42));
+
+        List<Harbor> harbors = board.getHarbors();
+
+        assertThrows(UnsupportedOperationException.class,
+            () -> harbors.clear());
+
+        assertEquals(9, board.getHarbors().size());
+    }
 }

@@ -55,9 +55,15 @@ public final class Game {
 - `legalSettlements()` lists distinct board vertices connected to the current player's roads that are unoccupied and not adjacent to any settlement or city. When no vertex qualifies it returns an empty list.
 - `buildRoad`, `buildSettlement`, and `buildCity` require `PLAYING`. They validate placement or settlement ownership, piece limits (15 roads, 5 settlements, 4 cities), affordability, and bank capacity before deducting resources. Road costs are 1 brick and 1 lumber; settlement costs are 1 brick, 1 lumber, 1 wool, and 1 grain; city costs are 3 ore and 2 grain. Invalid locations throw `IllegalArgumentException`; invalid phase, insufficient resources, bank capacity, or exhausted pieces throw `IllegalStateException`. A successful settlement adds 1 victory point; a city replaces an owned settlement and adds 1 point; a road adds no immediate point. Longest Road integration remains pending.
 - `trade` exchanges resources between two players in this game. `giver` gives `giveAmount` of `give` and receives `receiveAmount` of `receive`. `receiver` does the opposite. The bank is unchanged. The intended rule requires both amounts to be positive and both players to belong to the game. Currently, only giver membership and positive `giveAmount` are explicitly validated, along with both players' ability to pay. A short hand throws `IllegalStateException` before transfer. Receiver membership, positive `receiveAmount`, distinct parties, current-player/phase restrictions, and mutual consent remain incomplete; invalid receive amounts can cause partial transfers.
-- `tradeWithBank` trades 4 of `offer` to the bank for 1 of `request`. The player must hold at least 4. The bank must hold at least 1 of `request` and must have room for 4 more of `offer` without passing `Bank.RESOURCE_SUPPLY` (19). A trade that fails one of those checks throws `IllegalStateException` and leaves the hand and the bank unchanged.
-- `getTurnNumber()` is 0 when `completeSetup()` starts the first turn. Each `advanceTurn()` adds 1, and it keeps counting after the order wraps back to the first player. A bought card stores this number, so it cannot be played on the turn it was bought.
-- `buyDevelopmentCard()` requires `PLAYING`, a non-empty deck, and 1 ore, 1 grain, and 1 wool from the current player. It pays the bank, draws the top card with the current turn number, gives it to the current player, and returns it. A wrong phase, an empty deck, or a short hand throws `IllegalStateException` and changes nothing.
+- `tradeWithBank` exchanges resources using the best applicable
+  exchange rate. Players without an applicable harbor use the
+  standard 4:1 rate. Players with access to a general harbor
+  use a 3:1 rate, and players with access to a matching
+  resource-specific harbor use a 2:1 rate. The player's
+  resources and the bank's supply and capacity are validated
+  before any resources are transferred.
+- Domestic and bank trades may only be initiated by the current
+  player during the PLAYING phase.
 - Invalid lifecycle operations throw `IllegalStateException`. Exception types for invalid player arguments depend on the specific method and input; see the test cases.
 
 ## Step 1-3: Analysis
@@ -198,6 +204,8 @@ public final class Game {
 | Input | each player's hand | Cases | can afford, one short |
 | Input | players | Pointer | both in the game, one outside the game |
 | Output | both hands, or an exception | Cases | amounts swapped; `IllegalStateException` with both hands unchanged; `IllegalArgumentException` |
+| Input | Game phase | Enum | NOT_STARTED, SETUP, PLAYING, FINISHED |
+| Input | Initiating player | Cases | Current player, non-current player |
 
 ### Method: `tradeWithBank(Player player, ResourceType offer, ResourceType request)`
 
@@ -207,6 +215,11 @@ public final class Game {
 | Input | bank stock of `request` | Interval [0, 19] | 0, 1 |
 | Input | bank stock of `offer` | Interval; room for 4 more, up to 19 | 15, 16 |
 | Output | player hand and bank, or an exception | Cases | 4 given and 1 received; `IllegalStateException` with both unchanged |
+| Input | Game phase | Enum | NOT_STARTED, SETUP, PLAYING, FINISHED |
+| Input | Initiating player | Cases | Current player, non-current player |
+| Input | Applicable exchange rate | Discrete | 2, 3, 4 |
+| Input | Number of offered cards | Interval | rate - 1, rate, rate + 1 |
+| Input | Bank stock of offered resource | Interval | 19 - rate, 20 - rate |
 
 ### Method: `distributeResources(int roll)`
 
@@ -556,6 +569,22 @@ Additional phase coverage: the implementation also returns empty lists in `NOT_S
 |---|---|---|---|
 | Test Case 121 | Four players complete both setup rounds using legal placements | Each player owns 2 settlements, 2 roads, 0 cities, and 2 victory points; starting resources are distributed correctly; game transitions to PLAYING with the first player as current player | :white_check_mark: |
 
+### Trading Restrictions
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 130 | Domestic trade attempted during NOT_STARTED, SETUP, or FINISHED | IllegalStateException; hands remain unchanged | :white_check_mark: |
+| Test Case 131 | Domestic trade initiated by a non-current player during PLAYING | Trade rejected; hands remain unchanged | :white_check_mark: |
+| Test Case 132 | Bank trade attempted during NOT_STARTED, SETUP, or FINISHED | IllegalStateException; hand and bank remain unchanged | :white_check_mark: |
+| Test Case 133 | Bank trade initiated by a non-current player during PLAYING | Trade rejected; hand and bank remain unchanged | :white_check_mark: |
+
+### Method under test: `tradeWithBank(Player player, ResourceType offer, ResourceType request)` harbor trading
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 134| Current player owns a general harbor and has 3 offered resources | Exchanges 3 resources for 1 requested resource | :white_check_mark: |
+| Test Case 135 | Current player owns a matching resource-specific harbor and has 2 offered resources | Exchanges 2 resources for 1 requested resource | :white_check_mark: |
+| Test Case 136 | Current player has no accessible harbors and has 3 offered resources | IllegalStateException; balances remain unchanged | :white_check_mark: |
 ### Method under test: `getTurnNumber()`
 
 | | State of the System | Expected output | Implemented? |

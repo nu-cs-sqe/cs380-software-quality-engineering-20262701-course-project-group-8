@@ -56,6 +56,7 @@ public class Board {
     private final List<Hex> hexes;
     private final Map<HexCoordinate, Hex> hexesByCoordinate;
     private final List<Vertex> vertices;
+    private final List<Harbor> harbors;
     private final List<Edge> edges;
     private final Map<Vertex, List<Hex>> hexesByVertex;
     private final Map<Hex, List<Hex>> neighborsByHex;
@@ -77,8 +78,10 @@ public class Board {
         this.neighborsByHex = new LinkedHashMap<>();
         this.verticesByHex = new LinkedHashMap<>();
         this.adjacentByVertex = new LinkedHashMap<>();
-
+        
         initializeBoard();
+
+        this.harbors = HarborGenerator.generate(this);
     }
 
     private void initializeBoard() {
@@ -302,5 +305,9 @@ public class Board {
         }
 
         return Collections.unmodifiableList(producingHexes);
+    }
+
+    public List<Harbor> getHarbors() {
+        return List.copyOf(harbors);
     }
 }

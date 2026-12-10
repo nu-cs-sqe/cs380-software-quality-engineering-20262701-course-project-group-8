@@ -84,6 +84,15 @@ Rules:
 - `tryBuild()` runs the build. On success it prints `turn.built` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves the pieces unchanged.
 - `printVertices()` and `printEdges()` number each site from 1. `describeVertex()` joins each adjacent hex as `TERRAIN number`, separated by `, `. A vertex with no hexes is an empty description. `describeEdge()` joins the two endpoint descriptions with ` | `.
 - `printStatus()` prints `turn.status` with the player name, victory points, and the counts of brick, lumber, ore, grain, and wool.
+- Settlement options display applicable harbor information.
+- Bank trading displays the applicable exchange rate after the
+  player selects the offered resource.
+- Domestic trading presents the trade offer to the receiving
+  player and requires explicit acceptance before executing
+  the transaction.
+- Rejected trades leave both players' resource balances unchanged.
+- Invalid consent inputs prompt the receiving player to enter
+  another selection.
 
 ## Step 1-3: Analysis
 
@@ -499,7 +508,7 @@ The game is built with `keepOrderRandom()`, so the top development card is `MONO
 ### Method under test: `describeVertex(Game game, Vertex vertex)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 44 | Same board as Test Case 40; the third listed vertex touches one hex | That option line is exactly `3. FORESTS 3`, with no separator | :white_check_mark: |
+| Test Case 44 | Same board as Test Case 40; the third listed vertex touches one hex | Terrain description is exactly `3. FORESTS 3`, excluding any optional harbor information | :white_check_mark: |
 | Test Case 45 | The vertex touches three hexes | The three `TERRAIN number` phrases are joined by `, ` | implemented in Test Case 40 |
 
 ### Method under test: `describeEdge(Game game, Edge edge)`
@@ -518,3 +527,27 @@ The game is built with `keepOrderRandom()`, so the top development card is `MONO
 |--------------|---------------------|-----------------|--------------|
 | Test Case 49 | `optionCount` is at least 1; input `1` | The first listed spot is used | implemented in Test Case 22 |
 | Test Case 50 | Input is `0`, then `optionCount + 1`, then a non-numeric line, then `1` | `setup.invalid` is printed three times; the first spot is used | implemented in Test Case 24 |
+
+### Method under test: `printVertices(Game game, Messages messages, List<Vertex> sites)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 85 | Listed vertex belongs to a general harbor | Vertex description includes general 3:1 harbor | :white_check_mark: |
+| Test Case 86 | Listed vertex belongs to a resource-specific harbor | Vertex description includes resource type and 2:1 harbor | :white_check_mark: |
+| Test Case 87 | Listed vertex does not belong to a harbor | Vertex description does not include harbor information | :white_check_mark: |
+
+### Method under test: `chooseBankTrade(Game game, Messages messages)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 88 | Player owns a general harbor and offers lumber | Displays exchange rate of 3:1 | :white_check_mark: |
+| Test Case 89 | Player owns a lumber harbor and offers lumber | Displays exchange rate of 2:1 | :white_check_mark: |
+| Test Case 90 | Player has no accessible harbor and offers lumber | Displays exchange rate of 4:1 | :white_check_mark: |
+
+### Method under test: `choosePlayerTrade(Game game, Messages messages)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 91 | Receiving player accepts a valid trade offer | Resources are exchanged and `turn.traded` is printed | :white_check_mark: |
+| Test Case 92 | Receiving player rejects a valid trade offer | Both hands remain unchanged and rejection message is printed | :white_check_mark: |
+| Test Case 93 | Receiving player enters an invalid consent choice before accepting | Invalid choice message is printed; trade executes only after acceptance | :white_check_mark: |
