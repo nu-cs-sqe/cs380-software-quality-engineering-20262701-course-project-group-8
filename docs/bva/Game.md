@@ -339,7 +339,7 @@ public final class Game {
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 34 | Game has not started | `IllegalStateException` is thrown |:x:|
+| Test Case 34 | Game has not started | `IllegalStateException` is thrown |:white_check_mark:|
 | Test Case 35 | Game is in `PLAYING` | `IllegalStateException` is thrown |:x:|
 | Test Case 36 | Game has ended with the first player as winner | Returns the first player |:white_check_mark:|
 | Test Case 37 | Game has ended with the last player as winner | Returns the last player |:white_check_mark:|

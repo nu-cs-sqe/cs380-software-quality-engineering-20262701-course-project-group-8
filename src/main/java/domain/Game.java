@@ -127,6 +127,10 @@ public final class Game {
     }
 
     public Player getWinner() {
+        if (phase == GamePhase.NOT_STARTED) {
+            throw new IllegalStateException(
+                "Error: No winner before the game ends");
+        }
         if (phase == GamePhase.FINISHED) {
             return this.players.get(this.currentPlayerIndex);
         } else {
