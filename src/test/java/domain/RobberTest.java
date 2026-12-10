@@ -171,4 +171,19 @@ public class RobberTest {
         assertEquals(1, b.getSettlementCount());
         assertEquals(List.of(), robber.victims(a, List.of(a, b)));
     }
+
+    // TC12
+    @Test
+    public void victims_twoOpponentsOnRobberHex_returnsBothInListOrder() {
+        Hex target = moveRobberOffDesert();
+        Player a = playerA();
+        Player b = playerB();
+        Player c = new Player("C", PlayerColor.ORANGE);
+        b.addIntersection(board.getVerticesAt(target).get(0), Building.SETTLEMENT);
+        c.addIntersection(board.getVerticesAt(target).get(3), Building.SETTLEMENT);
+        b.addResource(ResourceType.WOOL, 1);
+        c.addResource(ResourceType.WOOL, 1);
+
+        assertEquals(List.of(b, c), robber.victims(a, List.of(a, b, c)));
+    }
 }

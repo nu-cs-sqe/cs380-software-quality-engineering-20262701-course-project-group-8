@@ -83,7 +83,7 @@ Players are `A` (thief), `B`, `C`. The robber is on hex X.
 | Test Case 9  | `B` has a settlement on X and 0 cards | Empty list | :white_check_mark: |
 | Test Case 10 | `A` has a settlement on X and 1 card | Empty list (the thief is never a victim) | :white_check_mark: |
 | Test Case 11 | `B` has a settlement on a hex next to X but not on X, and 1 card | Empty list | :white_check_mark: |
-| Test Case 12 | `B` and `C` both have a settlement on X and 1 card each | `[B, C]` in list order | :x: |
+| Test Case 12 | `B` and `C` both have a settlement on X and 1 card each | `[B, C]` in list order | :white_check_mark: |
 
 ### Method under test: `steal(Player thief, Player victim)`
 |              | State of the System | Expected output | Implemented? |
