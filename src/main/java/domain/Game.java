@@ -90,7 +90,8 @@ public final class Game {
 
     public Player getCurrentPlayer() {
         if (phase == GamePhase.NOT_STARTED || phase == GamePhase.SETUP) {
-            return null;
+            throw new IllegalStateException(
+                "Error: No current player before setup is complete");
         }
         return this.players.get(this.currentPlayerIndex);
     }

@@ -184,10 +184,10 @@ public class GameTest {
 
     // TC16
     @Test
-    public void getCurrentPlayer_gameNotStarted_returnsNull() {
+    public void getCurrentPlayer_gameNotStarted_throwsIllegalStateException() {
         Game game = createGame(3);
 
-        assertNull(game.getCurrentPlayer());
+        assertThrows(IllegalStateException.class, game::getCurrentPlayer);
     }
 
     // TC17
