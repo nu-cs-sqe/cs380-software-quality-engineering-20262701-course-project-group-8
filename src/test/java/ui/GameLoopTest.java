@@ -1392,4 +1392,33 @@ public class GameLoopTest {
 
         assertTrue(output.contains("Exchange rate: 3:1"));
     }
+
+    // TC87
+    @Test
+    public void playTurn_matchingResourceHarbor_displaysTwoToOneRate() {
+        Player alice = new Player("A", PlayerColor.RED);
+        Player bob = new Player("B", PlayerColor.BLUE);
+        Player cara = new Player("C", PlayerColor.ORANGE);
+
+        Game game = playingGame(alice, bob, cara);
+
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == HarborType.LUMBER)
+            .findFirst()
+            .orElseThrow();
+
+        alice.addIntersection(
+            harbor.getEdge().getEndpoints().get(0),
+            Building.SETTLEMENT);
+
+        giveFromBank(game, alice, ResourceType.LUMBER, 2);
+
+        GameLoop loop = loopWithInput("7\n2\n4\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains("Exchange rate: 2:1"));
+    }
 }
