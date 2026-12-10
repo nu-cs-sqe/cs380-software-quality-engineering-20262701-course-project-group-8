@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 import java.util.Random;
+import org.easymock.EasyMock;
 
 
 public class PlayerTest {
@@ -664,5 +665,52 @@ public class PlayerTest {
         cards.clear();
 
         assertEquals(List.of(knight), player.getDevelopmentCards());
+    }
+
+    // TC63
+    @Test
+    public void getResourceTotal_newPlayer_returnsZero() {
+        assertEquals(0, player.getResourceTotal());
+    }
+
+    // TC64
+    @Test
+    public void getResourceTotal_oneOre_returnsOne() {
+        player.addResource(ResourceType.ORE, 1);
+
+        assertEquals(1, player.getResourceTotal());
+    }
+
+    // TC65
+    @Test
+    public void getResourceTotal_twoBrickThreeWool_returnsFive() {
+        player.addResource(ResourceType.BRICK, 2);
+        player.addResource(ResourceType.WOOL, 3);
+
+        assertEquals(5, player.getResourceTotal());
+    }
+
+    // TC66
+    @Test
+    public void removeRandomResource_oneGrain_returnsGrainAndEmptiesHand() {
+        player.addResource(ResourceType.GRAIN, 1);
+        Random random = EasyMock.createMock(Random.class);
+        EasyMock.expect(random.nextInt(1)).andReturn(0);
+        EasyMock.replay(random);
+
+        assertEquals(ResourceType.GRAIN, player.removeRandomResource(random));
+        assertEquals(0, player.getResourceTotal());
+        EasyMock.verify(random);
+    }
+
+    // TC67
+    @Test
+    public void removeRandomResource_newPlayer_throwsIllegalStateException() {
+        Random random = EasyMock.createMock(Random.class);
+        EasyMock.replay(random);
+
+        assertThrows(IllegalStateException.class,
+            () -> player.removeRandomResource(random));
+        assertEquals(0, player.getResourceTotal());
     }
 }
