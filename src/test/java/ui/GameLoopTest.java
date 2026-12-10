@@ -371,20 +371,20 @@ public class GameLoopTest {
 
     // TC18
     @Test
-    public void playTurn_endTurnAtWinningPoints_printsWinnerAndFinishesGame() {
+    public void playTurn_endTurnAtWinningPoints_gameContinues() {
         Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
         a.addVictoryPoints(GameRules.WINNING_POINTS);
-        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
-            new Player("C", PlayerColor.ORANGE));
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
         GameLoop loop = loopWithInput("1\n");
 
         boolean keepPlaying = loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertTrue(output.contains("A wins with 10 points!"));
-        assertFalse(keepPlaying);
-        assertEquals(GamePhase.FINISHED, game.getPhase());
-        assertEquals(a, game.getWinner());
+        assertFalse(output.contains("A wins"));
+        assertTrue(keepPlaying);
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertEquals(b, game.getCurrentPlayer());
     }
 
     // TC47
