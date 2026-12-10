@@ -679,4 +679,13 @@ public class PlayerTest {
 
         assertEquals(1, player.getResourceTotal());
     }
+
+    // TC65
+    @Test
+    public void getResourceTotal_twoBrickThreeWool_returnsFive() {
+        player.addResource(ResourceType.BRICK, 2);
+        player.addResource(ResourceType.WOOL, 3);
+
+        assertEquals(5, player.getResourceTotal());
+    }
 }
