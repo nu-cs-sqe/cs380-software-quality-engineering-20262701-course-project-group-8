@@ -224,4 +224,20 @@ public class RobberTest {
         assertEquals(0, b.getResourceCount(ResourceType.BRICK));
         assertEquals(1, b.getResourceCount(ResourceType.WOOL));
     }
+
+    // TC15
+    @Test
+    public void steal_lastIndex_takesLastResourceType() {
+        Player a = playerA();
+        Player b = playerB();
+        b.addResource(ResourceType.BRICK, 1);
+        b.addResource(ResourceType.WOOL, 1);
+
+        ResourceType stolen = robberPicking(2, 1).steal(a, b);
+
+        assertEquals(ResourceType.WOOL, stolen);
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, b.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, b.getResourceCount(ResourceType.WOOL));
+    }
 }
