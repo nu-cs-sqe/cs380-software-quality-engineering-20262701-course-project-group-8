@@ -56,9 +56,9 @@ Rules:
 - `chooseLanguage()` prints the prompt and the numbered language names, reads a line and calls `selector.select()`. On `IllegalArgumentException` it prints `language.invalid` and asks again.
 - `readPlayers()` asks for a count in [`GameRules.MIN_PLAYERS`, `GameRules.MAX_PLAYERS`] = [3, 4]. Invalid count -> print `players.countInvalid`, ask again. Then asks each name; names are trimmed; empty name -> print `players.nameEmpty`, ask again. Colors are given in `PlayerColor` order.
 - `playTurn()` prints whose turn it is and rolls the dice. A total other than 7 calls `distributeResources`. A total of 7 pays nothing and calls `resolveRobber()` before the menu. The hand is printed, then the turn menu is shown.
-  - `1` (end turn): if the current player has ≥ `WINNING_POINTS` -> `endGame`, print `game.winner`, return `false`; otherwise `advanceTurn()` and return `true`.
+  - `1` (end turn): `advanceTurn()` and return `true`. Victory points do not end the game.
   - `2` (quit): print `game.goodbye`, return `false`.
-  - `3` / `4` / `5`: build a road, settlement, or city from the legal list. An empty list or an unaffordable build prints `turn.cannot` and stays on the menu.
+  - `3` / `4` / `5`: build a road, settlement, or city from the legal list. An empty list or an unaffordable build prints `turn.cannot` and stays on the menu. If a road build makes `Game` finish, print `game.longestRoadWinner` with the winner's name and road length, and return `false`.
   - `6`: trade with another player in this game. The current player gives some of one resource and receives some of another. `Game.trade` moves those cards. The bank is unchanged. A short hand prints `turn.cannot` and stays on the menu.
   - `7`: trade 4 of one resource to the bank for 1 of another. `Game.tradeWithBank` moves those cards. A hand of fewer than 4, a bank with none of the requested resource, or a bank that already holds 19 of the offered resource prints `turn.cannot` and stays on the menu.
   - `8`: buy a development card through `chooseBuyDevelopmentCard()`.
@@ -105,6 +105,7 @@ Rules:
 |---|---|---|---|
 | Input | menu choice | Cases | `1`, `2`, `3`, `4`, `5`, `6`, `7`, out-of-range number, non-numeric |
 | Input | current player's VP | Interval | `WINNING_POINTS - 1`, `WINNING_POINTS` |
+| Input | longest road after building | Interval | 4, 5 |
 | Input | legal build list | Collection | empty, one site, several sites |
 | Input | dice roll | Cases | 7, a number on a hex beside the current player's settlement, a number on no such hex |
 | Output | | Cases | `true` + turn advanced; `false` + quit; `false` + game finished; stay on the menu after a build, a trade, a resolved 7, or an invalid choice |
@@ -333,8 +334,10 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 | Test Case 15 | input `"9\n1"` (out-of-range choice) | `turn.invalid` printed once; returns `true`; current player is `B` | :white_check_mark: |
 | Test Case 16 | input `"abc\n1"` (non-numeric choice) | `turn.invalid` printed once; returns `true`; current player is `B` | :white_check_mark: |
 | Test Case 17 | `A` has `WINNING_POINTS - 1` VP; input `"1"` | Returns `true`; phase is `PLAYING`; current player is `B` | :white_check_mark: |
-| Test Case 18 | `A` has `WINNING_POINTS` VP; input `"1"` | `game.winner` printed; returns `false`; phase is `FINISHED`; winner is `A` | :white_check_mark: |
+| Test Case 18 | `A` has `WINNING_POINTS` VP; input `"1"` | No winner printed; returns `true`; phase is `PLAYING`; current player is `B` | :x: |
 | Test Case 51 | Same board as Test Case 40 after setup with every choice `1`; `A` has 1 lumber and a settlement beside `FORESTS 4`; the dice roll `4`; input `"1"` | `turn.status` shows `A` with 2 lumber before the menu | :white_check_mark: |
+| Test Case 140 | `A` has 4 roads in one chain and 1 brick, 1 lumber; input `"3"`, then the edge extending the chain | `game.longestRoadWinner` printed with `A` and `5`; returns `false`; phase is `FINISHED`; winner is `A` | :x: |
+| Test Case 141 | `A` has 3 roads in one chain and 1 brick, 1 lumber; input `"3"`, the extending edge, then `"1"` | No winner printed; returns `true`; current player is `B` | :x: |
 
 ### Method under test: `run()`
 |              | State of the System | Expected output | Implemented? |
