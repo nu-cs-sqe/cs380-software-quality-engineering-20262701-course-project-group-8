@@ -3203,6 +3203,19 @@ public class GameTest {
         assertEquals(2, game.longestRoadLength(alice));
     }
 
+    // TC143
+    @Test
+    public void longestRoadLength_twoSeparateRoads_returnsOne() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+        Game game = new Game(List.of(alice, bob, cara));
+        alice.addRoad(new Edge(vertex(0), vertex(1)));
+        alice.addRoad(new Edge(vertex(2), vertex(3)));
+
+        assertEquals(1, game.longestRoadLength(alice));
+    }
+
     private static Random keepOrderRandom() {
         return new Random() {
             @Override

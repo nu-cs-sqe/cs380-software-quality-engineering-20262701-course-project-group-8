@@ -3,10 +3,12 @@ package domain;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 public final class Game {
 
@@ -518,7 +520,33 @@ public final class Game {
     }
 
     public int longestRoadLength(Player player) {
-        return player.getRoadCount();
+        List<Edge> roads = player.getRoadLocations();
+        int longest = 0;
+        for (Edge road : roads) {
+            for (Vertex start : road.getEndpoints()) {
+                longest = Math.max(longest,
+                    extendRoad(start, roads, new HashSet<>()));
+            }
+        }
+        return longest;
+    }
+
+    private static int extendRoad(Vertex end, List<Edge> roads, Set<Edge> used) {
+        int longest = 0;
+        for (Edge road : roads) {
+            if (!used.contains(road) && touches(road, end)) {
+                used.add(road);
+                longest = Math.max(longest,
+                    1 + extendRoad(otherEnd(road, end), roads, used));
+                used.remove(road);
+            }
+        }
+        return longest;
+    }
+
+    private static Vertex otherEnd(Edge road, Vertex end) {
+        List<Vertex> ends = road.getEndpoints();
+        return ends.get(0).equals(end) ? ends.get(1) : ends.get(0);
     }
 
 
