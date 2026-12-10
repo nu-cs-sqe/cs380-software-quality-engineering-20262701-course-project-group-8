@@ -29,7 +29,7 @@ public final class Robber {
     public List<Player> victims(Player thief, List<Player> players) {
         List<Player> victims = new ArrayList<>();
         for (Player player : players) {
-            if (hasBuildingOnRobberHex(player)) {
+            if (player.getResourceTotal() > 0 && hasBuildingOnRobberHex(player)) {
                 victims.add(player);
             }
         }

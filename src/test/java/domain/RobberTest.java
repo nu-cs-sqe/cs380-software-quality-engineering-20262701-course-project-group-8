@@ -129,4 +129,15 @@ public class RobberTest {
 
         assertEquals(List.of(b), robber.victims(a, List.of(a, b)));
     }
+
+    // TC9
+    @Test
+    public void victims_opponentSettlementOnRobberHexWithNoCards_returnsEmptyList() {
+        Hex target = moveRobberOffDesert();
+        Player a = playerA();
+        Player b = playerB();
+        b.addIntersection(board.getVerticesAt(target).get(0), Building.SETTLEMENT);
+
+        assertEquals(List.of(), robber.victims(a, List.of(a, b)));
+    }
 }
