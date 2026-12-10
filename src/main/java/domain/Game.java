@@ -517,6 +517,10 @@ public final class Game {
         payForPurchase(player, PurchaseType.ROAD);
 
         player.addRoad(edge);
+
+        if (longestRoadLength(player) >= GameRules.MIN_LONGEST_ROAD) {
+            endGame(player);
+        }
     }
 
     public int longestRoadLength(Player player) {
