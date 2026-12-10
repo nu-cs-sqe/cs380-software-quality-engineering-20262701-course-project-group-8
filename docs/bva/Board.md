@@ -36,10 +36,11 @@ public class Board {
 - `getHexesProducingResource(diceRoll)` returns all hexes whose number discs match the dice roll, excluding desert hexes and hexes occupied by the robber.
 - `getVertices()` returns the 54 shared corners derived from the axial layout. The list is unmodifiable.
 - `getEdges()` returns the 72 road slots between adjacent corners. The list is unmodifiable.
-- `getNeighbors(Hex hex)` returns the hexes that share a side with `hex` (6 at the center, 3 at a map corner). A null hex or a hex from another board throws `IllegalArgumentException`.
-- `getVerticesAt(Hex hex)` returns that hex's 6 corners, in order around the hex. A null hex or a hex from another board throws `IllegalArgumentException`.
-- `getHexesAt(Vertex vertex)` returns the 1–3 board hexes that meet at that corner. A null vertex or a vertex that is not on this board throws `IllegalArgumentException`. An equal vertex constructed from the same three cells resolves to the same hexes.
-- `getAdjacentVertices(Vertex vertex)` returns the 2 or 3 corners joined to that vertex by an edge. A null vertex or a vertex that is not on this board throws `IllegalArgumentException`.
+- `getNeighbors(Hex hex)` returns the hexes that share a side with `hex` (6 at the center, 3 at a map corner). A hex from another board throws `IllegalArgumentException`.
+- `getVerticesAt(Hex hex)` returns that hex's 6 corners, in order around the hex. A hex from another board throws `IllegalArgumentException`.
+- `getHexesAt(Vertex vertex)` returns the 1–3 board hexes that meet at that corner. A vertex that is not on this board throws `IllegalArgumentException`. An equal vertex constructed from the same three cells resolves to the same hexes.
+- `getAdjacentVertices(Vertex vertex)` returns the 2 or 3 corners joined to that vertex by an edge. A vertex that is not on this board throws `IllegalArgumentException`.
+- Callers never pass `null` to the graph queries above, so they have no null checks (Clean Code ch. 7).
 - Terrain shuffle does not change the vertex or edge sets.
 - An initialized board contains nine coastal harbors generated
   by `HarborGenerator`.
@@ -211,7 +212,7 @@ public class Board {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 35 | Center hex `(0,0)` and corner hex `(2,-2)` | 6 neighbors and 3 neighbors; every neighbor link is symmetric |:white_check_mark:|
-| Test Case 38 | `hex` is null, or belongs to another board | `IllegalArgumentException` |:white_check_mark:|
+| Test Case 38 | `hex` belongs to another board | `IllegalArgumentException` |:x:|
 | Test Case 39 | Caller clears the returned neighbor list | `UnsupportedOperationException` |:white_check_mark:|
 
 ### Method under test: `getVerticesAt(Hex hex)`
@@ -219,7 +220,7 @@ public class Board {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 36 | Every hex on an initialized board | 6 unique corners; consecutive corners are adjacent |:white_check_mark:|
-| Test Case 38 | `hex` is null, or belongs to another board | `IllegalArgumentException` |:white_check_mark:|
+| Test Case 38 | `hex` belongs to another board | `IllegalArgumentException` |:x:|
 | Test Case 39 | Caller clears the returned corner list | `UnsupportedOperationException` |:white_check_mark:|
 
 ### Method under test: `getHexesAt(Vertex vertex)` / `getAdjacentVertices(Vertex vertex)`
@@ -227,7 +228,7 @@ public class Board {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 37 | Every vertex on an initialized board | 1–3 touching hexes, each listed among the vertex cells; degree 2 or 3 |:white_check_mark:|
-| Test Case 38 | `vertex` is null, or is not a board vertex | `IllegalArgumentException` |:white_check_mark:|
+| Test Case 38 | `vertex` is not a board vertex | `IllegalArgumentException` |:x:|
 | Test Case 39 | Equal vertex built from the same three cells; caller clears returned lists | Same hexes; `UnsupportedOperationException` on mutation |:white_check_mark:|
 
 ### Method under test: `getHarbors()`
