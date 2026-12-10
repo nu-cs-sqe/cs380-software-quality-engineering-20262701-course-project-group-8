@@ -581,6 +581,28 @@ public class GameLoopTest {
         assertEquals(a, game.getWinner());
     }
 
+    // TC141
+    @Test
+    public void playTurn_buildFourthRoadInChain_turnContinues() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        List<Vertex> path = boardPath(game.getBoard(), 4);
+        addRoadChain(a, path.subList(0, 4));
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        int choice = game.legalRoads().indexOf(pathRoad(path, 4)) + 1;
+        GameLoop loop = loopWithInput("3\n" + choice + "\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertFalse(output.contains("Longest Road"));
+        assertEquals(4, a.getRoadCount());
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
     // TC27
     @Test
     public void playTurn_buildChoicesWithNoPieces_printCannotNotInvalid() {

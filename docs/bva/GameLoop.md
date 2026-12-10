@@ -337,7 +337,7 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 | Test Case 18 | `A` has `WINNING_POINTS` VP; input `"1"` | No winner printed; returns `true`; phase is `PLAYING`; current player is `B` | :white_check_mark: |
 | Test Case 51 | Same board as Test Case 40 after setup with every choice `1`; `A` has 1 lumber and a settlement beside `FORESTS 4`; the dice roll `4`; input `"1"` | `turn.status` shows `A` with 2 lumber before the menu | :white_check_mark: |
 | Test Case 140 | `A` has 4 roads in one chain and 1 brick, 1 lumber; input `"3"`, then the edge extending the chain | `game.longestRoadWinner` printed with `A` and `5`; returns `false`; phase is `FINISHED`; winner is `A` | :white_check_mark: |
-| Test Case 141 | `A` has 3 roads in one chain and 1 brick, 1 lumber; input `"3"`, the extending edge, then `"1"` | No winner printed; returns `true`; current player is `B` | :x: |
+| Test Case 141 | `A` has 3 roads in one chain and 1 brick, 1 lumber; input `"3"`, the extending edge, then `"1"` | No winner printed; returns `true`; current player is `B` | :white_check_mark: |
 
 ### Method under test: `run()`
 |              | State of the System | Expected output | Implemented? |
