@@ -53,4 +53,15 @@ public class RobberTest {
         assertTrue(hexes.contains(desert));
         assertFalse(hexes.contains(target));
     }
+
+    // TC3
+    @Test
+    public void moveTo_anotherBoardHex_movesRobberThere() {
+        Hex target = firstHexWithoutRobber();
+
+        robber.moveTo(target);
+
+        assertTrue(target.hasRobber());
+        assertFalse(desert.hasRobber());
+    }
 }

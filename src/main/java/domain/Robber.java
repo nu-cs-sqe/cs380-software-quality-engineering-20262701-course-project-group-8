@@ -21,4 +21,8 @@ public final class Robber {
         hexes.remove(board.getRobberHex());
         return hexes;
     }
+
+    public void moveTo(Hex hex) {
+        board.moveRobber(hex);
+    }
 }
