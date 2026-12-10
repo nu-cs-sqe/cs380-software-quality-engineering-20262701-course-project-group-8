@@ -37,4 +37,10 @@ public class TerrainTypeTest {
     public void getResource_mountains_returnsOre() {
         assertEquals(ResourceType.ORE, TerrainType.MOUNTAINS.getResource());
     }
+
+    // TC6
+    @Test
+    public void getResource_fields_returnsGrain() {
+        assertEquals(ResourceType.GRAIN, TerrainType.FIELDS.getResource());
+    }
 }
