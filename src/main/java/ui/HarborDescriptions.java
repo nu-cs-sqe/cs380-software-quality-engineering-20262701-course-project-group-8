@@ -15,12 +15,21 @@ public final class HarborDescriptions {
             Messages messages) {
 
         for (Harbor harbor : board.getHarbors()) {
-            if (harbor.getEdge().getEndpoints().contains(vertex)
-                    && harbor.getType() == HarborType.GENERAL) {
-                return " " + messages.get("harbor.general");
+            if (harbor.getEdge().getEndpoints().contains(vertex)) {
+                return " " + describeType(harbor.getType(), messages);
             }
         }
 
         return "";
+    }
+
+    private static String describeType(HarborType type,
+            Messages messages) {
+
+        if (type == HarborType.GENERAL) {
+            return messages.get("harbor.general");
+        }
+
+        return messages.format("harbor.specific", type);
     }
 }
