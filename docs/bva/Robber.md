@@ -99,4 +99,4 @@ Players are `A` (thief), `B`, `C`. The robber is on hex X.
 |--------------|---------------------|-----------------|--------------|
 | Test Case 18 | `A` has 1 lumber taken from the bank (bank has 18) | `A` has 0 lumber; bank has 19 | :white_check_mark: |
 | Test Case 19 | `A` has 0 brick | `IllegalStateException`; `A` and the bank unchanged | :white_check_mark: |
-| Test Case 20 | `A` has 1 lumber added directly; bank already has 19 lumber | `IllegalStateException`; `A` still has 1 lumber; bank has 19 | :x: |
+| Test Case 20 | `A` has 1 lumber added directly; bank already has 19 lumber | `IllegalStateException`; `A` still has 1 lumber; bank has 19 | :white_check_mark: |

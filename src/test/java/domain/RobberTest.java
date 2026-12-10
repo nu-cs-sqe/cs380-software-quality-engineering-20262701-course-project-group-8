@@ -285,4 +285,16 @@ public class RobberTest {
         assertEquals(0, a.getResourceCount(ResourceType.BRICK));
         assertEquals(19, bank.getResourceCount(ResourceType.BRICK));
     }
+
+    // TC20
+    @Test
+    public void discard_bankAlreadyFull_throwsAndPlayerKeepsCard() {
+        Player a = playerA();
+        a.addResource(ResourceType.LUMBER, 1);
+
+        assertThrows(IllegalStateException.class,
+            () -> robber.discard(a, ResourceType.LUMBER));
+        assertEquals(1, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+    }
 }
