@@ -37,6 +37,9 @@ public final class Robber {
     }
 
     public ResourceType steal(Player thief, Player victim) {
+        if (thief == victim) {
+            throw new IllegalArgumentException("Error: A player cannot rob themselves");
+        }
         ResourceType stolen = victim.removeRandomResource(random);
         thief.addResource(stolen, 1);
         return stolen;

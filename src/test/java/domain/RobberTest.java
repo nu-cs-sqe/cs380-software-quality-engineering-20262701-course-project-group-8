@@ -251,4 +251,14 @@ public class RobberTest {
         assertEquals(0, a.getResourceTotal());
         assertEquals(0, b.getResourceTotal());
     }
+
+    // TC17
+    @Test
+    public void steal_victimIsThief_throwsAndHandUnchanged() {
+        Player a = playerA();
+        a.addResource(ResourceType.WOOL, 1);
+
+        assertThrows(IllegalArgumentException.class, () -> robber.steal(a, a));
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+    }
 }
