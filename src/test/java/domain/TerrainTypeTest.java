@@ -2,6 +2,7 @@ package domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -48,5 +49,11 @@ public class TerrainTypeTest {
     @Test
     public void getResource_pastures_returnsWool() {
         assertEquals(ResourceType.WOOL, TerrainType.PASTURES.getResource());
+    }
+
+    // TC8
+    @Test
+    public void getResource_deserts_throwsIllegalStateException() {
+        assertThrows(IllegalStateException.class, TerrainType.DESERTS::getResource);
     }
 }

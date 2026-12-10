@@ -14,6 +14,8 @@ public enum TerrainType {
 
     public ResourceType getResource() {
         switch (this) {
+            case FORESTS:
+                return ResourceType.LUMBER;
             case HILLS:
                 return ResourceType.BRICK;
             case MOUNTAINS:
@@ -23,7 +25,8 @@ public enum TerrainType {
             case PASTURES:
                 return ResourceType.WOOL;
             default:
-                return ResourceType.LUMBER;
+                throw new IllegalStateException(
+                    "Error: Desert produces no resource");
         }
     }
 }

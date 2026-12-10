@@ -45,4 +45,4 @@ public enum TerrainType {
 | Test Case 5 | `MOUNTAINS` | `ORE` | :white_check_mark: |
 | Test Case 6 | `FIELDS` | `GRAIN` | :white_check_mark: |
 | Test Case 7 | `PASTURES` | `WOOL` | :white_check_mark: |
-| Test Case 8 | `DESERTS` | `IllegalStateException` | :x: |
+| Test Case 8 | `DESERTS` | `IllegalStateException` | :white_check_mark: |
