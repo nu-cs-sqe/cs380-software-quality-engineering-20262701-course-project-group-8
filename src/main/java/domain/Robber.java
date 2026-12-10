@@ -25,4 +25,8 @@ public final class Robber {
     public void moveTo(Hex hex) {
         board.moveRobber(hex);
     }
+
+    public List<Player> victims(Player thief, List<Player> players) {
+        return new ArrayList<>();
+    }
 }

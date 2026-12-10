@@ -77,7 +77,7 @@ Players are `A` (thief), `B`, `C`. The robber is on hex X.
 
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 6  | No player has a building on X | Empty list | :x: |
+| Test Case 6  | No player has a building on X | Empty list | :white_check_mark: |
 | Test Case 7  | `B` has a settlement on X and 1 card | `[B]` | :x: |
 | Test Case 8  | `B` has a city on X and 1 card | `[B]` | :x: |
 | Test Case 9  | `B` has a settlement on X and 0 cards | Empty list | :x: |

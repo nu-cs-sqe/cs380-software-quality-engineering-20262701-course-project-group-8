@@ -80,4 +80,29 @@ public class RobberTest {
         assertThrows(IllegalArgumentException.class, () -> robber.moveTo(outside));
         assertTrue(desert.hasRobber());
     }
+
+    private Player playerA() {
+        return new Player("A", PlayerColor.RED);
+    }
+
+    private Player playerB() {
+        return new Player("B", PlayerColor.BLUE);
+    }
+
+    private Hex moveRobberOffDesert() {
+        Hex target = firstHexWithoutRobber();
+        board.moveRobber(target);
+        return target;
+    }
+
+    // TC6
+    @Test
+    public void victims_noBuildingOnRobberHex_returnsEmptyList() {
+        moveRobberOffDesert();
+        Player a = playerA();
+        Player b = playerB();
+        b.addResource(ResourceType.WOOL, 1);
+
+        assertEquals(List.of(), robber.victims(a, List.of(a, b)));
+    }
 }
