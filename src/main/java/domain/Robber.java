@@ -45,6 +45,11 @@ public final class Robber {
         return stolen;
     }
 
+    public void discard(Player player, ResourceType type) {
+        player.removeResource(type, 1);
+        bank.receiveResource(type, 1);
+    }
+
     private boolean canBeRobbed(Player player) {
         return player.getResourceTotal() > 0 && hasBuildingOnRobberHex(player);
     }

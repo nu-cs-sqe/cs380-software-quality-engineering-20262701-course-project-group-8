@@ -261,4 +261,17 @@ public class RobberTest {
         assertThrows(IllegalArgumentException.class, () -> robber.steal(a, a));
         assertEquals(1, a.getResourceCount(ResourceType.WOOL));
     }
+
+    // TC18
+    @Test
+    public void discard_oneLumberFromBank_returnsLumberToBank() {
+        Player a = playerA();
+        bank.giveResource(ResourceType.LUMBER, 1);
+        a.addResource(ResourceType.LUMBER, 1);
+
+        robber.discard(a, ResourceType.LUMBER);
+
+        assertEquals(0, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+    }
 }
