@@ -28,6 +28,8 @@ public final class Game {
     public void trade(Player giver, ResourceType give, int giveAmount,
                       Player receiver, ResourceType receive, int receiveAmount)
     public void tradeWithBank(Player player, ResourceType offer, ResourceType request)
+    public int getTurnNumber()
+    public DevelopmentCard buyDevelopmentCard()
     public void advanceTurn()
     public void endGame(Player winner)
     public Player getWinner()
@@ -228,6 +230,23 @@ public final class Game {
 | Input | adjacent building | Cases | none, settlement, city |
 | Input | bank stock relative to demand | Cases | 0, insufficient for one claimant, insufficient for multiple claimants, sufficient |
 | Output | resource paid to the owner | Cases | `FORESTS` -> `LUMBER`, `HILLS` -> `BRICK`, `MOUNTAINS` -> `ORE`, `FIELDS` -> `GRAIN`, `PASTURES` -> `WOOL` |
+
+### Method: `getTurnNumber()`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `advanceTurn()` calls in `PLAYING` | Integer | 0, 1, number of players |
+| Output | turn number | Integer | 0, 1, 3 |
+
+### Method: `buyDevelopmentCard()`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | game phase | Enum | `NOT_STARTED`, `SETUP`, `PLAYING`, `FINISHED` |
+| Input | current player's ore | Integer | 0, 1 |
+| Input | cards left in the deck | Interval [0, 25] | 0, 25 |
+| Input | turn number | Integer | 0, 2 |
+| Output | bought card, or an exception | Cases | card owned by the current player; `IllegalStateException` with nothing changed |
 
 ## Step 4: Test Cases
 
@@ -554,15 +573,34 @@ Additional phase coverage: the implementation also returns empty lists in `NOT_S
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 122 | Domestic trade attempted during NOT_STARTED, SETUP, or FINISHED | IllegalStateException; hands remain unchanged | :white_check_mark: |
-| Test Case 123 | Domestic trade initiated by a non-current player during PLAYING | Trade rejected; hands remain unchanged | :white_check_mark: |
-| Test Case 124 | Bank trade attempted during NOT_STARTED, SETUP, or FINISHED | IllegalStateException; hand and bank remain unchanged | :white_check_mark: |
-| Test Case 125 | Bank trade initiated by a non-current player during PLAYING | Trade rejected; hand and bank remain unchanged | :white_check_mark: |
+| Test Case 130 | Domestic trade attempted during NOT_STARTED, SETUP, or FINISHED | IllegalStateException; hands remain unchanged | :white_check_mark: |
+| Test Case 131 | Domestic trade initiated by a non-current player during PLAYING | Trade rejected; hands remain unchanged | :white_check_mark: |
+| Test Case 132 | Bank trade attempted during NOT_STARTED, SETUP, or FINISHED | IllegalStateException; hand and bank remain unchanged | :white_check_mark: |
+| Test Case 133 | Bank trade initiated by a non-current player during PLAYING | Trade rejected; hand and bank remain unchanged | :white_check_mark: |
 
 ### Method under test: `tradeWithBank(Player player, ResourceType offer, ResourceType request)` harbor trading
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 126 | Current player owns a general harbor and has 3 offered resources | Exchanges 3 resources for 1 requested resource | :white_check_mark: |
-| Test Case 127 | Current player owns a matching resource-specific harbor and has 2 offered resources | Exchanges 2 resources for 1 requested resource | :white_check_mark: |
-| Test Case 128 | Current player has no accessible harbors and has 3 offered resources | IllegalStateException; balances remain unchanged | :white_check_mark: |
+| Test Case 134| Current player owns a general harbor and has 3 offered resources | Exchanges 3 resources for 1 requested resource | :white_check_mark: |
+| Test Case 135 | Current player owns a matching resource-specific harbor and has 2 offered resources | Exchanges 2 resources for 1 requested resource | :white_check_mark: |
+| Test Case 136 | Current player has no accessible harbors and has 3 offered resources | IllegalStateException; balances remain unchanged | :white_check_mark: |
+### Method under test: `getTurnNumber()`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 122 | Game has just entered `PLAYING` | 0 | :white_check_mark: |
+| Test Case 123 | `advanceTurn()` called once | 1 | :white_check_mark: |
+| Test Case 124 | Three players; `advanceTurn()` called 3 times, so the first player is current again | 3 | :white_check_mark: |
+
+### Method under test: `buyDevelopmentCard()`
+
+The bank's `Random` keeps the deck in its built order, so the top card is `MONOPOLY`. Cards a player holds were taken from the bank first.
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 125 | `PLAYING`, turn 0. `A` has 1 ore, 1 grain, and 1 wool | Returns a `MONOPOLY` card that `A` now owns. `A` has 0 ore, grain, and wool. The bank has 19 of each. The deck has 24 cards | :white_check_mark: |
+| Test Case 126 | `A` has 1 grain and 1 wool but no ore | `IllegalStateException`. `A`'s hand, the bank, and the deck are unchanged. `A` has no cards | :white_check_mark: |
+| Test Case 127 | All 25 cards were drawn. `A` has 1 ore, 1 grain, and 1 wool | `IllegalStateException`. `A` keeps 1 ore, grain, and wool. `A` has no cards | :white_check_mark: |
+| Test Case 128 | `advanceTurn()` called twice, so `C` buys on turn 2 | `C` owns the card. It cannot be played on turn 2 and can be played on turn 3 | :white_check_mark: |
+| Test Case 129 | A player with 1 ore, grain, and wool buys in `SETUP` | `IllegalStateException`. The hand and the deck are unchanged | :white_check_mark: |

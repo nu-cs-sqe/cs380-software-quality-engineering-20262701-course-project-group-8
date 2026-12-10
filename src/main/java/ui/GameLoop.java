@@ -1,5 +1,6 @@
 package ui;
 
+import domain.DevelopmentCard;
 import domain.Dice;
 import domain.Edge;
 import domain.Game;
@@ -29,6 +30,7 @@ public final class GameLoop {
     private static final String BUILD_CITY = "5";
     private static final String TRADE = "6";
     private static final String BANK_TRADE = "7";
+    private static final String BUY_DEVELOPMENT_CARD = "8";
     private static final String CANNOT_BUILD = "turn.cannot";
     private static final String SETTLEMENT_PROMPT = "setup.settlement";
     private static final String INVALID_CHOICE = "setup.invalid";
@@ -189,7 +191,9 @@ public final class GameLoop {
                 out.println(messages.get("game.goodbye"));
                 return false;
             }
-            if (!handleBuild(game, messages, choice)
+            if (BUY_DEVELOPMENT_CARD.equals(choice)) {
+                chooseBuyDevelopmentCard(game, messages);
+            } else if (!handleBuild(game, messages, choice)
                     && !handleTrade(game, messages, choice)) {
                 out.println(messages.get("turn.invalid"));
             }
@@ -272,6 +276,18 @@ public final class GameLoop {
 
         tryTrade(messages, player,
             () -> game.tradeWithBank(player, offer, request));
+    }
+
+    private void chooseBuyDevelopmentCard(Game game, Messages messages) {
+        DevelopmentCard card;
+        try {
+            card = game.buyDevelopmentCard();
+        } catch (IllegalStateException e) {
+            out.println(messages.get(CANNOT_BUILD));
+            return;
+        }
+        out.println(messages.format("turn.boughtCard", card.getType()));
+        printStatus(messages, game.getCurrentPlayer());
     }
 
     private void tryTrade(Messages messages, Player player, Runnable trade) {

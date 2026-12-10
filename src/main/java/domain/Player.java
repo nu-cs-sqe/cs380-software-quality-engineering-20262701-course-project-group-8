@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -9,6 +10,7 @@ public class Player {
     private final ResourceHand resourceHand;
     private int victoryPoints;
     private final Intersections intersections;
+    private final List<DevelopmentCard> developmentCards = new ArrayList<>();
     private static final String NAME_CANNOT_BE_NULL_MESSAGE = 
                         "Error: Name cannot be a null value";
     private static final String COLOR_CANNOT_BE_NULL_MESSAGE = 
@@ -106,5 +108,13 @@ public class Player {
 
     public void addIntersection(Vertex vertex, Building building) {
         intersections.addBuilding(vertex, building);
+    }
+
+    public void addDevelopmentCard(DevelopmentCard card) {
+        developmentCards.add(card);
+    }
+
+    public List<DevelopmentCard> getDevelopmentCards() {
+        return new ArrayList<>(developmentCards);
     }
 }

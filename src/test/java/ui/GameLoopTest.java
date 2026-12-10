@@ -1031,6 +1031,52 @@ public class GameLoopTest {
         assertEquals(0, c.getResourceCount(ResourceType.WOOL));
     }
 
+    // TC83
+    @Test
+    public void playTurn_buyDevelopmentCard_printsCardAndStatus() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = new Game(List.of(a, b, new Player("C", PlayerColor.ORANGE)),
+            keepOrderRandom());
+        game.startGame();
+        completeSetupForTest(game);
+        giveFromBank(game, a, ResourceType.ORE, 1);
+        giveFromBank(game, a, ResourceType.GRAIN, 1);
+        giveFromBank(game, a, ResourceType.WOOL, 1);
+        GameLoop loop = loopWithInput("8\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int bought = output.indexOf("Bought a development card: MONOPOLY.");
+        assertTrue(bought >= 0);
+        assertTrue(output.indexOf("A: ", bought) > bought);
+        assertFalse(output.contains("Invalid menu choice"));
+        assertEquals(1, a.getDevelopmentCards().size());
+        assertEquals(0, a.getResourceCount(ResourceType.ORE));
+        assertEquals(0, a.getResourceCount(ResourceType.GRAIN));
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC84
+    @Test
+    public void playTurn_buyDevelopmentCardWithoutResources_printsCannot() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("8\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("That build is not allowed."));
+        assertTrue(a.getDevelopmentCards().isEmpty());
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
     private static Hex firstOpenHex(Game game) {
         for (Hex hex : game.getBoard().getHexes()) {
             if (!hex.hasRobber()) {
