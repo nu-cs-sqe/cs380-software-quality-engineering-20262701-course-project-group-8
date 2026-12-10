@@ -3228,6 +3228,18 @@ public class GameTest {
         assertEquals(4, game.longestRoadLength(alice));
     }
 
+    // TC145
+    @Test
+    public void longestRoadLength_fiveRoadChain_returnsFive() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+        Game game = new Game(List.of(alice, bob, cara));
+        addChain(alice, 0, 1, 2, 3, 4, 5);
+
+        assertEquals(5, game.longestRoadLength(alice));
+    }
+
     private static void addChain(Player player, int... vertices) {
         for (int i = 1; i < vertices.length; i++) {
             player.addRoad(new Edge(vertex(vertices[i - 1]), vertex(vertices[i])));
