@@ -3167,6 +3167,17 @@ public class GameTest {
         }
     }
 
+    // TC140
+    @Test
+    public void longestRoadLength_noRoads_returnsZero() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+        Game game = new Game(List.of(alice, bob, cara));
+
+        assertEquals(0, game.longestRoadLength(alice));
+    }
+
     private static Random keepOrderRandom() {
         return new Random() {
             @Override

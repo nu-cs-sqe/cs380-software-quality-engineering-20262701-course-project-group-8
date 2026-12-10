@@ -517,6 +517,10 @@ public final class Game {
         player.addRoad(edge);
     }
 
+    public int longestRoadLength(Player player) {
+        return 0;
+    }
+
 
     public void buildSettlement(Vertex vertex) {
         validatePlayingPhase();
