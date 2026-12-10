@@ -610,7 +610,7 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 | Test Case 147 | `A` has 6 roads forming a closed loop around one hex | 6 | :white_check_mark: |
 | Test Case 148 | `A` has the 6-road loop plus 1 road leaving the loop | 7 | :white_check_mark: |
 | Test Case 149 | `A` has 4 roads in one chain and a settlement on the middle vertex | 4 | :white_check_mark: |
-| Test Case 150 | Player is not in this game | `IllegalArgumentException` | :x: |
+| Test Case 150 | Player is not in this game | `IllegalArgumentException` | :white_check_mark: |
 
 ### Method under test: `buildRoad(Edge edge)` Longest Road win
 

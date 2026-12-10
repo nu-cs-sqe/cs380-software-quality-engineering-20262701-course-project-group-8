@@ -520,6 +520,10 @@ public final class Game {
     }
 
     public int longestRoadLength(Player player) {
+        if (!players.contains(player)) {
+            throw new IllegalArgumentException(
+                "Error: Player must be in this game");
+        }
         List<Edge> roads = player.getRoadLocations();
         int longest = 0;
         for (Edge road : roads) {

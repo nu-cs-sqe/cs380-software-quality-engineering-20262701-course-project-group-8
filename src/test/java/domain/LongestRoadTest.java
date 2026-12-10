@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class LongestRoadTest {
 
@@ -101,6 +102,15 @@ public class LongestRoadTest {
         alice.addIntersection(vertex(2), Building.SETTLEMENT);
 
         assertEquals(4, game.longestRoadLength(alice));
+    }
+
+    // TC150
+    @Test
+    public void longestRoadLength_playerNotInGame_throwsIllegalArgumentException() {
+        Player outsider = new Player("Dan", PlayerColor.WHITE);
+
+        assertThrows(IllegalArgumentException.class,
+            () -> game.longestRoadLength(outsider));
     }
 
     private static void addChain(Player player, int... vertices) {
