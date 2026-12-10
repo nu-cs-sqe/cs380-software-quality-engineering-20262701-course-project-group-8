@@ -508,4 +508,4 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 |---|---|---|---|
 | Test Case 83 | Listed vertex belongs to a general harbor | Vertex description includes general 3:1 harbor | :white_check_mark: |
 | Test Case 84 | Listed vertex belongs to a resource-specific harbor | Vertex description includes resource type and 2:1 harbor | :white_check_mark: |
-| Test Case 85 | Listed vertex does not belong to a harbor | Vertex description does not include harbor information | :x: |
+| Test Case 85 | Listed vertex does not belong to a harbor | Vertex description does not include harbor information | :white_check_mark: |

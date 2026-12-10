@@ -1332,4 +1332,35 @@ public class GameLoopTest {
             line.startsWith(option + ". ")
                 && line.endsWith("[LUMBER Harbor 2:1]")));
     }
+
+    // TC85
+    @Test
+    public void runSetup_vertexWithoutHarbor_printsNoHarborInformation() {
+        Game game = seededSetupGame();
+
+        Vertex vertex = game.legalSetupSettlements().stream()
+            .filter(v -> game.getBoard().getHarbors().stream()
+                .noneMatch(h -> h.getEdge().getEndpoints().contains(v)))
+            .findFirst()
+            .orElseThrow();
+
+        int option = game.legalSetupSettlements().indexOf(vertex) + 1;
+
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        String block = output.substring(
+            output.indexOf("A, choose a corner for your settlement:"),
+            output.indexOf("A, choose a road:"));
+
+        String description = block.lines()
+            .filter(line -> line.startsWith(option + ". "))
+            .findFirst()
+            .orElseThrow();
+
+        assertFalse(description.contains("Harbor"));
+    }
 }
