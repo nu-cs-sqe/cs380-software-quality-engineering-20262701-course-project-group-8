@@ -626,6 +626,7 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 | Test Case 127 | All 25 cards were drawn. `A` has 1 ore, 1 grain, and 1 wool | `IllegalStateException`. `A` keeps 1 ore, grain, and wool. `A` has no cards | :white_check_mark: |
 | Test Case 128 | `advanceTurn()` called twice, so `C` buys on turn 2 | `C` owns the card. It cannot be played on turn 2 and can be played on turn 3 | :white_check_mark: |
 | Test Case 129 | A player with 1 ore, grain, and wool buys in `SETUP` | `IllegalStateException`. The hand and the deck are unchanged | :white_check_mark: |
+| Test Case 152 | Game is `FINISHED` with `A` as winner. `A` has 1 ore, grain, and wool | `IllegalStateException`. The hand and the deck are unchanged | :white_check_mark: |
 
 ### Method under test: `longestRoadLength(Player player)`
 

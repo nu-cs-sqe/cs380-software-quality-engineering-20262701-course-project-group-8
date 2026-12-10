@@ -3126,6 +3126,27 @@ public class GameTest {
         }
     }
 
+    // TC152
+    @Test
+    public void buyDevelopmentCard_gameFinished_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+        Bank bank = new Bank(keepOrderRandom());
+        Game game = startedGame(List.of(alice, bob, cara), mock(Board.class), bank);
+        completeSetupForTest(game);
+        game.endGame(alice);
+        giveFromBank(alice, bank, ResourceType.ORE, ResourceType.GRAIN, ResourceType.WOOL);
+
+        assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+
+        assertTrue(alice.getDevelopmentCards().isEmpty());
+        assertEquals(25, bank.getDevelopmentCardCount());
+        for (ResourceType type : List.of(ResourceType.ORE, ResourceType.GRAIN, ResourceType.WOOL)) {
+            assertEquals(1, alice.getResourceCount(type));
+        }
+    }
+
     private static Random keepOrderRandom() {
         return new Random() {
             @Override
