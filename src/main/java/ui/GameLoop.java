@@ -4,6 +4,7 @@ import domain.DevelopmentCard;
 import domain.Dice;
 import domain.Edge;
 import domain.Game;
+import domain.GamePhase;
 import domain.GameRules;
 import domain.Hex;
 import domain.Player;
@@ -187,6 +188,12 @@ public final class GameLoop {
             } else if (!handleBuild(game, messages, choice)
                     && !handleTrade(game, messages, choice)) {
                 out.println(messages.get("turn.invalid"));
+            }
+            if (game.getPhase() == GamePhase.FINISHED) {
+                Player winner = game.getWinner();
+                out.println(messages.format("game.longestRoadWinner",
+                    winner.getName(), game.longestRoadLength(winner)));
+                return false;
             }
         }
     }

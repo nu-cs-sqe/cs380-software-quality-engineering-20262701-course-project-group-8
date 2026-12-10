@@ -3,7 +3,6 @@ package domain;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -118,9 +117,9 @@ public class LongestRoadTest {
     // TC151
     @Test
     public void buildRoad_fifthRoadInChain_endsGameWithCurrentPlayerAsWinner() {
-        List<Vertex> path = boardPath(5);
+        List<Vertex> path = GameTestFixtures.boardPath(game.getBoard(), 5);
         startPlaying();
-        addBoardChain(path.subList(0, 5));
+        GameTestFixtures.addRoadChain(alice, path.subList(0, 5));
         payForRoad();
 
         game.buildRoad(new Edge(path.get(4), path.get(5)));
@@ -135,9 +134,9 @@ public class LongestRoadTest {
     // TC152
     @Test
     public void buildRoad_fourthRoadInChain_keepsGamePlaying() {
-        List<Vertex> path = boardPath(4);
+        List<Vertex> path = GameTestFixtures.boardPath(game.getBoard(), 4);
         startPlaying();
-        addBoardChain(path.subList(0, 4));
+        GameTestFixtures.addRoadChain(alice, path.subList(0, 4));
         payForRoad();
 
         game.buildRoad(new Edge(path.get(3), path.get(4)));
@@ -150,10 +149,10 @@ public class LongestRoadTest {
     // TC153
     @Test
     public void buildRoad_fiveRoadsInSeparateChains_keepsGamePlaying() {
-        List<Vertex> path = boardPath(6);
+        List<Vertex> path = GameTestFixtures.boardPath(game.getBoard(), 6);
         startPlaying();
-        addBoardChain(path.subList(0, 3));
-        addBoardChain(path.subList(4, 7));
+        GameTestFixtures.addRoadChain(alice, path.subList(0, 3));
+        GameTestFixtures.addRoadChain(alice, path.subList(4, 7));
         payForRoad();
 
         game.buildRoad(new Edge(path.get(2), path.get(3)));
@@ -174,39 +173,6 @@ public class LongestRoadTest {
             game.getBank().giveResource(type, 1);
             alice.addResource(type, 1);
         }
-    }
-
-    private void addBoardChain(List<Vertex> path) {
-        for (int i = 1; i < path.size(); i++) {
-            alice.addRoad(new Edge(path.get(i - 1), path.get(i)));
-        }
-    }
-
-    private List<Vertex> boardPath(int roads) {
-        Board board = game.getBoard();
-        for (Vertex start : board.getVertices()) {
-            List<Vertex> path = new ArrayList<>(List.of(start));
-            if (extendPath(board, path, roads + 1)) {
-                return path;
-            }
-        }
-        throw new AssertionError("Board has no simple path of " + roads + " roads");
-    }
-
-    private static boolean extendPath(Board board, List<Vertex> path, int size) {
-        if (path.size() == size) {
-            return true;
-        }
-        for (Vertex next : board.getAdjacentVertices(path.get(path.size() - 1))) {
-            if (!path.contains(next)) {
-                path.add(next);
-                if (extendPath(board, path, size)) {
-                    return true;
-                }
-                path.remove(path.size() - 1);
-            }
-        }
-        return false;
     }
 
     private static void addChain(Player player, int... vertices) {
