@@ -1,0 +1,43 @@
+package domain;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+public class RobberTest {
+    private Board board;
+    private Bank bank;
+    private Robber robber;
+    private Hex desert;
+
+    @BeforeEach
+    public void setUp() {
+        board = new Board(new Random(0));
+        bank = new Bank(new Random(0));
+        robber = new Robber(board, bank, new Random(0));
+        desert = board.getRobberHex();
+    }
+
+    private Hex firstHexWithoutRobber() {
+        for (Hex hex : board.getHexes()) {
+            if (!hex.hasRobber()) {
+                return hex;
+            }
+        }
+        throw new IllegalStateException("No hex without the robber");
+    }
+
+    // TC1
+    @Test
+    public void movableHexes_robberOnDesert_returnsEveryOtherHexInBoardOrder() {
+        List<Hex> expected = new ArrayList<>(board.getHexes());
+        expected.remove(desert);
+
+        assertEquals(expected, robber.movableHexes());
+        assertEquals(18, robber.movableHexes().size());
+    }
+}
