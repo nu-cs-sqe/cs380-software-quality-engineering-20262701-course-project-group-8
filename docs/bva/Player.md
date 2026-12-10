@@ -22,6 +22,8 @@ public class Player {
     public void addRoad(Edge edge);
     public void addDevelopmentCard(DevelopmentCard card);
     public List<DevelopmentCard> getDevelopmentCards();
+    public int getResourceTotal();
+    public ResourceType removeRandomResource(Random random);
 }
 ```
 
@@ -40,6 +42,8 @@ public class Player {
 - `addRoad(Edge edge)` delegates to `Intersections` to record a road. Rejects null edges with `NullPointerException`. Duplicate edges do not increase the road count.
 - `addDevelopmentCard(DevelopmentCard card)` adds a bought development card to the player.
 - `getDevelopmentCards()` returns a copy of the player's development cards in the order they were added, or an empty list if the player has none.
+- `getResourceTotal()` returns the number of resource cards of all types in the player's hand.
+- `removeRandomResource(Random random)` delegates to `ResourceHand.removeRandom`: removes one random card and returns its type. An empty hand throws `IllegalStateException`. The detailed index boundaries are tested in `ResourceHand.md`.
 
 ## Current Project Assumptions
 
@@ -181,6 +185,20 @@ public class Player {
 |---|---|---|---|
 | Input | Number of owned cards | Integer | 0, 1, 2 |
 | Output | Development cards | Collection | Empty `List<DevelopmentCard>`, singleton list, two cards in the order added |
+
+### Method: `getResourceTotal()`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | Cards in hand | Interval [0, ∞) | 0, 1, several types |
+| Output | Total | Integer | 0, 1, sum of all types |
+
+### Method: `removeRandomResource(Random random)`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | Cards in hand | Interval [1, ∞) | 0, 1 |
+| Output | Removed type or exception | Cases | That type and the hand loses 1; `IllegalStateException` |
 
 ## Step 4: Test Cases
 
@@ -350,3 +368,18 @@ This document describes the final public API. Temporary method names used during
 | Test Case 57 | Player owns one settlement; caller clears returned settlement locations list | Player still owns one settlement at the original vertex | :white_check_mark: |
 | Test Case 58 | Player owns one road; caller clears returned road locations list | Player still owns one road at the original edge | :white_check_mark: |
 | Test Case 62 | Player owns one development card; caller clears returned card list | Player still owns that card | :white_check_mark: |
+
+### Method under test: `getResourceTotal()`
+
+| | State of the System | Expected Output | Implemented? |
+|---|---|---|---|
+| Test Case 63 | New player | Returns 0 | :x: |
+| Test Case 64 | Player has 1 ore | Returns 1 | :x: |
+| Test Case 65 | Player has 2 brick and 3 wool | Returns 5 | :x: |
+
+### Method under test: `removeRandomResource(Random random)`
+
+| | State of the System | Expected Output | Implemented? |
+|---|---|---|---|
+| Test Case 66 | Player has 1 grain; mock `nextInt(1)` returns 0 | Returns `GRAIN`; total is 0 | :x: |
+| Test Case 67 | New player | `IllegalStateException`; total stays 0 | :x: |
