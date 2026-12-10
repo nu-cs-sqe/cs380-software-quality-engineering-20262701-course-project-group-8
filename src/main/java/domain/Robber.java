@@ -46,6 +46,9 @@ public final class Robber {
     }
 
     public void discard(Player player, ResourceType type) {
+        if (player.getResourceCount(type) < 1) {
+            throw new IllegalStateException("Error: Player has no " + type + " to discard");
+        }
         bank.receiveResource(type, 1);
         player.removeResource(type, 1);
     }
