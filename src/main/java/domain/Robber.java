@@ -36,6 +36,12 @@ public final class Robber {
         return victims;
     }
 
+    public ResourceType steal(Player thief, Player victim) {
+        ResourceType stolen = victim.removeRandomResource(random);
+        thief.addResource(stolen, 1);
+        return stolen;
+    }
+
     private boolean canBeRobbed(Player player) {
         return player.getResourceTotal() > 0 && hasBuildingOnRobberHex(player);
     }

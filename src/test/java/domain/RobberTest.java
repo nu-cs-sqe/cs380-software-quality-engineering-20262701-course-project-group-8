@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import org.easymock.EasyMock;
 
 public class RobberTest {
     private Board board;
@@ -185,5 +186,26 @@ public class RobberTest {
         c.addResource(ResourceType.WOOL, 1);
 
         assertEquals(List.of(b, c), robber.victims(a, List.of(a, b, c)));
+    }
+
+    private Robber robberPicking(int total, int index) {
+        Random random = EasyMock.createMock(Random.class);
+        EasyMock.expect(random.nextInt(total)).andReturn(index);
+        EasyMock.replay(random);
+        return new Robber(board, bank, random);
+    }
+
+    // TC13
+    @Test
+    public void steal_victimHasOneWool_movesWoolToThief() {
+        Player a = playerA();
+        Player b = playerB();
+        b.addResource(ResourceType.WOOL, 1);
+
+        ResourceType stolen = robberPicking(1, 0).steal(a, b);
+
+        assertEquals(ResourceType.WOOL, stolen);
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, b.getResourceTotal());
     }
 }
