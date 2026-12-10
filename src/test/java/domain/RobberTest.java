@@ -71,4 +71,13 @@ public class RobberTest {
         assertThrows(IllegalArgumentException.class, () -> robber.moveTo(desert));
         assertTrue(desert.hasRobber());
     }
+
+    // TC5
+    @Test
+    public void moveTo_hexFromAnotherBoard_throwsAndRobberStays() {
+        Hex outside = new Board(new Random(1)).getHexes().get(0);
+
+        assertThrows(IllegalArgumentException.class, () -> robber.moveTo(outside));
+        assertTrue(desert.hasRobber());
+    }
 }

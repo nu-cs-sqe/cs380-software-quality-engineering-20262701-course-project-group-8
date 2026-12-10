@@ -70,7 +70,7 @@ public final class Robber {
 |-------------|---------------------|-----------------|--------------|
 | Test Case 3 | Robber on the desert; target is another board hex X | X has the robber; the desert does not | :white_check_mark: |
 | Test Case 4 | Target is the hex that already holds the robber | `IllegalArgumentException`; robber does not move | :white_check_mark: |
-| Test Case 5 | Target is a hex from a different board | `IllegalArgumentException`; robber does not move | :x: |
+| Test Case 5 | Target is a hex from a different board | `IllegalArgumentException`; robber does not move | :white_check_mark: |
 
 ### Method under test: `victims(Player thief, List<Player> players)`
 Players are `A` (thief), `B`, `C`. The robber is on hex X.
