@@ -1,11 +1,11 @@
 package ui;
 
-import domain.DevelopmentCard;
 import domain.Dice;
 import domain.Edge;
 import domain.Game;
 import domain.GamePhase;
 import domain.GameRules;
+import domain.HarborTradeRates;
 import domain.Hex;
 import domain.Player;
 import domain.PlayerColor;
@@ -92,9 +92,17 @@ public final class GameLoop {
         game.placeRoad(sites.get(readListedChoice(messages, sites.size()) - 1));
     }
 
-    private void printVertices(Game game, Messages messages, List<Vertex> sites) {
+    private void printVertices(Game game, Messages messages,
+        List<Vertex> sites) {
+
         for (int i = 0; i < sites.size(); i++) {
-            printOption(messages, i + 1, describeVertex(game, sites.get(i)));
+            Vertex vertex = sites.get(i);
+
+            String description = describeVertex(game, vertex)
+                + HarborDescriptions.describe(
+                    game.getBoard(), vertex, messages);
+
+            printOption(messages, i + 1, description);
         }
     }
 
@@ -229,30 +237,62 @@ public final class GameLoop {
     private void choosePlayerTrade(Game game, Messages messages) {
         Player giver = game.getCurrentPlayer();
         Player receiver = readOtherPlayer(game, messages);
+
         ResourceType give = readResource(messages);
         int giveAmount = readPositiveAmount(messages);
+
         ResourceType receive = readResource(messages);
         int receiveAmount = readPositiveAmount(messages);
+
+        out.println(messages.format("trade.offer",
+            giver.getName(), receiver.getName(),
+            giveAmount, give, receiveAmount, receive));
+
+        if (!readTradeConsent(messages, receiver)) {
+            out.println(messages.get("trade.rejected"));
+            return;
+        }
+
         tryTrade(messages, giver, () -> game.trade(
-            giver, give, giveAmount, receiver, receive, receiveAmount));
+            giver, give, giveAmount,
+            receiver, receive, receiveAmount));
+    }
+
+    private boolean readTradeConsent(Messages messages, Player receiver) {
+        out.println(messages.format(
+            "trade.consent", receiver.getName()));
+
+        printOption(messages, 1, messages.get("trade.accept"));
+        printOption(messages, 2, messages.get("trade.reject"));
+
+        return readListedChoice(messages, 2) == 1;
     }
 
     private void chooseBankTrade(Game game, Messages messages) {
         Player player = game.getCurrentPlayer();
+
         ResourceType offer = readResource(messages);
+
+        int rate = HarborTradeRates.getRate(
+            player, offer, game.getBoard().getHarbors());
+
+        out.println(messages.format("trade.rate", rate));
+
         ResourceType request = readResource(messages);
-        tryTrade(messages, player, () -> game.tradeWithBank(player, offer, request));
+
+        tryTrade(messages, player,
+            () -> game.tradeWithBank(player, offer, request));
     }
 
+
     private void chooseBuyDevelopmentCard(Game game, Messages messages) {
-        DevelopmentCard card;
         try {
-            card = game.buyDevelopmentCard();
+            game.buyDevelopmentCard();
         } catch (IllegalStateException e) {
             out.println(messages.get(CANNOT_BUILD));
             return;
         }
-        out.println(messages.format("turn.boughtCard", card.getType()));
+        out.println(messages.get("turn.boughtCard"));
         printStatus(messages, game.getCurrentPlayer());
     }
 

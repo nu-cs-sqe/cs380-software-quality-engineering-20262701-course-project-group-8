@@ -10,7 +10,7 @@
 | UC-06 | Build Settlement | Implemented in the console game loop |
 | UC-07 | Upgrade Settlement to City | Implemented in the console game loop |
 | UC-08 | Handle a Roll of Seven and Move Robber | Implemented in the console game loop |
-| UC-09 | Trade Resources | Partial: player trade and 4:1 bank trade are in the console; no acceptance step and no harbors |
+| UC-09 | Trade Resources | Implemented in the console game loop |
 | UC-10 | Buy Development Card | Implemented in the console game loop |
 | UC-11 | Play Development Card | Partial: domain implementation only |
 | UC-12 | Earn Special Victory Point Awards | Partial: qualification rules only |
@@ -287,8 +287,27 @@ Acceptance Criteria:
   - 3.b Invalid bank rate or insufficient bank supply: reject without changing balances.
   - 4.a Insufficient offered resources: reject without changing balances.
 - Postconditions: A successful trade exchanges the specified resources; otherwise no state changes.
-- Implementation Notes: `Game.trade` exchanges cards between two players in the game when both amounts are at least 1 and both hands can pay. `Game.tradeWithBank` trades 4 of one resource for 1 of another when the player can pay, the bank has the requested card, and the bank can hold 4 more of the offered card. A rejected trade leaves both balances unchanged. Menu choices 6 and 7 collect those choices from the current player during `PLAYING`. The other player is not asked to accept, and there are no 3:1 or 2:1 harbor rates.
-- Related tests: `GameTest`, `GameLoopTest`.
+- Implementation Notes:
+  - `Game` validates that trades are initiated by the current
+    player during the `PLAYING` phase.
+  - `TradeActions` validates trade participants, resource amounts,
+    and resource availability before executing transactions.
+  - `HarborGenerator` generates nine coastal harbors, including
+    four general harbors and one harbor for each resource type.
+  - `HarborTradeRates` determines the best applicable exchange
+    rate based on the player's settlement and city locations.
+    Standard bank trades use a 4:1 rate, general harbors provide
+    a 3:1 rate, and matching resource-specific harbors provide
+    a 2:1 rate.
+  - `GameLoop` displays harbor information alongside settlement
+    locations and displays the applicable bank exchange rate.
+  - Domestic trades require acceptance from the receiving player
+    before resources are exchanged.
+  - Invalid and rejected trades leave resource balances unchanged.
+  - Trade prompts and harbor descriptions support English and Japanese.
+- Related tests: `GameTest`, `GameTradeTest`, `TradeActionsTest`,
+  `HarborTradeRatesTest`, `HarborGeneratorTest`, `BoardTest`,
+  `GameLoopTest`.
 
 # User Story: Use Development Cards
 
@@ -313,7 +332,25 @@ Acceptance Criteria:
 - Alternate Flows:
   - 2.a Empty deck or insufficient resources: reject without charging the player.
 - Postconditions: The deck has one fewer card and the player owns the purchased card.
-- Implementation Notes: `Game.buyDevelopmentCard` requires `PLAYING` and a nonempty deck, then charges the current player 1 ore, 1 grain, and 1 wool. It draws the top card from `Bank` with the purchase turn set to `Game.getTurnNumber`, which starts at 0 and goes up by 1 on each `advanceTurn`. The card is added to the player through `Player.addDevelopmentCard`. A wrong phase, an empty deck, or a short hand throws `IllegalStateException` before any change. Menu choice 8 in `GameLoop` buys a card and prints its type, or prints `turn.cannot` when the purchase fails. The card is shown in the shared console, so it is not hidden from opponents.
+- Implementation Notes:
+  - `Game.buyDevelopmentCard` requires the `PLAYING` phase
+    and a nonempty development card deck.
+  - The current player pays 1 ore, 1 grain, and 1 wool
+    before drawing a development card from the bank.
+  - The purchased card records the current turn number
+    and is added to the player's development card inventory.
+  - An invalid game phase, empty deck, or insufficient
+    resources results in an `IllegalStateException`
+    without changing game state.
+  - Menu choice 8 in `GameLoop` allows the current player
+    to purchase a development card.
+  - Successful purchases display `turn.boughtCard` and
+    `turn.status` without revealing the purchased card type
+    to opponents.
+  - Failed purchases display `turn.cannot`.
+  - Purchase confirmation messages support English and Japanese.
+- Related tests: `GameTest`, `GameLoopTest`, `PlayerTest`,
+  `DevelopmentCardTest`, `BankTest`.
 - Related tests: `GameTest`, `GameLoopTest`, `PlayerTest`, `DevelopmentCardTest`, `BankTest`.
 
 ## Use Case 11: Play Development Card

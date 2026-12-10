@@ -41,6 +41,10 @@ public class Board {
 - `getHexesAt(Vertex vertex)` returns the 1–3 board hexes that meet at that corner. A null vertex or a vertex that is not on this board throws `IllegalArgumentException`. An equal vertex constructed from the same three cells resolves to the same hexes.
 - `getAdjacentVertices(Vertex vertex)` returns the 2 or 3 corners joined to that vertex by an edge. A null vertex or a vertex that is not on this board throws `IllegalArgumentException`.
 - Terrain shuffle does not change the vertex or edge sets.
+- An initialized board contains nine coastal harbors generated
+  by `HarborGenerator`.
+- `getHarbors()` returns an unmodifiable list of the board's
+  harbors.
 
 ## Step 1-3: Analysis
 
@@ -225,3 +229,10 @@ public class Board {
 | Test Case 37 | Every vertex on an initialized board | 1–3 touching hexes, each listed among the vertex cells; degree 2 or 3 |:white_check_mark:|
 | Test Case 38 | `vertex` is null, or is not a board vertex | `IllegalArgumentException` |:white_check_mark:|
 | Test Case 39 | Equal vertex built from the same three cells; caller clears returned lists | Same hexes; `UnsupportedOperationException` on mutation |:white_check_mark:|
+
+### Method under test: `getHarbors()`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 40 | Standard board is initialized | Returns exactly 9 harbors | :white_check_mark: |
+| Test Case 41 | Caller attempts to clear the returned harbor list | `UnsupportedOperationException`; board still contains 9 harbors | :wwhite_check_mark: |
