@@ -1470,4 +1470,34 @@ public class GameLoopTest {
         assertEquals(2, bob.getResourceCount(ResourceType.WOOL));
         assertEquals(0, bob.getResourceCount(ResourceType.BRICK));
     }
+
+   // TC90
+    @Test
+    public void playTurn_receiverRejectsTrade_keepsHandsUnchanged() {
+        Player alice = new Player("A", PlayerColor.RED);
+        Player bob = new Player("B", PlayerColor.BLUE);
+        Player cara = new Player("C", PlayerColor.ORANGE);
+
+        Game game = playingGame(alice, bob, cara);
+
+        giveFromBank(game, alice, ResourceType.WOOL, 2);
+        giveFromBank(game, bob, ResourceType.BRICK, 1);
+
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n2\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains("B, do you accept this trade?"));
+        assertTrue(output.contains("Trade rejected."));
+        assertFalse(output.contains("Traded."));
+
+        assertEquals(2, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, bob.getResourceCount(ResourceType.BRICK));
+
+        assertEquals(alice, game.getCurrentPlayer());
+    } 
 }
