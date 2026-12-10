@@ -3253,6 +3253,18 @@ public class GameTest {
         assertEquals(3, game.longestRoadLength(alice));
     }
 
+    // TC147
+    @Test
+    public void longestRoadLength_closedLoop_countsEachRoadOnce() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+        Game game = new Game(List.of(alice, bob, cara));
+        addChain(alice, 0, 1, 2, 3, 4, 5, 0);
+
+        assertEquals(6, game.longestRoadLength(alice));
+    }
+
     private static void addChain(Player player, int... vertices) {
         for (int i = 1; i < vertices.length; i++) {
             player.addRoad(new Edge(vertex(vertices[i - 1]), vertex(vertices[i])));

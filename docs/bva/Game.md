@@ -607,7 +607,7 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 | Test Case 144 | `A` has 4 roads in one chain | 4 | :white_check_mark: |
 | Test Case 145 | `A` has 5 roads in one chain | 5 | :white_check_mark: |
 | Test Case 146 | `A` has a chain of 3 roads plus 1 road branching from the second vertex | 3 | :white_check_mark: |
-| Test Case 147 | `A` has 6 roads forming a closed loop around one hex | 6 | :x: |
+| Test Case 147 | `A` has 6 roads forming a closed loop around one hex | 6 | :white_check_mark: |
 | Test Case 148 | `A` has the 6-road loop plus 1 road leaving the loop | 7 | :x: |
 | Test Case 149 | `A` has 4 roads in one chain and a settlement on the middle vertex | 4 | :x: |
 | Test Case 150 | Player is not in this game | `IllegalArgumentException` | :x: |
