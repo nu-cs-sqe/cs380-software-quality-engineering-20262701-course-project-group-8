@@ -94,6 +94,15 @@ public class LongestRoadTest {
         assertEquals(7, game.longestRoadLength(alice));
     }
 
+    // TC149
+    @Test
+    public void longestRoadLength_ownSettlementInsideChain_returnsFour() {
+        addChain(alice, 0, 1, 2, 3, 4);
+        alice.addIntersection(vertex(2), Building.SETTLEMENT);
+
+        assertEquals(4, game.longestRoadLength(alice));
+    }
+
     private static void addChain(Player player, int... vertices) {
         for (int i = 1; i < vertices.length; i++) {
             player.addRoad(new Edge(vertex(vertices[i - 1]), vertex(vertices[i])));
