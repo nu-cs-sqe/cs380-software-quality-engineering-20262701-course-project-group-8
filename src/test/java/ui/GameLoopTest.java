@@ -1033,7 +1033,7 @@ public class GameLoopTest {
 
     // TC83
     @Test
-    public void playTurn_buyDevelopmentCard_printsCardAndStatus() {
+    public void playTurn_buyDevelopmentCard_hidesCardTypeAndPrintsStatus() {
         Player a = new Player("A", PlayerColor.RED);
         Player b = new Player("B", PlayerColor.BLUE);
         Game game = new Game(List.of(a, b, new Player("C", PlayerColor.ORANGE)),
@@ -1048,8 +1048,10 @@ public class GameLoopTest {
         boolean keepPlaying = loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        int bought = output.indexOf("Bought a development card: MONOPOLY.");
+        int bought = output.indexOf("Bought a development card.");
+
         assertTrue(bought >= 0);
+        assertFalse(output.contains("MONOPOLY"));
         assertTrue(output.indexOf("A: ", bought) > bought);
         assertFalse(output.contains("Invalid menu choice"));
         assertEquals(1, a.getDevelopmentCards().size());
