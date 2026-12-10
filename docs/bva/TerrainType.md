@@ -34,7 +34,7 @@ public enum TerrainType {
 ### Method under test: `producesResource()`
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
-| Test Case 1 | `FORESTS` | `true` | :x: |
+| Test Case 1 | `FORESTS` | `true` | :white_check_mark: |
 | Test Case 2 | `DESERTS` | `false` | :x: |
 
 ### Method under test: `getResource()`
