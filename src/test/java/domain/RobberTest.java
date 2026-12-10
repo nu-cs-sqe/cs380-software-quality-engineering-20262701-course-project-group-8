@@ -274,4 +274,15 @@ public class RobberTest {
         assertEquals(0, a.getResourceCount(ResourceType.LUMBER));
         assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
     }
+
+    // TC19
+    @Test
+    public void discard_playerHasNoneOfType_throwsAndNothingChanges() {
+        Player a = playerA();
+
+        assertThrows(IllegalStateException.class,
+            () -> robber.discard(a, ResourceType.BRICK));
+        assertEquals(0, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(19, bank.getResourceCount(ResourceType.BRICK));
+    }
 }
