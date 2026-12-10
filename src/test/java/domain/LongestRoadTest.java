@@ -147,6 +147,23 @@ public class LongestRoadTest {
         assertEquals(4, alice.getRoadCount());
     }
 
+    // TC153
+    @Test
+    public void buildRoad_fiveRoadsInSeparateChains_keepsGamePlaying() {
+        List<Vertex> path = boardPath(6);
+        startPlaying();
+        addBoardChain(path.subList(0, 3));
+        addBoardChain(path.subList(4, 7));
+        payForRoad();
+
+        game.buildRoad(new Edge(path.get(2), path.get(3)));
+
+        assertEquals(5, alice.getRoadCount());
+        assertEquals(3, game.longestRoadLength(alice));
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertNull(game.getWinner());
+    }
+
     private void startPlaying() {
         game.startGame();
         GameTestFixtures.completeSetupForTest(game);
