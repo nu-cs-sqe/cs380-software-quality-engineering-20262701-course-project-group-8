@@ -27,6 +27,21 @@ public final class Robber {
     }
 
     public List<Player> victims(Player thief, List<Player> players) {
-        return new ArrayList<>();
+        List<Player> victims = new ArrayList<>();
+        for (Player player : players) {
+            if (hasBuildingOnRobberHex(player)) {
+                victims.add(player);
+            }
+        }
+        return victims;
+    }
+
+    private boolean hasBuildingOnRobberHex(Player player) {
+        for (Vertex vertex : board.getVerticesAt(board.getRobberHex())) {
+            if (player.getSettlementLocations().contains(vertex)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
