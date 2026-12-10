@@ -517,3 +517,11 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 | Test Case 86 | Player owns a general harbor and offers lumber | Displays exchange rate of 3:1 | :white_check_mark: |
 | Test Case 87 | Player owns a lumber harbor and offers lumber | Displays exchange rate of 2:1 | :white_check_mark: |
 | Test Case 88 | Player has no accessible harbor and offers lumber | Displays exchange rate of 4:1 | :white_check_mark: |
+
+### Method under test: `choosePlayerTrade(Game game, Messages messages)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 89 | Receiving player accepts a valid trade offer | Resources are exchanged and `turn.traded` is printed | :white_check_mark: |
+| Test Case 90 | Receiving player rejects a valid trade offer | Both hands remain unchanged and rejection message is printed | :x: |
+| Test Case 91 | Receiving player enters an invalid consent choice before accepting | Invalid choice message is printed; trade executes only after acceptance | :x: |

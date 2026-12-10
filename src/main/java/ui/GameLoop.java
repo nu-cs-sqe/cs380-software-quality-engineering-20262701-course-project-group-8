@@ -227,12 +227,35 @@ public final class GameLoop {
     private void choosePlayerTrade(Game game, Messages messages) {
         Player giver = game.getCurrentPlayer();
         Player receiver = readOtherPlayer(game, messages);
+
         ResourceType give = readResource(messages);
         int giveAmount = readPositiveAmount(messages);
+
         ResourceType receive = readResource(messages);
         int receiveAmount = readPositiveAmount(messages);
+
+        out.println(messages.format("trade.offer",
+            giver.getName(), receiver.getName(),
+            giveAmount, give, receiveAmount, receive));
+
+        if (!readTradeConsent(messages, receiver)) {
+            out.println(messages.get("trade.rejected"));
+            return;
+        }
+
         tryTrade(messages, giver, () -> game.trade(
-            giver, give, giveAmount, receiver, receive, receiveAmount));
+            giver, give, giveAmount,
+            receiver, receive, receiveAmount));
+    }
+
+    private boolean readTradeConsent(Messages messages, Player receiver) {
+        out.println(messages.format(
+            "trade.consent", receiver.getName()));
+
+        printOption(messages, 1, messages.get("trade.accept"));
+        printOption(messages, 2, messages.get("trade.reject"));
+
+        return readListedChoice(messages, 2) == 1;
     }
 
     private void chooseBankTrade(Game game, Messages messages) {

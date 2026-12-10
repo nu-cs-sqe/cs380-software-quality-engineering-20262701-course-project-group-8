@@ -584,7 +584,7 @@ public class GameLoopTest {
         Player b = new Player("B", PlayerColor.BLUE);
         Game game = playingGame(new Player("A", PlayerColor.RED), b,
             new Player("C", PlayerColor.ORANGE));
-        GameLoop loop = loopWithInput("6\n1\n5\n1\n1\n1\n7\n2\n4\n1\n");
+        GameLoop loop = loopWithInput("6\n1\n5\n1\n1\n1\n1\n7\n2\n4\n1\n");
 
         boolean keepPlaying = loop.playTurn(game, english());
 
@@ -603,7 +603,7 @@ public class GameLoopTest {
         a.addResource(ResourceType.WOOL, 2);
         b.addResource(ResourceType.BRICK, 1);
         Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
-        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n");
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n1\n");
 
         boolean keepPlaying = loop.playTurn(game, english());
 
@@ -629,7 +629,7 @@ public class GameLoopTest {
         a.addResource(ResourceType.WOOL, 2);
         c.addResource(ResourceType.BRICK, 1);
         Game game = playingGame(a, new Player("B", PlayerColor.BLUE), c);
-        GameLoop loop = loopWithInput("6\n2\n5\n2\n1\n1\n2\n");
+        GameLoop loop = loopWithInput("6\n2\n5\n2\n1\n1\n1\n2\n");
 
         boolean keepPlaying = loop.playTurn(game, english());
 
@@ -653,7 +653,7 @@ public class GameLoopTest {
         d.addResource(ResourceType.BRICK, 1);
         Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
             new Player("C", PlayerColor.ORANGE), d);
-        GameLoop loop = loopWithInput("6\n3\n5\n2\n1\n1\n1\n");
+        GameLoop loop = loopWithInput("6\n3\n5\n2\n1\n1\n1\n1\n");
 
         loop.playTurn(game, english());
 
@@ -671,7 +671,7 @@ public class GameLoopTest {
         a.addResource(ResourceType.WOOL, 1);
         b.addResource(ResourceType.BRICK, 1);
         Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
-        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n");
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n1\n");
 
         loop.playTurn(game, english());
 
@@ -691,7 +691,7 @@ public class GameLoopTest {
         Player b = new Player("B", PlayerColor.BLUE);
         a.addResource(ResourceType.WOOL, 2);
         Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
-        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n");
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n1\n");
 
         loop.playTurn(game, english());
 
@@ -712,7 +712,7 @@ public class GameLoopTest {
         a.addResource(ResourceType.WOOL, 2);
         b.addResource(ResourceType.BRICK, 1);
         Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
-        GameLoop loop = loopWithInput("6\n0\nabc\n1\n5\n2\n1\n1\n1\n");
+        GameLoop loop = loopWithInput("6\n0\nabc\n1\n5\n2\n1\n1\n1\n1\n");
 
         boolean keepPlaying = loop.playTurn(game, english());
 
@@ -840,7 +840,7 @@ public class GameLoopTest {
         a.addResource(ResourceType.WOOL, 2);
         b.addResource(ResourceType.BRICK, 1);
         Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
-        GameLoop loop = loopWithInput("6\n1\n5\n0\n-1\nabc\n2\n1\n1\n1\n");
+        GameLoop loop = loopWithInput("6\n1\n5\n0\n-1\nabc\n2\n1\n1\n1\n1\n");
 
         loop.playTurn(game, english());
 
@@ -860,7 +860,7 @@ public class GameLoopTest {
         a.addResource(ResourceType.WOOL, 2);
         b.addResource(ResourceType.BRICK, 1);
         Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
-        GameLoop loop = loopWithInput("6\n1\n5\n1\n1\n1\n1\n");
+        GameLoop loop = loopWithInput("6\n1\n5\n1\n1\n1\n1\n1\n");
 
         loop.playTurn(game, english());
 
@@ -1421,7 +1421,7 @@ public class GameLoopTest {
 
         assertTrue(output.contains("Exchange rate: 2:1"));
     }
-    
+
     // TC88
     @Test
     public void playTurn_noAccessibleHarbor_displaysFourToOneRate() {
@@ -1440,5 +1440,34 @@ public class GameLoopTest {
         String output = out.toString(StandardCharsets.UTF_8);
 
         assertTrue(output.contains("Exchange rate: 4:1"));
+    }
+
+    // TC89
+    @Test
+    public void playTurn_receiverAcceptsTrade_exchangesResources() {
+        Player alice = new Player("A", PlayerColor.RED);
+        Player bob = new Player("B", PlayerColor.BLUE);
+        Player cara = new Player("C", PlayerColor.ORANGE);
+
+        Game game = playingGame(alice, bob, cara);
+
+        giveFromBank(game, alice, ResourceType.WOOL, 2);
+        giveFromBank(game, bob, ResourceType.BRICK, 1);
+
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains(
+            "A offers B 2 WOOL for 1 BRICK."));
+        assertTrue(output.contains("B, do you accept this trade?"));
+        assertTrue(output.contains("Traded."));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, bob.getResourceCount(ResourceType.BRICK));
     }
 }
