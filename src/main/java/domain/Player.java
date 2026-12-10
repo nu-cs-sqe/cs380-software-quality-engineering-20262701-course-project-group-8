@@ -3,6 +3,7 @@ package domain;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 
 public class Player {
     private final String name;
@@ -45,6 +46,10 @@ public class Player {
 
     public int getResourceTotal() {
         return resourceHand.getTotal();
+    }
+
+    public ResourceType removeRandomResource(Random random) {
+        return resourceHand.removeRandom(random);
     }
 
     public void addResource(ResourceType resourceType, int amount) {

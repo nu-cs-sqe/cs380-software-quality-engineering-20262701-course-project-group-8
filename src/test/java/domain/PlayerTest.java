@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 import java.util.Random;
+import org.easymock.EasyMock;
 
 
 public class PlayerTest {
@@ -687,5 +688,18 @@ public class PlayerTest {
         player.addResource(ResourceType.WOOL, 3);
 
         assertEquals(5, player.getResourceTotal());
+    }
+
+    // TC66
+    @Test
+    public void removeRandomResource_oneGrain_returnsGrainAndEmptiesHand() {
+        player.addResource(ResourceType.GRAIN, 1);
+        Random random = EasyMock.createMock(Random.class);
+        EasyMock.expect(random.nextInt(1)).andReturn(0);
+        EasyMock.replay(random);
+
+        assertEquals(ResourceType.GRAIN, player.removeRandomResource(random));
+        assertEquals(0, player.getResourceTotal());
+        EasyMock.verify(random);
     }
 }
