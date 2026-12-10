@@ -351,7 +351,6 @@ Acceptance Criteria:
   - Purchase confirmation messages support English and Japanese.
 - Related tests: `GameTest`, `GameLoopTest`, `PlayerTest`,
   `DevelopmentCardTest`, `BankTest`.
-- Related tests: `GameTest`, `GameLoopTest`, `PlayerTest`, `DevelopmentCardTest`, `BankTest`.
 
 ## Use Case 11: Play Development Card
 
