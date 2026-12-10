@@ -1031,7 +1031,7 @@ public class GameLoopTest {
         assertEquals(0, c.getResourceCount(ResourceType.WOOL));
     }
 
-    // TC85
+    // TC83
     @Test
     public void playTurn_buyDevelopmentCard_printsCardAndStatus() {
         Player a = new Player("A", PlayerColor.RED);
@@ -1060,7 +1060,7 @@ public class GameLoopTest {
         assertEquals(b, game.getCurrentPlayer());
     }
 
-    // TC86
+    // TC84
     @Test
     public void playTurn_buyDevelopmentCardWithoutResources_printsCannot() {
         Player a = new Player("A", PlayerColor.RED);
@@ -1317,7 +1317,7 @@ public class GameLoopTest {
         assertTrue(output.contains("さようなら！"));
     }
 
-    // TC83
+    // TC85
     @Test
     public void runSetup_generalHarbor_printsThreeToOneRate() {
         Game game = seededSetupGame();
@@ -1348,7 +1348,7 @@ public class GameLoopTest {
                 && line.endsWith("[Harbor 3:1]")));
     }
 
-    // TC84
+    // TC86
     @Test
     public void runSetup_resourceSpecificHarbor_printsTwoToOneRate() {
         Game game = seededSetupGame();
