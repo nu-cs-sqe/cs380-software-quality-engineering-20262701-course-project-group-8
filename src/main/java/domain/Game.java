@@ -279,31 +279,12 @@ public final class Game {
             return;
         }
         for (Hex hex : board.getHexesAt(vertex)) {
-            ResourceType type = resourceOf(hex.getTerrainType());
-            if (type != null) {
-                bank.giveResource(type, 1);
-                player.addResource(type, 1);
+            TerrainType terrain = hex.getTerrainType();
+            if (terrain.producesResource()) {
+                bank.giveResource(terrain.getResource(), 1);
+                player.addResource(terrain.getResource(), 1);
             }
         }
-    }
-
-    private static ResourceType resourceOf(TerrainType terrain) {
-        if (terrain == TerrainType.FORESTS) {
-            return ResourceType.LUMBER;
-        }
-        if (terrain == TerrainType.HILLS) {
-            return ResourceType.BRICK;
-        }
-        if (terrain == TerrainType.MOUNTAINS) {
-            return ResourceType.ORE;
-        }
-        if (terrain == TerrainType.FIELDS) {
-            return ResourceType.GRAIN;
-        }
-        if (terrain == TerrainType.PASTURES) {
-            return ResourceType.WOOL;
-        }
-        return null;
     }
 
     private boolean tooClose(Vertex vertex) {
@@ -358,12 +339,13 @@ public final class Game {
 
     private void collectHexClaims(Hex hex,
         Map<ResourceType, Map<Player, Integer>> claims) {
-        ResourceType type = resourceOf(hex.getTerrainType());
+        TerrainType terrain = hex.getTerrainType();
 
-        if (type == null) {
+        if (!terrain.producesResource()) {
             return;
         }
 
+        ResourceType type = terrain.getResource();
         for (Vertex vertex : board.getVerticesAt(hex)) {
             collectVertexClaim(vertex, type, claims);
         }
