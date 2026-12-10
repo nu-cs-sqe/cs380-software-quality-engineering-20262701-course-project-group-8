@@ -91,7 +91,7 @@ Players are `A` (thief), `B`, `C`. The robber is on hex X.
 | Test Case 13 | `B` has 1 wool; index 0 | Returns `WOOL`; `A` has 1 wool; `B` has 0 cards | :white_check_mark: |
 | Test Case 14 | `B` has 1 brick and 1 wool; index 0 | Returns `BRICK`; `B` keeps 1 wool | :white_check_mark: |
 | Test Case 15 | `B` has 1 brick and 1 wool; index 1 (total - 1) | Returns `WOOL`; `B` keeps 1 brick | :white_check_mark: |
-| Test Case 16 | `B` has 0 cards | `IllegalStateException`; both hands unchanged | :x: |
+| Test Case 16 | `B` has 0 cards | `IllegalStateException`; both hands unchanged | :white_check_mark: |
 | Test Case 17 | Victim is `A` itself, with 1 wool | `IllegalArgumentException`; `A` still has 1 wool | :x: |
 
 ### Method under test: `discard(Player player, ResourceType type)`

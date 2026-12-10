@@ -240,4 +240,15 @@ public class RobberTest {
         assertEquals(1, b.getResourceCount(ResourceType.BRICK));
         assertEquals(0, b.getResourceCount(ResourceType.WOOL));
     }
+
+    // TC16
+    @Test
+    public void steal_victimHasNoCards_throwsAndHandsUnchanged() {
+        Player a = playerA();
+        Player b = playerB();
+
+        assertThrows(IllegalStateException.class, () -> robber.steal(a, b));
+        assertEquals(0, a.getResourceTotal());
+        assertEquals(0, b.getResourceTotal());
+    }
 }
