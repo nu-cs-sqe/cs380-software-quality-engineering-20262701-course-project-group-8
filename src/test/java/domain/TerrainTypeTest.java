@@ -1,5 +1,6 @@
 package domain;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -17,5 +18,11 @@ public class TerrainTypeTest {
     @Test
     public void producesResource_deserts_returnsFalse() {
         assertFalse(TerrainType.DESERTS.producesResource());
+    }
+
+    // TC3
+    @Test
+    public void getResource_forests_returnsLumber() {
+        assertEquals(ResourceType.LUMBER, TerrainType.FORESTS.getResource());
     }
 }

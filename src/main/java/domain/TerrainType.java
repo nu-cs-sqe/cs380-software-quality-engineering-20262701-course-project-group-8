@@ -11,4 +11,8 @@ public enum TerrainType {
     public boolean producesResource() {
         return this != DESERTS;
     }
+
+    public ResourceType getResource() {
+        return ResourceType.LUMBER;
+    }
 }
