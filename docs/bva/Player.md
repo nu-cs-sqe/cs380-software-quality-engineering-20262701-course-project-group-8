@@ -373,7 +373,7 @@ This document describes the final public API. Temporary method names used during
 
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| Test Case 63 | New player | Returns 0 | :x: |
+| Test Case 63 | New player | Returns 0 | :white_check_mark: |
 | Test Case 64 | Player has 1 ore | Returns 1 | :x: |
 | Test Case 65 | Player has 2 brick and 3 wool | Returns 5 | :x: |
 

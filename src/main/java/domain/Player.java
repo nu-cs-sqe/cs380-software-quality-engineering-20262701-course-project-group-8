@@ -43,6 +43,10 @@ public class Player {
         return resourceHand.getCount(resource);
     }
 
+    public int getResourceTotal() {
+        return resourceHand.getTotal();
+    }
+
     public void addResource(ResourceType resourceType, int amount) {
         Objects.requireNonNull(resourceType, RESOURCE_CANNOT_BE_NULL_MESSAGE);
 

@@ -665,4 +665,10 @@ public class PlayerTest {
 
         assertEquals(List.of(knight), player.getDevelopmentCards());
     }
+
+    // TC63
+    @Test
+    public void getResourceTotal_newPlayer_returnsZero() {
+        assertEquals(0, player.getResourceTotal());
+    }
 }
