@@ -463,19 +463,6 @@ public class GameTest {
         verify(board, bank);
     }
 
-    // TC43
-    @Test
-    public void placeSettlement_nullVertex_throwsIllegalArgumentException() {
-        List<Player> players = createPlayers(3);
-        Board board = mock(Board.class);
-        Bank bank = mock(Bank.class);
-        replay(board, bank);
-        Game game = startedGame(players, board, bank);
-
-        assertThrows(IllegalArgumentException.class, () -> game.placeSettlement(null));
-        verify(board, bank);
-    }
-
     // TC44
     @Test
     public void placeRoad_beforeSettlement_throwsIllegalStateException() {

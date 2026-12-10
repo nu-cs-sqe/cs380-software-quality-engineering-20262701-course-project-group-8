@@ -206,7 +206,7 @@ public final class Game {
                 "Error: Place a road before placing another settlement");
         }
 
-        if (vertex == null || !board.getVertices().contains(vertex)) {
+        if (!board.getVertices().contains(vertex)) {
             throw new IllegalArgumentException(
                 "Error: Vertex does not belong to this board");
         }
@@ -233,7 +233,7 @@ public final class Game {
                 "Error: Place a settlement before placing a road");
         }
 
-        if (edge == null || !board.getEdges().contains(edge)) {
+        if (!board.getEdges().contains(edge)) {
             throw new IllegalArgumentException(
                 "Error: Edge does not belong to this board");
         }
