@@ -702,4 +702,15 @@ public class PlayerTest {
         assertEquals(0, player.getResourceTotal());
         EasyMock.verify(random);
     }
+
+    // TC67
+    @Test
+    public void removeRandomResource_newPlayer_throwsIllegalStateException() {
+        Random random = EasyMock.createMock(Random.class);
+        EasyMock.replay(random);
+
+        assertThrows(IllegalStateException.class,
+            () -> player.removeRandomResource(random));
+        assertEquals(0, player.getResourceTotal());
+    }
 }

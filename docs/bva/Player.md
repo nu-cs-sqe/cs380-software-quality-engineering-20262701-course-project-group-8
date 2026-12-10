@@ -382,4 +382,4 @@ This document describes the final public API. Temporary method names used during
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
 | Test Case 66 | Player has 1 grain; mock `nextInt(1)` returns 0 | Returns `GRAIN`; total is 0 | :white_check_mark: |
-| Test Case 67 | New player | `IllegalStateException`; total stays 0 | :x: |
+| Test Case 67 | New player | `IllegalStateException`; total stays 0 | :white_check_mark: |
