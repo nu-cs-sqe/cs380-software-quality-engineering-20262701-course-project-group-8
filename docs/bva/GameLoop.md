@@ -482,7 +482,7 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 ### Method under test: `describeVertex(Game game, Vertex vertex)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 44 | Same board as Test Case 40; the third listed vertex touches one hex | That option line is exactly `3. FORESTS 3`, with no separator | :white_check_mark: |
+| Test Case 44 | Same board as Test Case 40; the third listed vertex touches one hex | Terrain description is exactly `3. FORESTS 3`, excluding any optional harbor information | :white_check_mark: |
 | Test Case 45 | The vertex touches three hexes | The three `TERRAIN number` phrases are joined by `, ` | implemented in Test Case 40 |
 
 ### Method under test: `describeEdge(Game game, Edge edge)`
@@ -506,6 +506,6 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 83 | Listed vertex belongs to a general harbor | Vertex description includes general 3:1 harbor | :x: |
+| Test Case 83 | Listed vertex belongs to a general harbor | Vertex description includes general 3:1 harbor | :white_check_mark: |
 | Test Case 84 | Listed vertex belongs to a resource-specific harbor | Vertex description includes resource type and 2:1 harbor | :x: |
 | Test Case 85 | Listed vertex does not belong to a harbor | Vertex description does not include harbor information | :x: |

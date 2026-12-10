@@ -89,9 +89,17 @@ public final class GameLoop {
         game.placeRoad(sites.get(readListedChoice(messages, sites.size()) - 1));
     }
 
-    private void printVertices(Game game, Messages messages, List<Vertex> sites) {
+    private void printVertices(Game game, Messages messages,
+        List<Vertex> sites) {
+
         for (int i = 0; i < sites.size(); i++) {
-            printOption(messages, i + 1, describeVertex(game, sites.get(i)));
+            Vertex vertex = sites.get(i);
+
+            String description = describeVertex(game, vertex)
+                + HarborDescriptions.describe(
+                    game.getBoard(), vertex, messages);
+
+            printOption(messages, i + 1, description);
         }
     }
 

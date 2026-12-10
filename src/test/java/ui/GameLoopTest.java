@@ -16,6 +16,8 @@ import domain.Dice;
 import domain.Game;
 import domain.GamePhase;
 import domain.GameRules;
+import domain.Harbor;
+import domain.HarborType;
 import domain.Hex;
 import domain.Player;
 import domain.PlayerColor;
@@ -535,7 +537,10 @@ public class GameLoopTest {
         String block = output.substring(
             output.indexOf("A, choose a corner for your settlement:"),
             output.indexOf("A, choose a road:"));
-        assertTrue(block.lines().anyMatch(line -> line.equals("3. FORESTS 3")));
+
+        assertTrue(block.lines()
+            .map(line -> line.split(" \\[", 2)[0])
+            .anyMatch(line -> line.equals("3. FORESTS 3")));
     }
 
     // TC51
@@ -1264,5 +1269,36 @@ public class GameLoopTest {
         int turn = output.indexOf("さんの番です。");
         assertTrue(output.lastIndexOf("、道を選んでください：") < turn);
         assertTrue(output.contains("さようなら！"));
+    }
+
+    // TC83
+    @Test
+    public void runSetup_generalHarbor_printsThreeToOneRate() {
+        Game game = seededSetupGame();
+
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == HarborType.GENERAL)
+            .findFirst()
+            .orElseThrow();
+
+        Vertex vertex = harbor.getEdge().getEndpoints().get(0);
+
+        int option = game.legalSetupSettlements().indexOf(vertex) + 1;
+
+        assertTrue(option > 0);
+
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        String block = output.substring(
+            output.indexOf("A, choose a corner for your settlement:"),
+            output.indexOf("A, choose a road:"));
+
+        assertTrue(block.lines().anyMatch(line ->
+            line.startsWith(option + ". ")
+                && line.endsWith("[Harbor 3:1]")));
     }
 }
