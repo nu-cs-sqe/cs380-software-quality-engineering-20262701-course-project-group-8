@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 public class GameTradeTest {
 
-    // TC122
+    // TC130
     @Test
     public void trade_domesticTradeAttemptedOutsidePlayingPhase_throwIllegalArgumentException() {
         Player alice = EasyMock.createMock(Player.class);
@@ -44,7 +44,7 @@ public class GameTradeTest {
         verify(alice, bob, bob2, board, bank);
     }
 
-    // TC123
+    // TC131
     @Test
     public void trade_nonCurrentPlayer_throwsAndLeavesHandsUnchanged() {
         Player alice = mock(Player.class);
@@ -81,7 +81,7 @@ public class GameTradeTest {
         verify(alice, bob, cara, board, bank);
     }
 
-    // TC124
+    // TC132
     @Test
     public void tradeWithBank_outsidePlayingPhase_throwsIllegalStateException() {
         Player alice = mock(Player.class);
@@ -113,7 +113,7 @@ public class GameTradeTest {
         verify(alice, bob, cara, board, bank);
     }
 
-    // TC125
+    // TC133
     @Test
     public void tradeWithBank_nonCurrentPlayer_throwsAndLeavesBalancesUnchanged() {
         Player alice = mock(Player.class);
@@ -173,7 +173,7 @@ public class GameTradeTest {
                 ResourceType.GRAIN));
     }
 
-    // TC126
+    // TC134
     @Test
     public void tradeWithBank_generalHarbor_exchangesThreeForOne() {
         Player alice = new Player("Alice", PlayerColor.RED);
@@ -210,7 +210,7 @@ public class GameTradeTest {
         assertEquals(18, bank.getResourceCount(ResourceType.GRAIN));
     }
 
-    // TC127
+    // TC135
     @Test
     public void tradeWithBank_matchingResourceHarbor_exchangesTwoForOne() {
         Player alice = new Player("Alice", PlayerColor.RED);
@@ -247,7 +247,7 @@ public class GameTradeTest {
         assertEquals(18, bank.getResourceCount(ResourceType.GRAIN));
     }
 
-    // TC128
+    // TC136
     @Test
     public void tradeWithBank_noAccessibleHarbor_throwsIllegalStateException() {
         Player alice = new Player("Alice", PlayerColor.RED);

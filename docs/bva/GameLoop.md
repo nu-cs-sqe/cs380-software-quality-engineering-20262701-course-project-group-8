@@ -532,22 +532,22 @@ The game is built with `keepOrderRandom()`, so the top development card is `MONO
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 83 | Listed vertex belongs to a general harbor | Vertex description includes general 3:1 harbor | :white_check_mark: |
-| Test Case 84 | Listed vertex belongs to a resource-specific harbor | Vertex description includes resource type and 2:1 harbor | :white_check_mark: |
-| Test Case 85 | Listed vertex does not belong to a harbor | Vertex description does not include harbor information | :white_check_mark: |
+| Test Case 85 | Listed vertex belongs to a general harbor | Vertex description includes general 3:1 harbor | :white_check_mark: |
+| Test Case 86 | Listed vertex belongs to a resource-specific harbor | Vertex description includes resource type and 2:1 harbor | :white_check_mark: |
+| Test Case 87 | Listed vertex does not belong to a harbor | Vertex description does not include harbor information | :white_check_mark: |
 
 ### Method under test: `chooseBankTrade(Game game, Messages messages)`
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 86 | Player owns a general harbor and offers lumber | Displays exchange rate of 3:1 | :white_check_mark: |
-| Test Case 87 | Player owns a lumber harbor and offers lumber | Displays exchange rate of 2:1 | :white_check_mark: |
-| Test Case 88 | Player has no accessible harbor and offers lumber | Displays exchange rate of 4:1 | :white_check_mark: |
+| Test Case 88 | Player owns a general harbor and offers lumber | Displays exchange rate of 3:1 | :white_check_mark: |
+| Test Case 89 | Player owns a lumber harbor and offers lumber | Displays exchange rate of 2:1 | :white_check_mark: |
+| Test Case 90 | Player has no accessible harbor and offers lumber | Displays exchange rate of 4:1 | :white_check_mark: |
 
 ### Method under test: `choosePlayerTrade(Game game, Messages messages)`
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 89 | Receiving player accepts a valid trade offer | Resources are exchanged and `turn.traded` is printed | :white_check_mark: |
-| Test Case 90 | Receiving player rejects a valid trade offer | Both hands remain unchanged and rejection message is printed | :white_check_mark: |
-| Test Case 91 | Receiving player enters an invalid consent choice before accepting | Invalid choice message is printed; trade executes only after acceptance | :white_check_mark: |
+| Test Case 91 | Receiving player accepts a valid trade offer | Resources are exchanged and `turn.traded` is printed | :white_check_mark: |
+| Test Case 92 | Receiving player rejects a valid trade offer | Both hands remain unchanged and rejection message is printed | :white_check_mark: |
+| Test Case 93 | Receiving player enters an invalid consent choice before accepting | Invalid choice message is printed; trade executes only after acceptance | :white_check_mark: |

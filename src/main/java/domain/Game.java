@@ -34,7 +34,7 @@ public final class Game {
     private final TradeActions tradeActions;
 
     public Game(List<Player> players) {
-        this(players, new Random());
+        this(players, new Random()); 
     }
 
     public Game(List<Player> players, Random random) {

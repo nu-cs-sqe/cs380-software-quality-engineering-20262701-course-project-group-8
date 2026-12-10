@@ -1031,7 +1031,7 @@ public class GameLoopTest {
         assertEquals(0, c.getResourceCount(ResourceType.WOOL));
     }
 
-    // TC83
+    // TC85
     @Test
     public void playTurn_buyDevelopmentCard_printsCardAndStatus() {
         Player a = new Player("A", PlayerColor.RED);
@@ -1060,7 +1060,7 @@ public class GameLoopTest {
         assertEquals(b, game.getCurrentPlayer());
     }
 
-    // TC84
+    // TC86
     @Test
     public void playTurn_buyDevelopmentCardWithoutResources_printsCannot() {
         Player a = new Player("A", PlayerColor.RED);
@@ -1379,7 +1379,7 @@ public class GameLoopTest {
                 && line.endsWith("[LUMBER Harbor 2:1]")));
     }
 
-    // TC85
+    // TC87
     @Test
     public void runSetup_vertexWithoutHarbor_printsNoHarborInformation() {
         Game game = seededSetupGame();
@@ -1410,7 +1410,7 @@ public class GameLoopTest {
         assertFalse(description.contains("Harbor"));
     }
 
-    // TC86
+    // TC88
     @Test
     public void playTurn_generalHarbor_displaysThreeToOneRate() {
         Player alice = new Player("A", PlayerColor.RED);
@@ -1439,7 +1439,7 @@ public class GameLoopTest {
         assertTrue(output.contains("Exchange rate: 3:1"));
     }
 
-    // TC87
+    // TC89
     @Test
     public void playTurn_matchingResourceHarbor_displaysTwoToOneRate() {
         Player alice = new Player("A", PlayerColor.RED);
@@ -1468,7 +1468,7 @@ public class GameLoopTest {
         assertTrue(output.contains("Exchange rate: 2:1"));
     }
 
-    // TC88
+    // TC90
     @Test
     public void playTurn_noAccessibleHarbor_displaysFourToOneRate() {
         Player alice = new Player("A", PlayerColor.RED);
@@ -1488,7 +1488,7 @@ public class GameLoopTest {
         assertTrue(output.contains("Exchange rate: 4:1"));
     }
 
-    // TC89
+    // TC91
     @Test
     public void playTurn_receiverAcceptsTrade_exchangesResources() {
         Player alice = new Player("A", PlayerColor.RED);
@@ -1517,7 +1517,7 @@ public class GameLoopTest {
         assertEquals(0, bob.getResourceCount(ResourceType.BRICK));
     }
 
-   // TC90
+   // TC92
     @Test
     public void playTurn_receiverRejectsTrade_keepsHandsUnchanged() {
         Player alice = new Player("A", PlayerColor.RED);
@@ -1547,7 +1547,7 @@ public class GameLoopTest {
         assertEquals(alice, game.getCurrentPlayer());
     }
 
-    // TC91
+    // TC93
     @Test
     public void playTurn_invalidConsentThenAccept_exchangesResources() {
         Player alice = new Player("A", PlayerColor.RED);
