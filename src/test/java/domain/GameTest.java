@@ -223,6 +223,15 @@ public class GameTest {
         assertSame(players.get(3), game.getCurrentPlayer());
     }
 
+    // TC151
+    @Test
+    public void getCurrentPlayer_duringSetup_throwsIllegalStateException() {
+        Game game = createGame(3);
+        game.startGame();
+
+        assertThrows(IllegalStateException.class, game::getCurrentPlayer);
+    }
+
     // TC20
     @Test
     public void advanceTurn_gameNotStarted_throwsIllegalStateException() {

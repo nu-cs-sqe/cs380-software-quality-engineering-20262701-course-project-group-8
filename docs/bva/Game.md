@@ -309,7 +309,7 @@ public final class Game {
 | Test Case 17 | Game has started with 3 players and setup is complete | Returns the first player | :white_check_mark: |
 | Test Case 18 | Game is in `PLAYING` and current player is the first player | Returns the first player |:white_check_mark:|
 | Test Case 19 | Game is in `PLAYING` and current player is the last player | Returns the last player |:white_check_mark:|
-| Test Case 151 | Game is in `SETUP` | `IllegalStateException` is thrown |:x:|
+| Test Case 151 | Game is in `SETUP` | `IllegalStateException` is thrown |:white_check_mark:|
 
 ### Method under test: `advanceTurn()`
 
