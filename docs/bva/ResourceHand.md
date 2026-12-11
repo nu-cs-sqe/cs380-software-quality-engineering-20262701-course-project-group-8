@@ -15,7 +15,7 @@ public class ResourceHand {
 ```
 
 - A `ResourceHand` tracks how many cards of each `ResourceType` a player or the bank holds. A new hand has 0 of every type.
-- `type` must not be `null` in any method -> `NullPointerException`
+- Callers never pass `null` to `ResourceHand`, so it has no null checks (Clean Code ch. 7).
 - `amount` must be >= 1 in `add`, `remove` and `has` -> `IllegalArgumentException`
 - `remove()` with `amount` greater than the current count -> `IllegalStateException`, and the count does not change.
 - Each type is counted separately: changing one type does not change the others.
@@ -31,9 +31,8 @@ public class ResourceHand {
 ### Method: `getCount(ResourceType type)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `type` | Pointer | `null`, non-null |
 | Input | `type` | Cases | `BRICK`, `LUMBER`, `ORE`, `GRAIN`, `WOOL` |
-| Output | count of that type | Interval [0, ∞) / exception | 0, `NullPointerException` |
+| Output | count of that type | Interval [0, ∞) | 0 |
 
 ### Method: `getTotal()`
 | | Description | Category | Boundary Values |
@@ -44,24 +43,21 @@ public class ResourceHand {
 ### Method: `add(ResourceType type, int amount)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `type` | Pointer | `null`, non-null |
 | Input | `amount` | Interval [1, ∞) | 0, 1 |
 | Input | current count of `type` | Interval [0, ∞) | 0, > 0 |
-| Output | state change or exception | Cases | count increases by `amount`, `NullPointerException`, `IllegalArgumentException` |
+| Output | state change or exception | Cases | count increases by `amount`, `IllegalArgumentException` |
 
 ### Method: `remove(ResourceType type, int amount)` (hand holds 3 `BRICK`)
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `type` | Pointer | `null`, non-null |
 | Input | `amount` | Interval [1, 3] | 0, 2, 3, 4 |
-| Output | state change or exception | Cases | count decreases by `amount`, `NullPointerException`, `IllegalArgumentException`, `IllegalStateException` |
+| Output | state change or exception | Cases | count decreases by `amount`, `IllegalArgumentException`, `IllegalStateException` |
 
 ### Method: `has(ResourceType type, int amount)` (hand holds 3 `BRICK`)
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `type` | Pointer | `null`, non-null |
 | Input | `amount` | Interval [1, ∞) | 0, 3, 4 |
-| Output | | Boolean / exception | `true`, `false`, `NullPointerException`, `IllegalArgumentException` |
+| Output | | Boolean / exception | `true`, `false`, `IllegalArgumentException` |
 
 ### Method: `removeRandom(Random random)`
 | | Description | Category | Boundary Values |
@@ -77,7 +73,7 @@ public class ResourceHand {
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 1  | New hand, `getCount` called with each of the 5 types | `0` | :white_check_mark: |
-| Test Case 2  | New hand, `getCount(null)` | `NullPointerException` | :white_check_mark: |
+| Test Case 2  | Removed: callers never pass `null` | — | — |
 
 ### Method under test: `getTotal()`
 |              | State of the System | Expected output | Implemented? |
@@ -88,7 +84,7 @@ public class ResourceHand {
 ### Method under test: `add(ResourceType type, int amount)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 5  | New hand, `add(null, 1)` | `NullPointerException` | :white_check_mark: |
+| Test Case 5  | Removed: callers never pass `null` | — | — |
 | Test Case 6  | New hand, `add(BRICK, 0)` | `IllegalArgumentException`, `getCount(BRICK)` stays `0` | :white_check_mark: |
 | Test Case 7  | New hand, `add(BRICK, 1)` | `getCount(BRICK)` is `1` | :white_check_mark: |
 | Test Case 8  | Hand holds 2 `BRICK`, `add(BRICK, 3)` | `getCount(BRICK)` is `5` | :white_check_mark: |
@@ -97,7 +93,7 @@ public class ResourceHand {
 ### Method under test: `remove(ResourceType type, int amount)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 10 | Hand holds 3 `BRICK`, `remove(null, 1)` | `NullPointerException` | :white_check_mark: |
+| Test Case 10 | Removed: callers never pass `null` | — | — |
 | Test Case 11 | Hand holds 3 `BRICK`, `remove(BRICK, 0)` | `IllegalArgumentException`, `getCount(BRICK)` stays `3` | :white_check_mark: |
 | Test Case 12 | Hand holds 3 `BRICK`, `remove(BRICK, 1)` | `getCount(BRICK)` is `2` | :white_check_mark: |
 | Test Case 13 | Hand holds 3 `BRICK`, `remove(BRICK, 3)` | `getCount(BRICK)` is `0` | :white_check_mark: |
@@ -106,7 +102,7 @@ public class ResourceHand {
 ### Method under test: `has(ResourceType type, int amount)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 15 | Hand holds 3 `BRICK`, `has(null, 1)` | `NullPointerException` | :white_check_mark: |
+| Test Case 15 | Removed: callers never pass `null` | — | — |
 | Test Case 16 | Hand holds 3 `BRICK`, `has(BRICK, 0)` | `IllegalArgumentException` | :white_check_mark: |
 | Test Case 17 | Hand holds 3 `BRICK`, `has(BRICK, 3)` | `true` | :white_check_mark: |
 | Test Case 18 | Hand holds 3 `BRICK`, `has(BRICK, 4)` | `false` | :white_check_mark: |

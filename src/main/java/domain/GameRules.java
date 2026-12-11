@@ -1,7 +1,6 @@
 package domain;
 
 import java.util.Map;
-import java.util.Objects;
 
 public class GameRules {
     public static final int MIN_PLAYERS = 3;
@@ -43,14 +42,10 @@ public class GameRules {
     }
 
     static Map<ResourceType, Integer> costOf(PurchaseType type) {
-        Objects.requireNonNull(type);
         return COSTS.get(type);
     }
 
     public boolean canAfford(ResourceHand hand, PurchaseType type) {
-        Objects.requireNonNull(hand);
-        Objects.requireNonNull(type);
-
         for (Map.Entry<ResourceType, Integer> entry
                 : costOf(type).entrySet()) {
 
@@ -63,8 +58,6 @@ public class GameRules {
     }
 
     public void payCost(ResourceHand hand, Bank bank, PurchaseType type) {
-        Objects.requireNonNull(bank);
-
         if (!canAfford(hand, type)) {
             throw new IllegalStateException("Hand cannot afford " + type);
         }
@@ -78,13 +71,11 @@ public class GameRules {
     }
 
     public boolean canMoveRobberTo(Hex target) {
-        Objects.requireNonNull(target);
         return !target.hasRobber();
     }
 
     public boolean canPlayDevelopmentCard(DevelopmentCard card, int currentTurn,
             int cardsPlayedThisTurn) {
-        Objects.requireNonNull(card);
         if (cardsPlayedThisTurn < 0) {
             throw new IllegalArgumentException("cardsPlayedThisTurn must be >= 0");
         }

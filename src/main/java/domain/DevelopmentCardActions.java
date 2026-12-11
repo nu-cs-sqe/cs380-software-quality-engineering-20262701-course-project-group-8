@@ -1,7 +1,6 @@
 package domain;
 
 import java.util.List;
-import java.util.Objects;
 
 public final class DevelopmentCardActions {
     private static final String CANNOT_PLAY_THIS_TURN = "Card cannot be played this turn";
@@ -10,12 +9,11 @@ public final class DevelopmentCardActions {
     private final Bank bank;
 
     public DevelopmentCardActions(GameRules rules, Bank bank) {
-        this.rules = Objects.requireNonNull(rules);
-        this.bank = Objects.requireNonNull(bank);
+        this.rules = rules;
+        this.bank = bank;
     }
 
     public DevelopmentCard buyDevelopmentCard(ResourceHand hand, int currentTurn) {
-        Objects.requireNonNull(hand);
         if (currentTurn < 0) {
             throw new IllegalArgumentException("currentTurn must be >= 0");
         }
@@ -28,11 +26,6 @@ public final class DevelopmentCardActions {
 
     public void playYearOfPlenty(DevelopmentCard card, int currentTurn, ResourceHand hand, 
         ResourceType first, ResourceType second) {
-        Objects.requireNonNull(card);
-        Objects.requireNonNull(hand);
-        Objects.requireNonNull(first);
-        Objects.requireNonNull(second);
-
         if (card.getType() != DevelopmentCardType.YEAR_OF_PLENTY) {
             throw new IllegalArgumentException("Card is not YEAR_OF_PLENTY");
         }
@@ -53,10 +46,6 @@ public final class DevelopmentCardActions {
 
     public int playMonopoly(DevelopmentCard card, int currentTurn, ResourceHand hand, 
         List<ResourceHand> otherHands, ResourceType type) {
-        Objects.requireNonNull(card);
-        Objects.requireNonNull(hand);
-        Objects.requireNonNull(otherHands);
-        Objects.requireNonNull(type);
         if (card.getType() != DevelopmentCardType.MONOPOLY) {
             throw new IllegalArgumentException("Card is not MONOPOLY");
         }
@@ -92,7 +81,6 @@ public final class DevelopmentCardActions {
     }
 
     public int countVictoryPoints(List<DevelopmentCard> cards) {
-        Objects.requireNonNull(cards);
         int points = 0;
         for (DevelopmentCard card : cards) {
             if (card.isVictoryPoint()) {

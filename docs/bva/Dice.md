@@ -10,7 +10,7 @@ public class Dice {
 }
 ```
 
-- `Dice(Random random)` rejects `null` with `Objects.requireNonNull(random)`, which throws `NullPointerException`.
+- `Dice(Random random)` stores `random`. Callers never pass `null`, so it has no null check (Clean Code ch. 7).
 - `roll()` rolls two dice by calling `random.nextInt(6)` twice and returns the sum. Each die value is `nextInt(6) + 1`, so each die is in [1, 6] and the sum is in [2, 12].
 - `rollOneDie()` is private, so it has no separate BVA; covered through `roll()`.
 - In tests, `Random` is replaced by an EasyMock mock. Each test records the values `nextInt(6)` should return, in order, and ends with `verify()`, which checks that `nextInt(6)` was called exactly as expected (no extra calls, no other bound).
@@ -20,8 +20,7 @@ public class Dice {
 ### Method: `Dice(Random random)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `random` | Pointer | `null`, non-null |
-| Output | a new `Dice` object, or an exception | Cases | object created, `NullPointerException` |
+| Output | a new `Dice` object | Cases | object created |
 
 ### Method: `roll()`
 | | Description | Category | Boundary Values |
@@ -34,7 +33,7 @@ public class Dice {
 ### Method under test: `Dice(Random random)`
 |             | State of the System | Expected output | Implemented? |
 |-------------|---------------------|-----------------|--------------|
-| Test Case 1 | `random` is `null` | `NullPointerException` is thrown | :white_check_mark: |
+| Test Case 1 | Removed: callers never pass `null` | — | — |
 | Test Case 2 | `random` is a valid `Random` object | A `Dice` object is created without exception | :white_check_mark: |
 
 ### Method under test: `roll()`

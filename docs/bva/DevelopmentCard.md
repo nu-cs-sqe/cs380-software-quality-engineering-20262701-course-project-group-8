@@ -13,7 +13,7 @@ public class DevelopmentCard {
 }
 ```
 
-- `type` must not be `null` -> `NullPointerException`
+- Callers never pass `null` to `DevelopmentCard`, so it has no null checks (Clean Code ch. 7).
 - `turnPurchased` must be >= 0 -> `IllegalArgumentException`.
 - A card cannot be played on the turn it was purchased, can be played only once, and Victory Point cards are never played.
 - `currentTurn` < `turnPurchased` is invalid -> `IllegalArgumentException`.
@@ -24,9 +24,8 @@ public class DevelopmentCard {
 ### Method: `DevelopmentCard(DevelopmentCardType type, int turnPurchased)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `type` | Pointer | `null`, non-null |
 | Input | `turnPurchased` | Interval [0, ∞) | -1, 0, 1 |
-| Output | new object, or exception | Cases | created, `NullPointerException`, `IllegalArgumentException` |
+| Output | new object, or exception | Cases | created, `IllegalArgumentException` |
 
 ### Method: `getType()`
 | | Description | Category | Boundary Values |
@@ -66,7 +65,7 @@ public class DevelopmentCard {
 ### Method under test: `DevelopmentCard(DevelopmentCardType type, int turnPurchased)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 1  | `type = null`, `turnPurchased = 0` | `NullPointerException` | :white_check_mark: |
+| Test Case 1  | Removed: callers never pass `null` | — | — |
 | Test Case 2  | `type = KNIGHT`, `turnPurchased = -1` | `IllegalArgumentException` | :white_check_mark: |
 | Test Case 3  | `type = KNIGHT`, `turnPurchased = 0` | Object created | :white_check_mark: |
 | Test Case 4  | `type = KNIGHT`, `turnPurchased = 1` | Object created | :white_check_mark: |

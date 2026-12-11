@@ -12,12 +12,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 public class DiceTest {
     
-    //TC 1
-    @Test
-    public void constructor_nullRandom_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> new Dice(null));
-    }
-
     //TC 2
     @Test
     public void constructor_validRandom_createsDice() {

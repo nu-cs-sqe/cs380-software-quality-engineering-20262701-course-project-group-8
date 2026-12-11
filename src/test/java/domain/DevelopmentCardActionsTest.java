@@ -12,22 +12,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 public class DevelopmentCardActionsTest {
-    // TC1
-    @Test
-    public void constructor_nullArgument_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, 
-            () -> new DevelopmentCardActions(null, new Bank()));
-        assertThrows(NullPointerException.class, 
-            () -> new DevelopmentCardActions(new GameRules(), null));
-    }
-
-    // TC2
-    @Test
-    public void buyDevelopmentCard_nullHand_throwsNullPointerException() {
-        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
-        assertThrows(NullPointerException.class, () -> actions.buyDevelopmentCard(null, 0));
-    }
-
     // TC3
     @Test
     public void buyDevelopmentCard_negativeTurn_throwsIllegalArgumentException() {
@@ -136,23 +120,6 @@ public class DevelopmentCardActionsTest {
 
 
 
-    }
-
-    // TC9
-    @Test
-    public void playYearOfPlenty_nullArgument_throwsNullPointerException() {
-        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
-        DevelopmentCard card = new DevelopmentCard(DevelopmentCardType.YEAR_OF_PLENTY, 3);
-        ResourceHand hand = new ResourceHand();
-
-        assertThrows(NullPointerException.class,
-            () -> actions.playYearOfPlenty(null, 4, hand, ResourceType.BRICK, ResourceType.ORE));
-        assertThrows(NullPointerException.class,
-            () -> actions.playYearOfPlenty(card, 4, null, ResourceType.BRICK, ResourceType.ORE));
-        assertThrows(NullPointerException.class,
-            () -> actions.playYearOfPlenty(card, 4, hand, null, ResourceType.ORE));
-        assertThrows(NullPointerException.class,
-            () -> actions.playYearOfPlenty(card, 4, hand, ResourceType.BRICK, null));
     }
 
     // TC10
@@ -269,24 +236,6 @@ public class DevelopmentCardActionsTest {
         assertEquals(Bank.RESOURCE_SUPPLY, bank.getResourceCount(ResourceType.BRICK));
         assertEquals(0, bank.getResourceCount(ResourceType.ORE));
         assertFalse(card.isPlayed());
-    }
-
-    // TC17
-    @Test
-    public void playMonopoly_nullArgument_throwsNullPointerException() {
-        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
-        DevelopmentCard card = new DevelopmentCard(DevelopmentCardType.MONOPOLY, 3);
-        ResourceHand hand = new ResourceHand();
-        List<ResourceHand> otherHands = List.of(new ResourceHand());
-
-        assertThrows(NullPointerException.class,
-            () -> actions.playMonopoly(null, 4, hand, otherHands, ResourceType.WOOL));
-        assertThrows(NullPointerException.class,
-            () -> actions.playMonopoly(card, 4, null, otherHands, ResourceType.WOOL));
-        assertThrows(NullPointerException.class,
-            () -> actions.playMonopoly(card, 4, hand, null, ResourceType.WOOL));
-        assertThrows(NullPointerException.class,
-            () -> actions.playMonopoly(card, 4, hand, otherHands, null));
     }
 
     // TC18
@@ -508,13 +457,6 @@ public class DevelopmentCardActionsTest {
         assertTrue(target.hasRobber());
         assertFalse(desert.hasRobber());
         assertTrue(card.isPlayed());
-    }
-
-    // TC31
-    @Test
-    public void countVictoryPoints_nullCards_throwsNullPointerException() {
-        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
-        assertThrows(NullPointerException.class, () -> actions.countVictoryPoints(null));
     }
 
     // TC32
