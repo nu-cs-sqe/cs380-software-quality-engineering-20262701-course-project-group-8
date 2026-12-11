@@ -6,9 +6,7 @@ public class GameRules {
     public static final int MIN_PLAYERS = 3;
     public static final int MAX_PLAYERS = 4;
     public static final int DISCARD_THRESHOLD = 7;
-    public static final int MAX_DEVELOPMENT_CARDS_PER_TURN = 1;
     public static final int MIN_LONGEST_ROAD = 5;
-    public static final int MIN_LARGEST_ARMY = 3;
     public static final int WINNING_POINTS = 10;
     public static final int ROBBER_ROLL = 7;
     public static final int MAX_ROADS = 15;
@@ -75,44 +73,10 @@ public class GameRules {
         }
     }
 
-    public boolean canMoveRobberTo(Hex target) {
-        return !target.hasRobber();
-    }
-
-    public boolean canPlayDevelopmentCard(DevelopmentCard card, int currentTurn,
-            int cardsPlayedThisTurn) {
-        if (cardsPlayedThisTurn < 0) {
-            throw new IllegalArgumentException("Error: cardsPlayedThisTurn must be >= 0");
-        }
-        return cardsPlayedThisTurn < MAX_DEVELOPMENT_CARDS_PER_TURN
-                && card.canBePlayed(currentTurn);
-    }
-
     public boolean roadWins(int length) {
         if (length < 0) {
             throw new IllegalArgumentException("Error: road length must be >= 0");
         }
         return length >= MIN_LONGEST_ROAD;
-    }
-
-    public boolean qualifiesForLongestRoad(int roadLength, int holderRoadLength) {
-        if (roadLength < 0 || holderRoadLength < 0) {
-            throw new IllegalArgumentException("Error: road lengths must be >= 0");
-        }
-        return roadLength >= MIN_LONGEST_ROAD && roadLength > holderRoadLength;
-    }
-
-    public boolean qualifiesForLargestArmy(int knightCount, int holderKnightCount) {
-        if (knightCount < 0 || holderKnightCount < 0) {
-            throw new IllegalArgumentException("Error: knight counts must be >= 0");
-        }
-        return knightCount >= MIN_LARGEST_ARMY && knightCount > holderKnightCount;
-    }
-
-    public boolean isWinner(int victoryPoints) {
-        if (victoryPoints < 0) {
-            throw new IllegalArgumentException("Error: victoryPoints must be >= 0");
-        }
-        return victoryPoints >= WINNING_POINTS;
     }
 }
