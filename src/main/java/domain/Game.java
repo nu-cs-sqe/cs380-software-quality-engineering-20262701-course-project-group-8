@@ -17,6 +17,7 @@ public final class Game {
     private final TradeActions tradeActions;
     private final ResourceProduction production;
     private final SetupRounds setup;
+    private final DevelopmentCardActions developmentCardActions;
 
     public Game(List<Player> players) {
         this(players, new Random());
@@ -36,6 +37,7 @@ public final class Game {
         this.tradeActions = new TradeActions(this.players);
         this.production = new ResourceProduction(board, bank, this.players);
         this.setup = new SetupRounds(this.players);
+        this.developmentCardActions = new DevelopmentCardActions(new GameRules(), bank);
     }
 
     private static void validatePlayerCount(List<Player> players) {
@@ -405,16 +407,8 @@ public final class Game {
 
     public DevelopmentCard buyDevelopmentCard() {
         validatePlayingPhase();
-
-        if (bank.getDevelopmentCardCount() == 0) {
-            throw new IllegalStateException("Error: No development cards left");
-        }
-
-        Player player = getCurrentPlayer();
-        payForPurchase(player, PurchaseType.DEVELOPMENT_CARD);
-        DevelopmentCard card = bank.drawDevelopmentCard(turnNumber);
-        player.addDevelopmentCard(card);
-        return card;
+        return getCurrentPlayer().purchaseDevelopmentCard(
+            developmentCardActions, turnNumber);
     }
 
     private void payForPurchase(Player player, PurchaseType type) {

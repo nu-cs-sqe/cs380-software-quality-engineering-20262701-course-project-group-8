@@ -92,6 +92,12 @@ public class Player {
         developmentCards.add(card);
     }
 
+    DevelopmentCard purchaseDevelopmentCard(DevelopmentCardActions actions, int turn) {
+        DevelopmentCard card = actions.buyDevelopmentCard(resourceHand, turn);
+        addDevelopmentCard(card);
+        return card;
+    }
+
     public int getDevelopmentCardCount() {
         return developmentCards.size();
     }

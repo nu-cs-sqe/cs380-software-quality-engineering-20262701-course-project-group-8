@@ -138,6 +138,27 @@ public class DevelopmentCardActionsTest {
 
     }
 
+    // TC38
+    @Test
+    public void buyDevelopmentCard_bankAlreadyFull_throwsIllegalStateException() {
+        Bank bank = new Bank();
+        ResourceHand hand = new ResourceHand();
+        hand.add(ResourceType.ORE, 1);
+        hand.add(ResourceType.GRAIN, 1);
+        hand.add(ResourceType.WOOL, 1);
+        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), bank);
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+            () -> actions.buyDevelopmentCard(hand, 0));
+
+        assertEquals("Error: Bank cannot receive payment", exception.getMessage());
+        assertEquals(1, hand.getCount(ResourceType.ORE));
+        assertEquals(1, hand.getCount(ResourceType.GRAIN));
+        assertEquals(1, hand.getCount(ResourceType.WOOL));
+        assertEquals(Bank.RESOURCE_SUPPLY, bank.getResourceCount(ResourceType.ORE));
+        assertEquals(Bank.DEVELOPMENT_CARD_SUPPLY, bank.getDevelopmentCardCount());
+    }
+
     // TC9
     @Test
     public void playYearOfPlenty_nullArgument_throwsNullPointerException() {

@@ -100,7 +100,7 @@ public class DevelopmentCardActions {
 | Test Case 6  | Hand has 2 ORE, 2 GRAIN, 2 WOOL, `currentTurn = 0` | Hand left with 1 ORE, 1 GRAIN, 1 WOOL | :white_check_mark: |
 | Test Case 7  | Deck has 1 card, hand has 1 ORE, 1 GRAIN, 1 WOOL | Returns a card, deck 0 | :white_check_mark: |
 | Test Case 8  | Deck empty, hand has 1 ORE, 1 GRAIN, 1 WOOL | `IllegalStateException` with `Error: No development cards left`, hand unchanged | :white_check_mark: |
-| Test Case 38 | Bank already holds 19 ORE. Hand has 1 ORE, 1 GRAIN, and 1 WOOL that were not taken from the bank. `currentTurn = 0` | `IllegalStateException` with `Error: Bank cannot receive payment`. Hand and deck unchanged | :x: |
+| Test Case 38 | Bank already holds 19 ORE. Hand has 1 ORE, 1 GRAIN, and 1 WOOL that were not taken from the bank. `currentTurn = 0` | `IllegalStateException` with `Error: Bank cannot receive payment`. Hand and deck unchanged | :white_check_mark: |
 
 ### Method under test: `playYearOfPlenty(DevelopmentCard card, int currentTurn, ResourceHand hand, ResourceType first, ResourceType second)` (card bought on turn 3, `currentTurn = 4`, full Bank, empty hand unless stated)
 |              | State of the System | Expected output | Implemented? |
