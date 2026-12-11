@@ -2,6 +2,8 @@ package domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -159,6 +161,49 @@ public class CatanIntegrationTest {
         assertEquals(GamePhase.PLAYING, game.getPhase());
     }
 
+    // TC6, F6
+    @Test
+    public void f6_playsBoughtCardsOnALaterTurnAndKeepsTheVictoryPoint() {
+        Player[] players = table(3);
+        Game game = new Game(Arrays.asList(players), new Random(1));
+        game.startGame();
+        placeSetup(game, players);
+        game.completeSetup();
+        Player buyer = game.getCurrentPlayer();
+        holdBrick(game, players, buyer);
+        DevelopmentCard[] cards = buyFourKinds(game, buyer);
+        GameRules rules = new GameRules();
+        DevelopmentCardActions actions = new DevelopmentCardActions(rules, game.getBank());
+        Hex open = hexWithoutRobber(game.getBoard());
+
+        assertEquals(0, game.getTurnNumber());
+        assertUnplayable(actions, game.getBoard(), buyer, cards, open);
+
+        nextTurnFor(game, buyer);
+        assertTrue(rules.canPlayDevelopmentCard(cards[1], game.getTurnNumber(), 0));
+        playPlentyWhenBankHasTwo(actions, game, buyer, cards[1]);
+        assertFalse(rules.canPlayDevelopmentCard(cards[2], game.getTurnNumber(), 1));
+        assertFalse(cards[2].isPlayed());
+        assertTrue(othersHoldBrick(players, buyer));
+
+        nextTurnFor(game, buyer);
+        takeEveryBrick(actions, game, players, buyer, cards[2]);
+
+        nextTurnFor(game, buyer);
+        int[] beforeKnight = resourceTotals(players);
+        actions.playKnight(cards[0], game.getTurnNumber(), game.getBoard(), open);
+        assertTrue(cards[0].isPlayed());
+        assertTrue(open.hasRobber());
+        assertEquals(beforeKnight[0], totalResources(players[0]));
+        assertEquals(beforeKnight[1], totalResources(players[1]));
+        assertEquals(beforeKnight[2], totalResources(players[2]));
+
+        assertFalse(rules.canPlayDevelopmentCard(cards[3], game.getTurnNumber(), 0));
+        assertThrows(IllegalStateException.class, () -> cards[3].play(game.getTurnNumber()));
+        assertFalse(cards[3].isPlayed());
+        assertTrue(buyer.getDevelopmentCards().contains(cards[3]));
+    }
+
     private static void supply(Game game, Player player, ResourceType type, int amount) {
         game.getBank().giveResource(type, amount);
         player.addResource(type, amount);
@@ -181,7 +226,7 @@ public class CatanIntegrationTest {
                 }
             }
         }
-        throw new AssertionError("No road reaches a settlement spot");
+        throw new IllegalStateException("No road reaches a settlement spot");
     }
 
     private static Vertex settlementEnd(Edge road, Game game) {
@@ -190,7 +235,7 @@ public class CatanIntegrationTest {
                 return end;
             }
         }
-        throw new AssertionError("Road has no settlement spot");
+        throw new IllegalStateException("Road has no settlement spot");
     }
 
     private static boolean openForSettlement(Game game, Vertex vertex) {
@@ -212,6 +257,170 @@ public class CatanIntegrationTest {
     private static boolean holdsBuilding(Player player, Vertex vertex) {
         return player.getSettlementLocations().contains(vertex)
             || player.getCityLocations().contains(vertex);
+    }
+
+    private static void holdBrick(Game game, Player[] players, Player buyer) {
+        for (Player player : players) {
+            if (player != buyer) {
+                supply(game, player, ResourceType.BRICK, 1);
+            }
+        }
+    }
+
+    private static DevelopmentCard[] buyFourKinds(Game game, Player buyer) {
+        DevelopmentCard knight = null;
+        DevelopmentCard plenty = null;
+        DevelopmentCard monopoly = null;
+        DevelopmentCard victory = null;
+        while (stillMissing(knight, plenty, monopoly, victory)) {
+            supply(game, buyer, ResourceType.ORE, 1);
+            supply(game, buyer, ResourceType.WOOL, 1);
+            supply(game, buyer, ResourceType.GRAIN, 1);
+            DevelopmentCard card = game.buyDevelopmentCard();
+            knight = keep(knight, card, DevelopmentCardType.KNIGHT);
+            plenty = keep(plenty, card, DevelopmentCardType.YEAR_OF_PLENTY);
+            monopoly = keep(monopoly, card, DevelopmentCardType.MONOPOLY);
+            victory = keep(victory, card, DevelopmentCardType.VICTORY_POINT);
+        }
+        return new DevelopmentCard[] { knight, plenty, monopoly, victory };
+    }
+
+    private static boolean stillMissing(DevelopmentCard knight, DevelopmentCard plenty,
+            DevelopmentCard monopoly, DevelopmentCard victory) {
+        return knight == null || plenty == null || monopoly == null || victory == null;
+    }
+
+    private static DevelopmentCard keep(DevelopmentCard kept, DevelopmentCard card,
+            DevelopmentCardType type) {
+        if (kept == null && card.getType() == type) {
+            return card;
+        }
+        return kept;
+    }
+
+    private static void assertUnplayable(DevelopmentCardActions actions, Board board,
+            Player buyer, DevelopmentCard[] cards, Hex open) {
+        ResourceHand hand = handOf(buyer);
+        for (DevelopmentCard card : cards) {
+            assertFalse(card.canBePlayed(0));
+        }
+        assertThrows(IllegalStateException.class,
+            () -> actions.playKnight(cards[0], 0, board, open));
+        assertThrows(IllegalStateException.class,
+            () -> actions.playYearOfPlenty(
+                cards[1], 0, hand, ResourceType.LUMBER, ResourceType.LUMBER));
+        assertThrows(IllegalStateException.class,
+            () -> actions.playMonopoly(cards[2], 0, hand, List.of(), ResourceType.BRICK));
+        assertThrows(IllegalStateException.class, () -> cards[3].play(0));
+        assertFalse(open.hasRobber());
+        for (DevelopmentCard card : cards) {
+            assertFalse(card.isPlayed());
+        }
+    }
+
+    private static void playPlentyWhenBankHasTwo(DevelopmentCardActions actions, Game game,
+            Player buyer, DevelopmentCard card) {
+        leaveBank(game, ResourceType.LUMBER, 1);
+        int before = buyer.getResourceCount(ResourceType.LUMBER);
+        int turn = game.getTurnNumber();
+        assertThrows(IllegalStateException.class,
+            () -> actions.playYearOfPlenty(
+                card, turn, handOf(buyer), ResourceType.LUMBER, ResourceType.LUMBER));
+        assertFalse(card.isPlayed());
+        assertEquals(before, buyer.getResourceCount(ResourceType.LUMBER));
+        game.getBank().receiveResource(ResourceType.LUMBER, 1);
+        actions.playYearOfPlenty(
+            card, turn, handOf(buyer), ResourceType.LUMBER, ResourceType.LUMBER);
+        assertTrue(card.isPlayed());
+        assertEquals(before + 2, buyer.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, game.getBank().getResourceCount(ResourceType.LUMBER));
+    }
+
+    private static void leaveBank(Game game, ResourceType type, int amount) {
+        int extra = game.getBank().getResourceCount(type) - amount;
+        if (extra > 0) {
+            game.getBank().giveResource(type, extra);
+        }
+    }
+
+    private static void nextTurnFor(Game game, Player player) {
+        game.advanceTurn();
+        int guard = 0;
+        while (game.getCurrentPlayer() != player) {
+            game.advanceTurn();
+            guard++;
+            if (guard > 4) {
+                throw new IllegalStateException("Current player did not return");
+            }
+        }
+    }
+
+    private static boolean othersHoldBrick(Player[] players, Player buyer) {
+        for (Player player : players) {
+            if (player != buyer && player.getResourceCount(ResourceType.BRICK) < 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void takeEveryBrick(DevelopmentCardActions actions, Game game,
+            Player[] players, Player buyer, DevelopmentCard monopoly) {
+        int expected = 0;
+        for (Player player : players) {
+            if (player != buyer) {
+                expected += player.getResourceCount(ResourceType.BRICK);
+            }
+        }
+        int before = buyer.getResourceCount(ResourceType.BRICK);
+        assertTrue(expected > 0);
+        assertEquals(expected, actions.playMonopoly(
+            monopoly, game.getTurnNumber(), handOf(buyer), otherHands(players, buyer),
+            ResourceType.BRICK));
+        assertEquals(before + expected, buyer.getResourceCount(ResourceType.BRICK));
+        for (Player player : players) {
+            if (player != buyer) {
+                assertEquals(0, player.getResourceCount(ResourceType.BRICK));
+            }
+        }
+        assertTrue(monopoly.isPlayed());
+    }
+
+    private static List<ResourceHand> otherHands(Player[] players, Player buyer) {
+        List<ResourceHand> hands = new ArrayList<>();
+        for (Player player : players) {
+            if (player != buyer) {
+                hands.add(handOf(player));
+            }
+        }
+        return hands;
+    }
+
+    private static ResourceHand handOf(Player player) {
+        try {
+            Field field = Player.class.getDeclaredField("resourceHand");
+            field.setAccessible(true);
+            return (ResourceHand) field.get(player);
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException("Unable to read hand", ex);
+        }
+    }
+
+    private static int[] resourceTotals(Player[] players) {
+        int[] totals = new int[players.length];
+        for (int i = 0; i < players.length; i++) {
+            totals[i] = totalResources(players[i]);
+        }
+        return totals;
+    }
+
+    private static Hex hexWithoutRobber(Board board) {
+        for (Hex hex : board.getHexes()) {
+            if (!hex.hasRobber()) {
+                return hex;
+            }
+        }
+        throw new IllegalStateException("No open hex");
     }
 
     private static void payOnlySettledPlayer(Game game, Player[] players,
@@ -250,7 +459,7 @@ public class CatanIntegrationTest {
                 return hex;
             }
         }
-        throw new AssertionError("Missing number token");
+        throw new IllegalStateException("Missing number token");
     }
 
     private static Player[] table(int count) {
@@ -297,7 +506,7 @@ public class CatanIntegrationTest {
                 return i;
             }
         }
-        throw new AssertionError("Player missing");
+        throw new IllegalStateException("Player missing");
     }
 
     private static int produced(Game game, Vertex site) {

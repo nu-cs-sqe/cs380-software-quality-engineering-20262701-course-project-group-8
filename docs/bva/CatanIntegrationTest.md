@@ -137,7 +137,7 @@ The only win is a continuous road of at least 5, measured by `Game.longestRoadLe
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 6 | The bank sells cards on turn 0 until the buyer holds a Knight, a Year of Plenty, a Monopoly, and a Victory Point card. Other resource hands hold brick | Nothing can be played on turn 0. On a later turn the first card is allowed, and `GameRules.canPlayDevelopmentCard` rejects a second card. Year of Plenty fails when the bank has one of the resource and succeeds when it has two. Monopoly takes every brick from the other hands. The Knight moves the robber and does not steal. The Victory Point card stays unplayed | :x: |
+| Test Case 6 | The bank sells cards on turn 0 until the buyer holds a Knight, a Year of Plenty, a Monopoly, and a Victory Point card. Other resource hands hold brick | Nothing can be played on turn 0. On a later turn the first card is allowed, and `GameRules.canPlayDevelopmentCard` rejects a second card. Year of Plenty fails when the bank has one of the resource and succeeds when it has two. Monopoly takes every brick from the other hands. The Knight moves the robber and does not steal. The Victory Point card stays unplayed | :white_check_mark: |
 
 ### Feature under test: F7
 
