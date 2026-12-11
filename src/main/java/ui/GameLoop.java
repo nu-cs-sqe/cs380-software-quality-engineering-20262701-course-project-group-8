@@ -286,7 +286,7 @@ public final class GameLoop {
         try {
             game.buyDevelopmentCard();
         } catch (IllegalStateException e) {
-            out.println(messages.get(CANNOT_BUILD));
+            out.println(messages.get("card.failed"));
             return;
         }
         out.println(messages.get("turn.boughtCard"));

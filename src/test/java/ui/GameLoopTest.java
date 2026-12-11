@@ -1204,7 +1204,8 @@ public class GameLoopTest {
         boolean keepPlaying = loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertTrue(output.contains("That build is not allowed."));
+        assertTrue(output.contains("You cannot buy a development card."));
+        assertFalse(output.contains("That build is not allowed."));
         assertTrue(a.getDevelopmentCards().isEmpty());
         assertTrue(keepPlaying);
         assertEquals(b, game.getCurrentPlayer());

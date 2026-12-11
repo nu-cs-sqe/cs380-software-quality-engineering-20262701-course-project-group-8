@@ -507,7 +507,7 @@ The game is built with `keepOrderRandom()`, so the top development card is `MONO
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 83 | `A` has 1 ore, 1 grain, and 1 wool. Input is `8`, then `1` | `turn.boughtCard` and `turn.status` are printed without revealing the purchased card type. `A` owns 1 development card and has 0 ore, grain, and wool. The turn advances to `B` | :white_check_mark: |
-| Test Case 84 | `A` has no cards. Input is `8`, then `1` | `card.failed` ("You cannot buy a development card.") is printed and `turn.cannot` is not. `A` owns no development cards. The turn advances to `B` | :x: |
+| Test Case 84 | `A` has no cards. Input is `8`, then `1` | `card.failed` ("You cannot buy a development card.") is printed and `turn.cannot` is not. `A` owns no development cards. The turn advances to `B` | :white_check_mark: |
 
 ### Method under test: `printVertices(Game game, Messages messages, List<Vertex> sites)`
 |              | State of the System | Expected output | Implemented? |
