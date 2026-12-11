@@ -92,6 +92,15 @@ public class RoadNetworkTest {
         assertEquals(4, network.longestLength());
     }
 
+    // TC10
+    @Test
+    public void longestLength_blockedAfterSecondRoad_returnsLongerSide() {
+        RoadNetwork network = new RoadNetwork(chain(0, 1, 2, 3, 4, 5),
+            vertex -> vertex.equals(vertex(2)));
+
+        assertEquals(3, network.longestLength());
+    }
+
     private static List<Edge> chain(int... vertices) {
         List<Edge> roads = new ArrayList<>();
         for (int i = 1; i < vertices.length; i++) {
