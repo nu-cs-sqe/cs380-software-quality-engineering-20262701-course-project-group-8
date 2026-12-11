@@ -1,5 +1,6 @@
 package domain;
 
+import java.lang.reflect.Constructor;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -8,6 +9,10 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import static org.easymock.EasyMock.expect;
+import static org.easymock.EasyMock.mock;
+import static org.easymock.EasyMock.replay;
+import static org.easymock.EasyMock.verify;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class HarborGeneratorTest {
@@ -118,5 +123,29 @@ public class HarborGeneratorTest {
         assertEquals(1, Collections.frequency(types, HarborType.ORE));
         assertEquals(1, Collections.frequency(types, HarborType.GRAIN));
         assertEquals(1, Collections.frequency(types, HarborType.WOOL));
+    }
+
+    @Test
+    public void generate_noCoastalEdges_throwsIllegalStateException() {
+        Board board = mock(Board.class);
+        expect(board.getEdges()).andReturn(List.of());
+        replay(board);
+
+        IllegalStateException exception = assertThrows(
+            IllegalStateException.class,
+            () -> HarborGenerator.generate(board));
+
+        assertEquals(
+            "Error: Insufficient coastal edges for harbors",
+            exception.getMessage());
+        verify(board);
+    }
+
+    @Test
+    public void constructor_isCallable() throws Exception {
+        Constructor<HarborGenerator> constructor =
+            HarborGenerator.class.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        constructor.newInstance();
     }
 }
