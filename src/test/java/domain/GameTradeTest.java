@@ -312,4 +312,14 @@ public class GameTradeTest {
 
         assertEquals(3, game.getBankTradeRate(alice, ResourceType.LUMBER));
     }
+
+    // TC158
+    @Test
+    public void getBankTradeRate_matchingHarbor_returnsTwo() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Game game = playingTradeGame(alice);
+        settleOnHarbor(game, alice, HarborType.LUMBER);
+
+        assertEquals(2, game.getBankTradeRate(alice, ResourceType.LUMBER));
+    }
 }
