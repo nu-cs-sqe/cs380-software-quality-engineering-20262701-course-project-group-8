@@ -17,6 +17,14 @@ public class RoadNetworkTest {
         assertEquals(0, network.longestLength());
     }
 
+    // TC2
+    @Test
+    public void longestLength_oneRoad_returnsOne() {
+        RoadNetwork network = new RoadNetwork(chain(0, 1));
+
+        assertEquals(1, network.longestLength());
+    }
+
     private static List<Edge> chain(int... vertices) {
         List<Edge> roads = new ArrayList<>();
         for (int i = 1; i < vertices.length; i++) {

@@ -11,6 +11,6 @@ final class RoadNetwork {
     }
 
     int longestLength() {
-        return 0;
+        return roads.size();
     }
 }
