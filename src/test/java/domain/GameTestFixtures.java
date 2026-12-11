@@ -4,7 +4,6 @@ import static org.easymock.EasyMock.anyObject;
 import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.getCurrentArgument;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,18 +17,7 @@ public final class GameTestFixtures {
                 "Test game must be in SETUP");
         }
 
-        try {
-            Field setupField = Game.class.getDeclaredField("setup");
-            setupField.setAccessible(true);
-            Object setup = setupField.get(game);
-            Field roundField = SetupRounds.class.getDeclaredField("round");
-            roundField.setAccessible(true);
-            roundField.setInt(setup, 2);
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError(
-                "Unable to initialize test game", e);
-        }
-
+        game.skipSetupPlacements();
         game.completeSetup();
     }
 
