@@ -116,7 +116,7 @@ The only win is a continuous road of at least 5, measured by `Game.longestRoadLe
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 5 | A hand cannot afford a road, a settlement, or a city. The bank then supplies each cost | Each purchase is rejected until the cost is covered, then the road, settlement, and city are placed. The road touches the settlement | :x: |
+| Test Case 5 | A hand cannot afford a road, a settlement, or a city. The bank then supplies each cost | Each purchase is rejected until the cost is covered, then the road, settlement, and city are placed. The road touches the settlement. The player finishes with 2 settlements and 1 city | :white_check_mark: |
 
 ### Feature under test: F6
 

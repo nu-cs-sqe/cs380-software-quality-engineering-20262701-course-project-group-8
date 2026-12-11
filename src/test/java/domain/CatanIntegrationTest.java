@@ -117,6 +117,100 @@ public class CatanIntegrationTest {
         assertOthersUnpaid(players, settled);
     }
 
+    // TC5, F5
+    @Test
+    public void f5_rejectsPurchasesUntilTheBankSuppliesEachCost() {
+        Player[] players = table(3);
+        Game game = new Game(Arrays.asList(players), new Random(1));
+        game.startGame();
+        placeSetup(game, players);
+        game.completeSetup();
+        Player builder = game.getCurrentPlayer();
+        emptyHand(builder);
+        Edge road = roadToSettlementSpot(game);
+        Vertex spot = settlementEnd(road, game);
+
+        assertThrows(IllegalStateException.class, () -> game.buildRoad(road));
+        assertEquals(2, builder.getRoadCount());
+        supply(game, builder, ResourceType.BRICK, 1);
+        supply(game, builder, ResourceType.LUMBER, 1);
+        game.buildRoad(road);
+        assertEquals(3, builder.getRoadCount());
+
+        assertThrows(IllegalStateException.class, () -> game.buildSettlement(spot));
+        assertEquals(2, builder.getSettlementCount());
+        supply(game, builder, ResourceType.BRICK, 1);
+        supply(game, builder, ResourceType.LUMBER, 1);
+        supply(game, builder, ResourceType.WOOL, 1);
+        supply(game, builder, ResourceType.GRAIN, 1);
+        game.buildSettlement(spot);
+        assertEquals(3, builder.getSettlementCount());
+        assertTrue(road.getEndpoints().contains(spot));
+
+        assertThrows(IllegalStateException.class, () -> game.buildCity(spot));
+        assertEquals(0, builder.getCityCount());
+        supply(game, builder, ResourceType.ORE, 3);
+        supply(game, builder, ResourceType.GRAIN, 2);
+        game.buildCity(spot);
+        assertEquals(1, builder.getCityCount());
+        assertEquals(2, builder.getSettlementCount());
+    }
+
+    private static void supply(Game game, Player player, ResourceType type, int amount) {
+        game.getBank().giveResource(type, amount);
+        player.addResource(type, amount);
+    }
+
+    private static void emptyHand(Player player) {
+        for (ResourceType type : ResourceType.values()) {
+            int count = player.getResourceCount(type);
+            if (count > 0) {
+                player.removeResource(type, count);
+            }
+        }
+    }
+
+    private static Edge roadToSettlementSpot(Game game) {
+        for (Edge edge : game.legalRoads()) {
+            for (Vertex end : edge.getEndpoints()) {
+                if (openForSettlement(game, end)) {
+                    return edge;
+                }
+            }
+        }
+        throw new AssertionError("No road reaches a settlement spot");
+    }
+
+    private static Vertex settlementEnd(Edge road, Game game) {
+        for (Vertex end : road.getEndpoints()) {
+            if (openForSettlement(game, end)) {
+                return end;
+            }
+        }
+        throw new AssertionError("Road has no settlement spot");
+    }
+
+    private static boolean openForSettlement(Game game, Vertex vertex) {
+        for (Player player : game.getPlayers()) {
+            if (holdsBuilding(player, vertex)) {
+                return false;
+            }
+        }
+        for (Vertex neighbor : game.getBoard().getAdjacentVertices(vertex)) {
+            for (Player player : game.getPlayers()) {
+                if (holdsBuilding(player, neighbor)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean holdsBuilding(Player player, Vertex vertex) {
+        return player.getSettlementLocations().contains(vertex)
+            || player.getCityLocations().contains(vertex);
+    }
+
     private static void payOnlySettledPlayer(Game game, Player[] players,
             Player settled, int roll) {
         ResourceType resource = hexNumbered(game.getBoard(), roll)
