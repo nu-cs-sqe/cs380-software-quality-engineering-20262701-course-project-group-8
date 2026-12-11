@@ -44,6 +44,14 @@ public class SetupRoundsTest {
         assertEquals(cara, rounds.currentPlayer());
     }
 
+    // TC4
+    @Test
+    public void currentPlayer_fourPlacements_returnsSecondPlayer() {
+        place(rounds, 4);
+
+        assertEquals(bob, rounds.currentPlayer());
+    }
+
     private static void place(SetupRounds rounds, int placements) {
         for (int i = 0; i < placements; i++) {
             rounds.settlementPlaced(vertex(i));
