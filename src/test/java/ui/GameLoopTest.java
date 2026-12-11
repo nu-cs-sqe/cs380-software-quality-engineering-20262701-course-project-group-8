@@ -964,6 +964,21 @@ public class GameLoopTest {
         assertTrue(output.contains(list));
     }
 
+    // TC132
+    @Test
+    public void playTurn_bankTradeInJapanese_listsJapaneseResourceNames() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("7\n2\n4\n1\n");
+
+        loop.playTurn(game, japanese());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String list = String.join(System.lineSeparator(),
+            "1. レンガ", "2. 木材", "3. 鉱石", "4. 穀物", "5. 羊毛");
+        assertTrue(output.contains(list));
+    }
+
     // TC71
     @Test
     public void playTurn_invalidAmountThenTwo_printsInvalidThreeTimesAndGivesTwoWool() {
