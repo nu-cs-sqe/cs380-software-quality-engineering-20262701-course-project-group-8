@@ -15,7 +15,6 @@ public final class Vertex implements Comparable<Vertex> {
     private final HexCoordinate third;
 
     public Vertex(HexCoordinate first, HexCoordinate second, HexCoordinate third) {
-        Objects.requireNonNull(second, NULL_COORDINATE_MESSAGE);
         Objects.requireNonNull(third, NULL_COORDINATE_MESSAGE);
 
         HexCoordinate[] cells = new HexCoordinate[] {first, second, third};

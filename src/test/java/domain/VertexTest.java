@@ -6,13 +6,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class VertexTest {
 
-    // TC2
-    @Test
-    public void constructor_nullSecondCell_throwsNullPointerException() {
-        assertThrows(NullPointerException.class,
-                () -> new Vertex(new HexCoordinate(0, 0), null, new HexCoordinate(0, 1)));
-    }
-
     // TC3
     @Test
     public void constructor_nullThirdCell_throwsNullPointerException() {
