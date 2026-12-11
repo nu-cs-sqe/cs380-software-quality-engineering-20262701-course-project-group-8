@@ -357,7 +357,7 @@ public final class Game {
 
 ### Method under test: setup placement
 
-Covered by `GameTest` and `GameSetupTest`; fixtures use seeded boards or mocked boards depending on the test. Tests unrelated to setup may initialize the playing phase using the test-only `GameTestFixtures.completeSetupForTest()` helper.
+Covered by `GameTest` and `GameSetupTest`; fixtures use seeded boards or mocked boards depending on the test. Tests unrelated to setup may initialize the playing phase using the test-only `GameTestFixtures.completeSetupForTest()` helper. That helper calls package-private `Game.skipSetupPlacements()`, which records the remaining setup turns without placing pieces, and then calls `completeSetup()`.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
