@@ -477,4 +477,28 @@ public class GameRulesTest {
         GameRules rules = new GameRules();
         assertTrue(rules.roadWins(5));
     }
+
+    @Test
+    public void roadWins_zero_returnsFalse() {
+        GameRules rules = new GameRules();
+        assertFalse(rules.roadWins(0));
+    }
+
+    @Test
+    public void qualifiesForLongestRoad_zeroLength_returnsFalse() {
+        GameRules rules = new GameRules();
+        assertFalse(rules.qualifiesForLongestRoad(0, 0));
+    }
+
+    @Test
+    public void qualifiesForLargestArmy_zeroKnights_returnsFalse() {
+        GameRules rules = new GameRules();
+        assertFalse(rules.qualifiesForLargestArmy(0, 0));
+    }
+
+    @Test
+    public void isWinner_zeroVictoryPoints_returnsFalse() {
+        GameRules rules = new GameRules();
+        assertFalse(rules.isWinner(0));
+    }
 }
