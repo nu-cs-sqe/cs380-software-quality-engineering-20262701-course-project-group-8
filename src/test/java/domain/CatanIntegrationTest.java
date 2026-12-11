@@ -154,6 +154,9 @@ public class CatanIntegrationTest {
         game.buildCity(spot);
         assertEquals(1, builder.getCityCount());
         assertEquals(2, builder.getSettlementCount());
+        assertTrue(builder.getCityLocations().contains(spot));
+        assertFalse(builder.getSettlementLocations().contains(spot));
+        assertEquals(GamePhase.PLAYING, game.getPhase());
     }
 
     private static void supply(Game game, Player player, ResourceType type, int amount) {
