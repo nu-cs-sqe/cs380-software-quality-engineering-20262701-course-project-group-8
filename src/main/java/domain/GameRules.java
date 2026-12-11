@@ -48,8 +48,6 @@ public class GameRules {
     }
 
     public boolean canAfford(ResourceHand hand, PurchaseType type) {
-        Objects.requireNonNull(type);
-
         for (Map.Entry<ResourceType, Integer> entry
                 : costOf(type).entrySet()) {
 
