@@ -31,7 +31,7 @@ public final class Edge {
     }
 
     public boolean touches(Vertex vertex) {
-        return first.equals(vertex);
+        return first.equals(vertex) || second.equals(vertex);
     }
 
     @Override
