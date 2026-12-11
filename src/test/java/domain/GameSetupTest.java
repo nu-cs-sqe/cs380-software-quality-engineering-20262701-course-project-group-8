@@ -68,6 +68,15 @@ public class GameSetupTest {
 
         Game game = startedGame(players, board, bank);
 
+        assertTrue(game.legalSetupRoads().isEmpty());
+
+        IllegalArgumentException offBoard = assertThrows(
+            IllegalArgumentException.class,
+            () -> game.placeSettlement(vertex(99)));
+        assertEquals(
+            "Error: Vertex does not belong to this board",
+            offBoard.getMessage());
+
         for (int i = 0; i < 6; i++) {
             game.placeSettlement(sites.get(i));
             game.placeRoad(roads.get(i));
@@ -76,6 +85,8 @@ public class GameSetupTest {
         assertTrue(game.isSetupFinished());
 
         game.completeSetup();
+
+        assertFalse(game.isSetupFinished());
 
         assertEquals(GamePhase.PLAYING, game.getPhase());
         assertSame(alice, game.getCurrentPlayer());
