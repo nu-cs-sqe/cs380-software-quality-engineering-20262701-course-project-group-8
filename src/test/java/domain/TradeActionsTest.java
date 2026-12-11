@@ -956,4 +956,29 @@ public class TradeActionsTest {
 
         verify(alice, bank);
     }
+
+    // TC25
+    @Test
+    public void trade_outsiderReceiver_throwsWithReceiverMessage() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.WHITE);
+        Player dan = new Player("Dan", PlayerColor.ORANGE);
+        alice.addResource(ResourceType.WOOL, 2);
+        dan.addResource(ResourceType.BRICK, 1);
+
+        TradeActions tradeActions = new TradeActions(
+            List.of(alice, bob, cara));
+
+        IllegalArgumentException exception = assertThrows(
+            IllegalArgumentException.class,
+            () -> tradeActions.trade(
+                alice, ResourceType.WOOL, 2,
+                dan, ResourceType.BRICK, 1));
+
+        assertEquals("Error: Receiver must be a player in this game",
+            exception.getMessage());
+        assertEquals(2, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, dan.getResourceCount(ResourceType.BRICK));
+    }
 }
