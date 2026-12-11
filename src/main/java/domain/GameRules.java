@@ -60,8 +60,6 @@ public class GameRules {
     }
 
     public void payCost(ResourceHand hand, Bank bank, PurchaseType type) {
-        Objects.requireNonNull(bank);
-
         if (!canAfford(hand, type)) {
             throw new IllegalStateException("Hand cannot afford " + type);
         }

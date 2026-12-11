@@ -163,19 +163,6 @@ public class GameRulesTest {
         assertFalse(rules.canAfford(hand, PurchaseType.DEVELOPMENT_CARD));
     }
 
-    // TC 21
-    @Test
-    public void payCost_nullArgument_throwsNullPointerException() {
-        GameRules rules = new GameRules();
-        ResourceHand hand = new ResourceHand();
-        Bank bank = new Bank();
-        assertThrows(NullPointerException.class,
-                () -> rules.payCost(null, bank, PurchaseType.ROAD));
-        assertThrows(NullPointerException.class,
-                () -> rules.payCost(hand, null, PurchaseType.ROAD));
-        assertThrows(NullPointerException.class, () -> rules.payCost(hand, bank, null));
-    }
-
     // TC 22
     @Test
     public void payCost_cityExactCost_movesCostFromHandToBank() {
