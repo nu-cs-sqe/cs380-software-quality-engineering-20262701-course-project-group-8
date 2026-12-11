@@ -1097,6 +1097,19 @@ public class GameLoopTest {
         assertEquals("2. Forest 3 @(-2,1)", lines.get(prompt + 2));
     }
 
+    // TC130
+    @Test
+    public void playTurn_robberOffDesert_desertOptionShowsNoNumber() {
+        Game game = playingSeededGame();
+        game.moveRobber(firstOpenHex(game));
+        GameLoop loop = loopWithInput("1\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.lines().anyMatch(line -> line.equals("17. Desert @(2,-1)")));
+    }
+
     // TC80
     @Test
     public void playTurn_stealLastCardFromNeighbor_givesWoolToCurrentPlayer() {

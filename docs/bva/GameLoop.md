@@ -500,7 +500,7 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 | Test Case 78 | Hands are small enough that nobody discards. Input for the hex list is `0`, then `abc`, then a number past the list, then `1` | `setup.invalid` is printed three times. The robber moves to the first listed hex | :white_check_mark: |
 | Test Case 79 | Input is hex `1` | The chosen hex has the robber and the desert does not | covered by Test Case 74 |
 | Test Case 129 | Same board as Test Case 40 after setup with every choice `1`; the dice roll 7; input `1` for the hex | The first hex option line is `1. Forest 3 @(-2,0)`; hex `(-2,1)`, also `Forest 3`, is listed as `2. Forest 3 @(-2,1)` | :white_check_mark: |
-| Test Case 130 | Same board as Test Case 129, but the robber was first moved to hex `(-2,0)`; the dice roll 7 | The desert is listed as `Desert @(2,-1)`, with no number | :x: |
+| Test Case 130 | Same board as Test Case 129, but the robber was first moved to hex `(-2,0)`; the dice roll 7 | The desert is listed as `Desert @(2,-1)`, with no number | :white_check_mark: |
 
 ### Method under test: `stealFromNeighbor(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
