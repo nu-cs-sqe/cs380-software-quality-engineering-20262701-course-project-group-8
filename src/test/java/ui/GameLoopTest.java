@@ -105,6 +105,10 @@ public class GameLoopTest {
         return loopSelector().select("1");
     }
 
+    private static Messages japanese() {
+        return loopSelector().select("2");
+    }
+
     private static Game playingGame(Player... players) {
         return startPlaying(new Game(List.of(players)));
     }
@@ -477,7 +481,19 @@ public class GameLoopTest {
         loop.runSetup(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertTrue(output.contains("1. FORESTS 3, HILLS 4, HILLS 5"));
+        assertTrue(output.contains("1. Forest 3, Hills 4, Hills 5"));
+    }
+
+    // TC125
+    @Test
+    public void runSetup_japanese_firstOptionUsesJapaneseTerrainNames() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, japanese());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("1. 森林 3, 丘陵 4, 丘陵 5"));
     }
 
     // TC41
@@ -511,7 +527,7 @@ public class GameLoopTest {
 
         String output = out.toString(StandardCharsets.UTF_8);
         String roads = output.substring(output.indexOf("A, choose a road:"));
-        assertTrue(roads.contains("1. FORESTS 3, HILLS 4 | FORESTS 3, HILLS 4, HILLS 5"));
+        assertTrue(roads.contains("1. Forest 3, Hills 4 | Forest 3, Hills 4, Hills 5"));
     }
 
     // TC43
@@ -550,7 +566,7 @@ public class GameLoopTest {
 
         assertTrue(block.lines()
             .map(line -> line.split(" \\[", 2)[0])
-            .anyMatch(line -> line.equals("3. FORESTS 3")));
+            .anyMatch(line -> line.equals("3. Forest 3")));
     }
 
     // TC51

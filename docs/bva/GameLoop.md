@@ -520,21 +520,21 @@ The game is built with `keepOrderRandom()`, so the top development card is `MONO
 ### Method under test: `printVertices(Game game, Messages messages, List<Vertex> sites)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 40 | Setup starts on a board built from a `Random` whose `nextInt` always returns `0` | The first option line starts with `1. Forest 3, Hills 4, Hills 5`, the description of the first legal vertex | :x: |
+| Test Case 40 | Setup starts on a board built from a `Random` whose `nextInt` always returns `0` | The first option line starts with `1. Forest 3, Hills 4, Hills 5`, the description of the first legal vertex | :white_check_mark: |
 | Test Case 41 | The settlement list has several vertices | Option numbers run from `1` through the list size, one `setup.option` line each | :white_check_mark: |
 
 ### Method under test: `printEdges(Game game, Messages messages, List<Edge> sites)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 42 | Same board as Test Case 40; `A` places the first listed settlement | The first road option line starts with `1. Forest 3, Hills 4 \| Forest 3, Hills 4, Hills 5`, the description of the first legal road | :x: |
+| Test Case 42 | Same board as Test Case 40; `A` places the first listed settlement | The first road option line starts with `1. Forest 3, Hills 4 \| Forest 3, Hills 4, Hills 5`, the description of the first legal road | :white_check_mark: |
 | Test Case 43 | The road list has several edges | Option numbers run from `1` through the list size | :white_check_mark: |
 
 ### Method under test: `describeVertex(Game game, Vertex vertex)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 44 | Same board as Test Case 40; the third listed vertex touches one hex | Terrain description is exactly `3. Forest 3`, excluding the location and any harbor information | :x: |
+| Test Case 44 | Same board as Test Case 40; the third listed vertex touches one hex | Terrain description is exactly `3. Forest 3`, excluding the location and any harbor information | :white_check_mark: |
 | Test Case 45 | The vertex touches three hexes | The three `Terrain number` phrases are joined by `, ` | implemented in Test Case 40 |
-| Test Case 125 | Same board as Test Case 40; the language is Japanese | The first option line starts with `1. 森林 3, 丘陵 4, 丘陵 5` | :x: |
+| Test Case 125 | Same board as Test Case 40; the language is Japanese | The first option line starts with `1. 森林 3, 丘陵 4, 丘陵 5` | :white_check_mark: |
 | Test Case 126 | Same board as Test Case 40; the third and fourth listed vertices both touch only `Forest 3` and a general harbor | Every option line is different; the third is `3. Forest 3 @(-3,0)(-2,-1)(-2,0) [Harbor 3:1]` and the fourth is `4. Forest 3 @(-3,0)(-3,1)(-2,0) [Harbor 3:1]` | :x: |
 | Test Case 127 | Same board as Test Case 40; the 51st listed vertex touches only the desert | The option line is `51. Desert @(2,-1)(3,-2)(3,-1)`, with no number | :x: |
 

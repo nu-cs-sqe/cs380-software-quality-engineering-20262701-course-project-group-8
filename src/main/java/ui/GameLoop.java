@@ -96,7 +96,7 @@ public final class GameLoop {
         for (int i = 0; i < sites.size(); i++) {
             Vertex vertex = sites.get(i);
 
-            String description = describeVertex(game, vertex)
+            String description = describeVertex(game, messages, vertex)
                 + HarborDescriptions.describe(
                     game.getBoard(), vertex, messages);
 
@@ -106,19 +106,21 @@ public final class GameLoop {
 
     private void printEdges(Game game, Messages messages, List<Edge> sites) {
         for (int i = 0; i < sites.size(); i++) {
-            printOption(messages, i + 1, describeEdge(game, sites.get(i)));
+            printOption(messages, i + 1, describeEdge(game, messages, sites.get(i)));
         }
     }
 
-    private static String describeEdge(Game game, Edge edge) {
+    private static String describeEdge(Game game, Messages messages, Edge edge) {
         List<Vertex> ends = edge.getEndpoints();
-        return describeVertex(game, ends.get(0)) + " | " + describeVertex(game, ends.get(1));
+        return describeVertex(game, messages, ends.get(0)) + " | "
+            + describeVertex(game, messages, ends.get(1));
     }
 
-    private static String describeVertex(Game game, Vertex vertex) {
+    private static String describeVertex(Game game, Messages messages, Vertex vertex) {
         List<String> parts = new ArrayList<>();
         for (Hex hex : game.getBoard().getHexesAt(vertex)) {
-            parts.add(hex.getTerrainType() + " " + hex.getNumberDisc());
+            parts.add(messages.get("terrain." + hex.getTerrainType().name())
+                + " " + hex.getNumberDisc());
         }
         return String.join(", ", parts);
     }
