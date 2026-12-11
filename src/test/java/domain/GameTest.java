@@ -802,16 +802,12 @@ public class GameTest {
         expectBuiltRoad(alice, bank, second, roads, built, hand);
         expectBuiltRoad(alice, bank, third, roads, built, hand);
 
-        expectPayment(alice, bank, ResourceType.BRICK, 1, hand);
-        expectPayment(alice, bank, ResourceType.LUMBER, 1, hand);
-        expectPayment(alice, bank, ResourceType.WOOL, 1, hand);
-        expectPayment(alice, bank, ResourceType.GRAIN, 1, hand);
+        expectPurchase(alice, bank, PurchaseType.SETTLEMENT, hand);
 
         expectPiece(alice, far, Building.SETTLEMENT,
             settlements, cities, points);
 
-        expectPayment(alice, bank, ResourceType.ORE, 3, hand);
-        expectPayment(alice, bank, ResourceType.GRAIN, 2, hand);
+        expectPurchase(alice, bank, PurchaseType.CITY, hand);
 
         expectPiece(alice, site, Building.CITY,
             settlements, cities, points);
@@ -861,6 +857,12 @@ public class GameTest {
         stubIdle(bob, cara);
         expect(alice.getRoadCount()).andStubAnswer(() -> roads[0]);
         expect(alice.getResourceCount(isA(ResourceType.class))).andStubReturn(0);
+        alice.payCost(anyObject(GameRules.class), same(bank), eq(PurchaseType.ROAD));
+        expectLastCall().andAnswer(() -> {
+            ((GameRules) getCurrentArguments()[0]).payCost(
+                new ResourceHand(), (Bank) getCurrentArguments()[1], PurchaseType.ROAD);
+            return null;
+        });
         alice.addIntersection(site, Building.SETTLEMENT);
         alice.addVictoryPoints(1);
         expectAddedRoad(alice, road, roads, built);
@@ -3401,24 +3403,43 @@ public class GameTest {
         Edge edge, int[] roads, List<Edge> built,
         Map<ResourceType, Integer> hand) {
 
-        expectPayment(player, bank, ResourceType.BRICK, 1, hand);
-        expectPayment(player, bank, ResourceType.LUMBER, 1, hand);
+        expectPurchase(player, bank, PurchaseType.ROAD, hand);
 
         expectAddedRoad(player, edge, roads, built);
     }
 
-    private static void expectPayment(Player player, Bank bank,
-            ResourceType type, int amount,
-            Map<ResourceType, Integer> hand) {
+    private static void expectPurchase(Player player, Bank bank,
+            PurchaseType type, Map<ResourceType, Integer> hand) {
 
-        player.removeResource(type, amount);
-
+        player.payCost(anyObject(GameRules.class), same(bank), eq(type));
         expectLastCall().andAnswer(() -> {
-            hand.put(type, hand.get(type) - amount);
+            payRecordedCost(bank, type, hand);
             return null;
         });
+        for (Map.Entry<ResourceType, Integer> cost
+                : GameRules.costOf(type).entrySet()) {
+            bank.receiveResource(cost.getKey(), cost.getValue());
+        }
+    }
 
-        bank.receiveResource(type, amount);
+    private static void payRecordedCost(Bank bank, PurchaseType type,
+            Map<ResourceType, Integer> hand) {
+
+        ResourceHand resources = new ResourceHand();
+        for (Map.Entry<ResourceType, Integer> held : hand.entrySet()) {
+            if (held.getValue() > 0) {
+                resources.add(held.getKey(), held.getValue());
+            }
+        }
+        GameRules rules = (GameRules) getCurrentArguments()[0];
+        rules.payCost(resources, bank, type);
+        hand.clear();
+        for (ResourceType resource : ResourceType.values()) {
+            int count = resources.getCount(resource);
+            if (count > 0) {
+                hand.put(resource, count);
+            }
+        }
     }
 
     private static Edge touching(Vertex site) {

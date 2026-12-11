@@ -41,12 +41,17 @@ public final class LanguageCatalog {
 
     private static Properties loadConfig(String configResource) {
         ClassLoader loader = LanguageCatalog.class.getClassLoader();
-        try (InputStream in = loader.getResourceAsStream(configResource)) {
-            if (in == null) {
-                throw new IllegalArgumentException("Config resource not found: " + configResource);
-            }
+        InputStream in = loader.getResourceAsStream(configResource);
+        if (in == null) {
+            throw new IllegalArgumentException("Config resource not found: " + configResource);
+        }
+        return readProperties(in, configResource);
+    }
+
+    static Properties readProperties(InputStream in, String configResource) {
+        try (InputStream stream = in) {
             Properties config = new Properties();
-            config.load(in);
+            config.load(stream);
             return config;
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to read " + configResource, e);

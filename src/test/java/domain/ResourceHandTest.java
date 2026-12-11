@@ -124,6 +124,13 @@ public class ResourceHandTest {
         assertTrue(resourceHand.has(ResourceType.BRICK, 3));
     }
 
+    @Test
+    public void has_oneCard_returnsTrue() {
+        ResourceHand resourceHand = new ResourceHand();
+        resourceHand.add(ResourceType.BRICK, 1);
+        assertTrue(resourceHand.has(ResourceType.BRICK, 1));
+    }
+
     // TC 18
     @Test
     public void has_moreThanHeld_returnsFalse() {

@@ -2,6 +2,7 @@ package domain;
 
 import java.util.List;
 import java.util.HashSet;
+import java.util.Objects;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -123,6 +124,7 @@ public class HexCoordinateTest {
 
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
+        assertEquals(Objects.hash(1, -1), a.hashCode());
     }
 
     // TC13

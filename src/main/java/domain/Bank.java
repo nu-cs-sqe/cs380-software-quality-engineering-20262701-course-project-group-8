@@ -11,6 +11,8 @@ public class Bank {
     public static final int RESOURCE_SUPPLY = 19;
 
     public static final int DEVELOPMENT_CARD_SUPPLY = 25;
+    public static final String NO_DEVELOPMENT_CARDS_MESSAGE =
+        "Error: No development cards left";
     private static final int KNIGHT_CARDS = 14;
     private static final int VICTORY_POINT_CARDS = 5;
     private static final int PROGRESS_CARDS_PER_TYPE = 2;
@@ -84,7 +86,7 @@ public class Bank {
             throw new IllegalArgumentException("currentTurn must be >= 0");
         }
         if (developmentCards.isEmpty()) {
-            throw new IllegalStateException("No development cards left");
+            throw new IllegalStateException(NO_DEVELOPMENT_CARDS_MESSAGE);
         }
         DevelopmentCardType type = developmentCards.remove(developmentCards.size() - 1);
         return new DevelopmentCard(type, currentTurn);

@@ -187,4 +187,18 @@ public class BankTest {
         }
         assertEquals(firstOrder, secondOrder);
     }
+
+    @Test
+    public void drawDevelopmentCard_differentSeeds_differentOrder() {
+        assertNotEquals(cardOrder(new Random(1)), cardOrder(new Random(2)));
+    }
+
+    private static List<DevelopmentCardType> cardOrder(Random random) {
+        Bank bank = new Bank(random);
+        List<DevelopmentCardType> order = new ArrayList<>();
+        for (int i = 0; i < Bank.DEVELOPMENT_CARD_SUPPLY; i++) {
+            order.add(bank.drawDevelopmentCard(0).getType());
+        }
+        return order;
+    }
 }

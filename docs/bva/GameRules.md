@@ -32,6 +32,7 @@ public class GameRules {
     public void payCost(ResourceHand hand, Bank bank, PurchaseType type)
     public boolean canMoveRobberTo(Hex target)
     public boolean canPlayDevelopmentCard(DevelopmentCard card, int currentTurn, int cardsPlayedThisTurn)
+    public boolean roadWins(int length)
     public boolean qualifiesForLongestRoad(int roadLength, int holderRoadLength)
     public boolean qualifiesForLargestArmy(int knightCount, int holderKnightCount)
     public boolean isWinner(int victoryPoints)
@@ -55,12 +56,13 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
   - `CITY` = 3 `ORE` + 2 `GRAIN`
   - `DEVELOPMENT_CARD` = 1 `ORE` + 1 `WOOL` + 1 `GRAIN`
 - `canAfford()`: `true` when the hand holds at least the cost of `type`.
-- `payCost()` moves the cost of `type` from the hand back to the bank. If the hand cannot afford it -> `IllegalStateException`, and neither the hand nor the bank changes.
+- `payCost()` is the only payment. It checks that the hand can afford `type`, then that the bank can hold every returned resource, and only then moves the cost from the hand to the bank. A short hand -> `IllegalStateException` with `Hand cannot afford` plus the purchase type. A bank that would pass 19 of a cost resource -> `IllegalStateException` with `Error: Bank cannot receive payment`. Either failure leaves the hand and the bank unchanged. Roads, settlements, cities, and development cards all pay through this method.
 - `canMoveRobberTo()`: the robber must move to a different hex, so the target must not already hold the robber. The desert is a legal target (p11).
 - `canPlayDevelopmentCard()`: at most 1 development card per turn (p7), and the card itself must be playable (`DevelopmentCard.canBePlayed()`: not bought this turn, not played before, not a victory point card). `cardsPlayedThisTurn` < 0 -> `IllegalArgumentException`.
-- `qualifiesForLongestRoad()`: needs at least 5 road segments and must be strictly longer than the current holder; a tie does not take the card (p9). `holderRoadLength = 0` means nobody holds the card. A negative value -> `IllegalArgumentException`.
-- `qualifiesForLargestArmy()`: needs at least 3 knights and must be strictly more than the current holder; a tie does not take the card (p8). `holderKnightCount = 0` means nobody holds the card. A negative value -> `IllegalArgumentException`.
-- `isWinner()`: a player wins with 10 or more points (p7). A player can only win on their own turn, so `Game` calls this only for the current player. `victoryPoints` < 0 -> `IllegalArgumentException`.
+- `roadWins()`: the game's win. `Game.buildRoad` calls it with the current player's longest road. A length of at least `MIN_LONGEST_ROAD` (5) returns `true`. A negative length -> `IllegalArgumentException`.
+- `qualifiesForLongestRoad()`: needs at least 5 road segments and must be strictly longer than the current holder; a tie does not take the card (p9). `holderRoadLength = 0` means nobody holds the card. A negative value -> `IllegalArgumentException`. `Game` does not call this method.
+- `qualifiesForLargestArmy()`: needs at least 3 knights and must be strictly more than the current holder; a tie does not take the card (p8). `holderKnightCount = 0` means nobody holds the card. A negative value -> `IllegalArgumentException`. `Game` does not call this method.
+- `isWinner()`: returns `true` at 10 or more victory points (p7). `victoryPoints` < 0 -> `IllegalArgumentException`. `Game` does not call this method.
 
 ## Step 1-3: Analysis
 
@@ -103,6 +105,13 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 |---|---|---|---|
 | Input | `cardsPlayedThisTurn` | Interval [0, 0] | -1, 0, 1 |
 | Input | `card.canBePlayed(currentTurn)` | Boolean | `true` (turn 4), `false` (turn 3) |
+| Output | | Boolean / exception | `true`, `false`, `IllegalArgumentException` |
+
+### Method: `roadWins(int length)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | `length` | Interval [0, ∞) | -1, 0 |
+| Input | `length` | Interval [5, ∞) | 4, 5 |
 | Output | | Boolean / exception | `true`, `false`, `IllegalArgumentException` |
 
 ### Method: `qualifiesForLongestRoad(int roadLength, int holderRoadLength)`
@@ -233,3 +242,10 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 | Test Case 52 | `costOf(DEVELOPMENT_CARD)` | Map containing 1 ORE, 1 WOOL, and 1 GRAIN | :white_check_mark: |
 | Test Case 53 | Removed: callers never pass `null` | — | — |
 | Test Case 54 | Caller attempts to modify returned cost map | `UnsupportedOperationException`; original cost remains unchanged | :white_check_mark: |
+
+### Method under test: `roadWins(int length)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 55 | `roadWins(-1)` | `IllegalArgumentException` | :white_check_mark: |
+| Test Case 56 | `roadWins(4)` | `false` | :white_check_mark: |
+| Test Case 57 | `roadWins(5)` | `true` | :white_check_mark: |

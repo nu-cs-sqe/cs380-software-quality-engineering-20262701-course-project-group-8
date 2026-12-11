@@ -2,7 +2,6 @@ package domain;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 
 public final class Game {
@@ -17,6 +16,8 @@ public final class Game {
     private final TradeActions tradeActions;
     private final ResourceProduction production;
     private final SetupRounds setup;
+    private final GameRules rules;
+    private final DevelopmentCardActions developmentCardActions;
 
     public Game(List<Player> players) {
         this(players, new Random());
@@ -36,6 +37,8 @@ public final class Game {
         this.tradeActions = new TradeActions(this.players);
         this.production = new ResourceProduction(board, bank, this.players);
         this.setup = new SetupRounds(this.players);
+        this.rules = new GameRules();
+        this.developmentCardActions = new DevelopmentCardActions(rules, bank);
     }
 
     private static void validatePlayerCount(List<Player> players) {
@@ -343,11 +346,11 @@ public final class Game {
         Player player = getCurrentPlayer();
         validatePieceAvailable(player.getRoadCount(), GameRules.MAX_ROADS, "road");
 
-        payForPurchase(player, PurchaseType.ROAD);
+        player.payCost(rules, bank, PurchaseType.ROAD);
 
         player.addRoad(edge);
 
-        if (longestRoadLength(player) >= GameRules.MIN_LONGEST_ROAD) {
+        if (rules.roadWins(longestRoadLength(player))) {
             endGame(player);
         }
     }
@@ -372,7 +375,7 @@ public final class Game {
         validatePieceAvailable(
             player.getSettlementCount(), GameRules.MAX_SETTLEMENTS, "settlement");
 
-        payForPurchase(player, PurchaseType.SETTLEMENT);
+        player.payCost(rules, bank, PurchaseType.SETTLEMENT);
 
         player.addIntersection(vertex, Building.SETTLEMENT);
         player.addVictoryPoints(GameRules.BUILDING_VICTORY_POINTS);
@@ -390,7 +393,7 @@ public final class Game {
 
         validatePieceAvailable(player.getCityCount(), GameRules.MAX_CITIES, "city");
 
-        payForPurchase(player, PurchaseType.CITY);
+        player.payCost(rules, bank, PurchaseType.CITY);
 
         player.addIntersection(vertex, Building.CITY);
         player.addVictoryPoints(GameRules.BUILDING_VICTORY_POINTS);
@@ -405,48 +408,8 @@ public final class Game {
 
     public DevelopmentCard buyDevelopmentCard() {
         validatePlayingPhase();
-
-        if (bank.getDevelopmentCardCount() == 0) {
-            throw new IllegalStateException("Error: No development cards left");
-        }
-
-        Player player = getCurrentPlayer();
-        payForPurchase(player, PurchaseType.DEVELOPMENT_CARD);
-        DevelopmentCard card = bank.drawDevelopmentCard(turnNumber);
-        player.addDevelopmentCard(card);
-        return card;
-    }
-
-    private void payForPurchase(Player player, PurchaseType type) {
-        validatePurchase(player, type);
-
-        for (Map.Entry<ResourceType, Integer> cost
-                : GameRules.costOf(type).entrySet()) {
-
-            pay(player, cost.getKey(), cost.getValue());
-        }
-    }
-
-    private void validatePurchase(Player player, PurchaseType type) {
-        for (Map.Entry<ResourceType, Integer> cost
-                : GameRules.costOf(type).entrySet()) {
-
-            if (player.getResourceCount(cost.getKey()) < cost.getValue()) {
-                throw new IllegalStateException(
-                    "Error: Player cannot afford " + type);
-            }
-
-            if (bank.getResourceCount(cost.getKey()) + cost.getValue()
-                    > Bank.RESOURCE_SUPPLY) {
-                throw new IllegalStateException(
-                    "Error: Bank cannot receive payment");
-            }
-        }
-    }
-
-    private void pay(Player player, ResourceType type, int amount) {
-        player.removeResource(type, amount);
-        bank.receiveResource(type, amount);
+        return getCurrentPlayer().purchaseDevelopmentCard(
+            developmentCardActions, turnNumber);
     }
 
     public void trade(Player giver, ResourceType give,

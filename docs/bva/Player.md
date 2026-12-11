@@ -60,7 +60,7 @@ public class Player {
 - Returned location lists are non-null defensive copies. Their order is unspecified.
 - Replacing a settlement with a city at the same vertex changes ownership counts but does not itself award victory points or charge resources.
 - Ten victory points is a winning threshold, not a maximum score.
-- Players start with no development cards. `Player` only stores cards; paying for them and checking whether one can be played happen elsewhere.
+- Players start with no development cards. `addDevelopmentCard` only stores a card. `Game.buyDevelopmentCard` calls package-private `purchaseDevelopmentCard`, which pays and draws through `DevelopmentCardActions.buyDevelopmentCard`, then stores the card. Checking whether a card can be played happens elsewhere. Package-private `payCost` passes the player's hand to `GameRules.payCost` so a road, settlement, or city uses that same payment.
 - Resource and point tests assume arithmetic stays within the representable integer range. Blank-name validation and overflow handling appeared in the previous BVA but are not established by the current `Player` implementation; retain them as separate follow-up requirements rather than implementing them during this coordinate migration.
 
 ## Step 1-3: Analysis

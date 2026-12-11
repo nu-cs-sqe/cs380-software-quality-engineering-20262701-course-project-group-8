@@ -18,7 +18,7 @@ public final class DevelopmentCardActions {
             throw new IllegalArgumentException("currentTurn must be >= 0");
         }
         if (bank.getDevelopmentCardCount() == 0) {
-            throw new IllegalStateException("No development cards left");
+            throw new IllegalStateException(Bank.NO_DEVELOPMENT_CARDS_MESSAGE);
         }
         rules.payCost(hand, bank, PurchaseType.DEVELOPMENT_CARD);
         return bank.drawDevelopmentCard(currentTurn);

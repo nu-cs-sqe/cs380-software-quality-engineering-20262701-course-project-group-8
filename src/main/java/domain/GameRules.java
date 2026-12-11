@@ -61,10 +61,15 @@ public class GameRules {
         if (!canAfford(hand, type)) {
             throw new IllegalStateException("Hand cannot afford " + type);
         }
-
         for (Map.Entry<ResourceType, Integer> entry
                 : costOf(type).entrySet()) {
-
+            int updated = bank.getResourceCount(entry.getKey()) + entry.getValue();
+            if (updated > Bank.RESOURCE_SUPPLY) {
+                throw new IllegalStateException("Error: Bank cannot receive payment");
+            }
+        }
+        for (Map.Entry<ResourceType, Integer> entry
+                : costOf(type).entrySet()) {
             hand.remove(entry.getKey(), entry.getValue());
             bank.receiveResource(entry.getKey(), entry.getValue());
         }
@@ -81,6 +86,13 @@ public class GameRules {
         }
         return cardsPlayedThisTurn < MAX_DEVELOPMENT_CARDS_PER_TURN
                 && card.canBePlayed(currentTurn);
+    }
+
+    public boolean roadWins(int length) {
+        if (length < 0) {
+            throw new IllegalArgumentException("road length must be >= 0");
+        }
+        return length >= MIN_LONGEST_ROAD;
     }
 
     public boolean qualifiesForLongestRoad(int roadLength, int holderRoadLength) {
