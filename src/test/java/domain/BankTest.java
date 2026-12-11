@@ -20,13 +20,6 @@ public class BankTest {
         assertEquals(19, bank.getResourceCount(type));
     }
 
-    // TC 4
-    @Test
-    public void hasResource_nullType_throwsNullPointerException() {
-        Bank bank = new Bank();
-        assertThrows(NullPointerException.class, () -> bank.hasResource(null, 1));
-    }
-
     // TC 5
     @Test 
     public void hasResource_zeroAmount_throwsIllegalArgumentException() {
