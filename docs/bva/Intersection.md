@@ -126,7 +126,9 @@ public class Intersections {
 - :x: New test case not yet implemented.
 
 Test Cases 6-12 have been retired because hex storage and adjacency
-are now managed by `Board`.
+are now managed by `Board`. The legacy `Location`-based tests that reused
+the IDs of Test Cases 14, 15, 17 and 18 have been removed together with
+the `Location` class; those IDs now refer only to the road test cases below.
 
 ### Method under test: `Intersections()`
 
