@@ -3,8 +3,6 @@ package domain;
 import java.util.List;
 
 public final class DevelopmentCardActions {
-    private static final String CANNOT_PLAY_THIS_TURN = "Card cannot be played this turn";
-
     private final GameRules rules;
     private final Bank bank;
 
@@ -15,7 +13,7 @@ public final class DevelopmentCardActions {
 
     public DevelopmentCard buyDevelopmentCard(ResourceHand hand, int currentTurn) {
         if (currentTurn < 0) {
-            throw new IllegalArgumentException("currentTurn must be >= 0");
+            throw new IllegalArgumentException("Error: currentTurn must be >= 0");
         }
         if (bank.getDevelopmentCardCount() == 0) {
             throw new IllegalStateException(Bank.NO_DEVELOPMENT_CARDS_MESSAGE);
@@ -27,14 +25,14 @@ public final class DevelopmentCardActions {
     public void playYearOfPlenty(DevelopmentCard card, int currentTurn, ResourceHand hand, 
         ResourceType first, ResourceType second) {
         if (card.getType() != DevelopmentCardType.YEAR_OF_PLENTY) {
-            throw new IllegalArgumentException("Card is not YEAR_OF_PLENTY");
+            throw new IllegalArgumentException("Error: Card is not YEAR_OF_PLENTY");
         }
         if (!card.canBePlayed(currentTurn)) {
-            throw new IllegalStateException(CANNOT_PLAY_THIS_TURN);
+            throw new IllegalStateException(DevelopmentCard.CANNOT_PLAY_THIS_TURN);
         }
         int firstNeeded = first == second ? 2 : 1;
         if (!bank.hasResource(first, firstNeeded) || !bank.hasResource(second, 1)) {
-            throw new IllegalStateException("Bank does not have enough resources");
+            throw new IllegalStateException("Error: Bank does not have enough resources");
         }
 
         bank.giveResource(first, 1);
@@ -47,13 +45,13 @@ public final class DevelopmentCardActions {
     public int playMonopoly(DevelopmentCard card, int currentTurn, ResourceHand hand, 
         List<ResourceHand> otherHands, ResourceType type) {
         if (card.getType() != DevelopmentCardType.MONOPOLY) {
-            throw new IllegalArgumentException("Card is not MONOPOLY");
+            throw new IllegalArgumentException("Error: Card is not MONOPOLY");
         }
         if (!card.canBePlayed(currentTurn)) {
-            throw new IllegalStateException(CANNOT_PLAY_THIS_TURN);
+            throw new IllegalStateException(DevelopmentCard.CANNOT_PLAY_THIS_TURN);
         }
         if (otherHands.contains(hand)) {
-            throw new IllegalArgumentException("otherHands must not contain hand");
+            throw new IllegalArgumentException("Error: otherHands must not contain hand");
         }
 
         int total = 0;
@@ -71,10 +69,10 @@ public final class DevelopmentCardActions {
 
     public void playKnight(DevelopmentCard card, int currentTurn, Board board, Hex target) {
         if (card.getType() != DevelopmentCardType.KNIGHT) {
-            throw new IllegalArgumentException("Card is not KNIGHT");
+            throw new IllegalArgumentException("Error: Card is not KNIGHT");
         }
         if (!card.canBePlayed(currentTurn)) {
-            throw new IllegalStateException(CANNOT_PLAY_THIS_TURN);
+            throw new IllegalStateException(DevelopmentCard.CANNOT_PLAY_THIS_TURN);
         }
         board.moveRobber(target);
         card.play(currentTurn);

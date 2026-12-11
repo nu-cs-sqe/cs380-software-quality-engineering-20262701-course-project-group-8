@@ -28,11 +28,11 @@ public final class LanguageSelector {
     public Messages select(String input) {
         String trimmed = input.trim();
         if (trimmed.isEmpty()) {
-            throw new IllegalArgumentException("Language choice must not be empty");
+            throw new IllegalArgumentException("Error: Language choice must not be empty");
         }
         int choice = parseChoice(trimmed);
         if (choice < 1 || choice > messagesByChoice.size()) {
-            throw new IllegalArgumentException("Language choice out of range: " + choice);
+            throw new IllegalArgumentException("Error: Language choice out of range: " + choice);
         }
         return messagesByChoice.get(choice - 1);
     }
@@ -41,7 +41,8 @@ public final class LanguageSelector {
         try {
             return Integer.parseInt(text);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Language choice must be a number: " + text, e);
+            throw new IllegalArgumentException(
+                "Error: Language choice must be a number: " + text, e);
         }
     }
 }

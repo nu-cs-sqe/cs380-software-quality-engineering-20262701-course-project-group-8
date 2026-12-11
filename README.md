@@ -29,15 +29,14 @@ Our game's winning condition is solely based on the Longest Road Award. It does 
 
 - `Game.getBoard()`, `Game.getBank()`, and `Game.getPlayers()` return the game's own board, bank, and player list. A caller can change those objects after reading them. The console and the tests use those same objects, so the methods return them directly.
 - `GameLoop` keeps the `Scanner` and `PrintStream` it is given. `Dice` and `Board` keep the injected `Random`. `Robber` keeps the game's board and bank. `DevelopmentCardActions` keeps the game's bank. Each of these classes works on the shared instance rather than a copy.
-- `Player` keeps its resource hand private. `payCost` and `purchaseDevelopmentCard` are package-private so `Game` can pay and buy a card without a public getter. The integration test still reads the hand through reflection.
+- `Player` keeps its resource hand private. `payCost`, `purchaseDevelopmentCard`, and `resourceHand` are package-private so `Game` and the integration test can pay, buy a card, and pass the hand to a card play without a public getter.
 
 `Game` and `GameLoop` were not split, so each class still has more than one job.
 
 - `Game` (475 lines) runs setup, building, trading, development-card purchase, the turn, and ending the game.
 - `GameLoop` (494 lines) reads input, prints prompts, runs setup, the turn menu, building, trading, and the robber. The build actions are named `chooseBuildRoad`, `chooseBuildSettlement`, and `chooseBuildCity`. The class still owns every prompt.
 
-A few rules and messages were left as they are because existing tests depend on them.
+A few rules were left as they are because existing tests depend on them.
 
-- The game ends only when `buildRoad` calls `GameRules.roadWins` and the continuous road length reaches 5. `GameRules.isWinner`, `qualifiesForLongestRoad`, and `qualifiesForLargestArmy` stay in `GameRules` because `GameRulesTest` covers them. The running game does not call them, and `GameLoop` has no largest-army award.
+- The game ends only when `buildRoad` calls `GameRules.roadWins` and the continuous road length reaches 5. Ten victory points and Largest Army do not end the game.
 - `GameLoop` can buy a development card. It has no command that plays a knight, Year of Plenty, Monopoly, or Road Building card. Those plays are covered by `DevelopmentCardActionsTest` and the integration test.
-- Exception text does not follow one pattern. Some messages start with `Error:`. `GameRules.payCost` says `Hand cannot afford ...`. `ResourceHand` and `Player` say `Not enough ...`. `DevelopmentCard` says `Card cannot be played on this turn`, and `DevelopmentCardActions` says `Card cannot be played this turn`. The tests assert those strings, so they were not rewritten.

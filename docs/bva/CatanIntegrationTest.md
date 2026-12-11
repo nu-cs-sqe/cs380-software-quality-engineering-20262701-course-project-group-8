@@ -7,7 +7,7 @@
 - **F3:** Ability to allow players to place their initial settlements and roads during the setup phase, following the placement rules and turn order of the game.
 - **F4:** Ability to roll two dice at the beginning of each player's turn and distribute resources to eligible players based on the number rolled and the terrain tiles adjacent to their settlements and cities.
 - **F5:** Ability to build a road, a settlement, and a city on the current player's turn through `Game.buildRoad`, `Game.buildSettlement`, and `Game.buildCity`. A road costs 1 brick and 1 lumber and must touch the player's network. A settlement costs 1 brick, 1 lumber, 1 wool, and 1 grain and must sit on that player's road, clear of the distance rule. A city costs 3 ore and 2 grain and replaces one of that player's settlements. A short hand is rejected and nothing is placed. One added road does not end the game.
-- **F6:** Ability to buy a development card, then play a Knight, Year of Plenty, or Monopoly with the rules already in the domain. A card cannot be played on the turn it was bought. `GameRules.canPlayDevelopmentCard` allows one play on a later turn. A victory-point card is kept and cannot be played. A Knight moves the robber and does not steal. Road Building is not included.
+- **F6:** Ability to buy a development card, then play a Knight, Year of Plenty, or Monopoly with the rules already in the domain. A card cannot be played on the turn it was bought. `DevelopmentCard.canBePlayed` allows a later turn. A victory-point card is kept and cannot be played. A Knight moves the robber and does not steal. Road Building is not included.
 - **F7:** Ability to trade with another player or the bank on the current player's turn. A domestic trade is rejected when either hand is short. The bank rate is 4 without a harbor, 3 at a general harbor, and 2 at a matching harbor. Largest Army is not awarded.
 - **F8:** Ability to resolve a roll of 7 with the existing robber rules. Nobody is paid. A hand of more than 7 discards half, rounded down. The robber must move to a different hex, blocks that hex, and steals one card from an opponent who has a building there and at least one card.
 - **F9:** Ability to end the game when the current player builds a continuous road of at least 5. Ten stored victory points, Largest Army, and victory-point cards do not end the game.
@@ -60,7 +60,7 @@ After setup the current player already has 2 settlements and 2 roads. Each build
 
 ### F6 Development cards
 
-Buying and the Knight, Year of Plenty, and Monopoly effects already exist. The one-card limit is `GameRules.canPlayDevelopmentCard`. The play methods do not keep that count, and they do not award points or steal a card.
+Buying and the Knight, Year of Plenty, and Monopoly effects already exist. `DevelopmentCard.canBePlayed` rejects the purchase turn and a victory-point card. The play methods do not award points or steal a card.
 
 | | Description | Category | Boundary values |
 |---|---|---|---|
@@ -137,7 +137,7 @@ The only win is a continuous road of at least 5, measured by `Game.longestRoadLe
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 6 | The bank sells cards on turn 0 until the buyer holds a Knight, a Year of Plenty, a Monopoly, and a Victory Point card. Other resource hands hold brick | Nothing can be played on turn 0. On a later turn the first card is allowed, and `GameRules.canPlayDevelopmentCard` rejects a second card. Year of Plenty fails when the bank has one of the resource and succeeds when it has two. Monopoly takes every brick from the other hands. The Knight moves the robber and does not steal. The Victory Point card stays unplayed | :white_check_mark: |
+| Test Case 6 | The bank sells cards on turn 0 until the buyer holds a Knight, a Year of Plenty, a Monopoly, and a Victory Point card. Other resource hands hold brick | Nothing can be played on turn 0. On a later turn Year of Plenty can be played. The Monopoly stays unplayed until the next turn. Year of Plenty fails when the bank has one of the resource and succeeds when it has two. Monopoly takes every brick from the other hands. The Knight moves the robber and does not steal. The Victory Point card stays unplayed | :white_check_mark: |
 
 ### Feature under test: F7
 

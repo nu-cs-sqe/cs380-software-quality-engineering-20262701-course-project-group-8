@@ -94,3 +94,7 @@
 6. [done] Jiadong Li: Removed dead code (unused tradeWithBank overload) and renamed Intersections vertex queries [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/108]
 7. [done] Jiadong Li: Extracted SetupRounds from Game and reordered Game methods by feature [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/111]
 8. [done] Jiadong Li: Removed unnecessary null checks and their tests (Vertex, Player) [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/114]
+9. [done] Stephi Lyou: Standardized exception messages [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/118]
+10. [done] Stephi Lyou: Removed unnecessary GameRule methods and refactored other code accordingly [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/118]
+11. [done] Stephi Lyou: Eliminated the use of reflection in test fixtures [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/118]
+12. [done] Stephi Lyou: Removed duplicate resource validation in Player class, so now it relies on ResourceHand [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/118]

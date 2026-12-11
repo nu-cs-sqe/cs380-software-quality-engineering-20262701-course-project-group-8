@@ -30,8 +30,7 @@ public class Player {
 
 - `Player(String name, PlayerColor color)` constructs a player with the supplied name and color.
 - `getName()` and `getColor()` return the stored name and color.
-- `addResource(ResourceType resource, int amount)` adds resources. Rejects nonpositive amounts with `IllegalArgumentException`.
-- `removeResource(ResourceType resource, int amount)` removes resources. Rejects nonpositive amounts with `IllegalArgumentException`, and insufficient resources with `IllegalStateException`.
+- `addResource(ResourceType resource, int amount)` and `removeResource(ResourceType resource, int amount)` pass the call to `ResourceHand`. An amount below 1 throws `IllegalArgumentException` with `Error: Amount must be at least 1`. Removing more than the hand holds throws `IllegalStateException` with `Error: Not enough ` plus the resource type.
 - `getResourceCount(ResourceType resource)` returns the number of resources of the specified type.
 - `addVictoryPoints(int points)` increases the player's victory points. Rejects nonpositive amounts with `IllegalArgumentException`.
 - `getVictoryPoints()` returns the current victory point total.
@@ -60,7 +59,7 @@ public class Player {
 - Returned location lists are non-null defensive copies. Their order is unspecified.
 - Replacing a settlement with a city at the same vertex changes ownership counts but does not itself award victory points or charge resources.
 - Ten victory points is a winning threshold, not a maximum score.
-- Players start with no development cards. `addDevelopmentCard` only stores a card. `Game.buyDevelopmentCard` calls package-private `purchaseDevelopmentCard`, which pays and draws through `DevelopmentCardActions.buyDevelopmentCard`, then stores the card. Checking whether a card can be played happens elsewhere. Package-private `payCost` passes the player's hand to `GameRules.payCost` so a road, settlement, or city uses that same payment.
+- Players start with no development cards. `addDevelopmentCard` only stores a card. `Game.buyDevelopmentCard` calls package-private `purchaseDevelopmentCard`, which pays and draws through `DevelopmentCardActions.buyDevelopmentCard`, then stores the card. Checking whether a card can be played happens elsewhere. Package-private `payCost` passes the player's hand to `GameRules.payCost` so a road, settlement, or city uses that same payment. Package-private `resourceHand()` returns that hand to the integration test. There is no public getter.
 - Resource and point tests assume arithmetic stays within the representable integer range. Blank-name validation and overflow handling appeared in the previous BVA but are not established by the current `Player` implementation; retain them as separate follow-up requirements rather than implementing them during this coordinate migration.
 
 ## Step 1-3: Analysis
@@ -237,8 +236,8 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
 | Test Case 8 | Removed: callers never pass `null` | — | — |
-| Test Case 9 | `resource = WOOL`, `amount = -1` | `IllegalArgumentException` | :white_check_mark: |
-| Test Case 10 | `resource = WOOL`, `amount = 0` | `IllegalArgumentException` | :white_check_mark: |
+| Test Case 9 | `resource = WOOL`, `amount = -1` | `IllegalArgumentException` with message "Error: Amount must be at least 1" | :white_check_mark: |
+| Test Case 10 | `resource = WOOL`, `amount = 0` | `IllegalArgumentException` with message "Error: Amount must be at least 1" | :white_check_mark: |
 | Test Case 11 | Player has 0 wool; add 1 wool | Wool quantity becomes 1 | :white_check_mark: |
 | Test Case 12 | Player has 1 wool; add 1 wool | Wool quantity becomes 2 | :white_check_mark: |
 
@@ -247,12 +246,12 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
 | Test Case 13 | Removed: callers never pass `null` | — | — |
-| Test Case 14 | Player has 2 wool; remove -1 wool | `IllegalArgumentException` | :white_check_mark: |
-| Test Case 15 | Player has 2 wool; remove 0 wool | `IllegalArgumentException` | :white_check_mark: |
+| Test Case 14 | Player has 2 wool; remove -1 wool | `IllegalArgumentException` with message "Error: Amount must be at least 1" | :white_check_mark: |
+| Test Case 15 | Player has 2 wool; remove 0 wool | `IllegalArgumentException` with message "Error: Amount must be at least 1" | :white_check_mark: |
 | Test Case 16 | Player has 2 wool; remove 1 wool | Wool quantity becomes 1 | :white_check_mark: |
 | Test Case 17 | Player has 2 wool; remove 2 wool | Wool quantity becomes 0 | :white_check_mark: |
 | Test Case 18 | Player has 2 wool; remove 3 wool | `IllegalStateException` | :white_check_mark: |
-| Test Case 68 | Player has 2 brick; remove 3 brick | `IllegalStateException` with message "Not enough BRICK to remove" | :white_check_mark: |
+| Test Case 68 | Player has 2 brick; remove 3 brick | `IllegalStateException` with message "Error: Not enough BRICK to remove" | :white_check_mark: |
 
 ### Method under test: `getResourceCount(ResourceType resource)`
 

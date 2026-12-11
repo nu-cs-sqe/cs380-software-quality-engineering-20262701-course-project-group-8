@@ -40,7 +40,8 @@ public final class Messages {
         try {
             return ResourceBundle.getBundle(baseName, locale, NO_FALLBACK);
         } catch (MissingResourceException e) {
-            throw new IllegalArgumentException("No resource bundle found for " + baseName, e);
+            throw new IllegalArgumentException(
+                "Error: No resource bundle found for " + baseName, e);
         }
     }
 

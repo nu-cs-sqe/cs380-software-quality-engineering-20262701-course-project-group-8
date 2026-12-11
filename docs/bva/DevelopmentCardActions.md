@@ -18,7 +18,7 @@ public class DevelopmentCardActions {
 - Callers never pass `null` to `DevelopmentCardActions`, so it has no null checks (Clean Code ch. 7).
 - Buying costs 1 ORE, 1 GRAIN, 1 WOOL (from `GameRules`). The payment goes back to the Bank and the top card is drawn with `turnPurchased = currentTurn`.
 - `currentTurn` < 0 when buying -> `IllegalArgumentException`.
-- Buying fails without changing anything if the hand cannot afford it (`Hand cannot afford DEVELOPMENT_CARD`), the deck is empty (`Error: No development cards left`, `Bank.NO_DEVELOPMENT_CARDS_MESSAGE`), or the bank cannot hold the payment (`Error: Bank cannot receive payment`) -> `IllegalStateException`.
+- Buying fails without changing anything if the hand cannot afford it (`Error: Hand cannot afford DEVELOPMENT_CARD`), the deck is empty (`Error: No development cards left`, `Bank.NO_DEVELOPMENT_CARDS_MESSAGE`), or the bank cannot hold the payment (`Error: Bank cannot receive payment`) -> `IllegalStateException`.
 - Playing a card of the wrong type -> `IllegalArgumentException`.
 - Playing a card that cannot be played this turn -> `IllegalStateException`.
 - A failed play changes nothing: no resources move and the card is not marked as played.
@@ -88,7 +88,7 @@ public class DevelopmentCardActions {
 |--------------|---------------------|-----------------|--------------|
 | Test Case 2  | Removed: callers never pass `null` | — | — |
 | Test Case 3  | Hand has 1 ORE, 1 GRAIN, 1 WOOL, `currentTurn = -1` | `IllegalArgumentException`, hand and deck unchanged | :white_check_mark: |
-| Test Case 4  | Hand has 1 ORE, 1 GRAIN, 0 WOOL, `currentTurn = 0` | `IllegalStateException` with `Hand cannot afford DEVELOPMENT_CARD`, hand unchanged, deck still 25 | :white_check_mark: |
+| Test Case 4  | Hand has 1 ORE, 1 GRAIN, 0 WOOL, `currentTurn = 0` | `IllegalStateException` with `Error: Hand cannot afford DEVELOPMENT_CARD`, hand unchanged, deck still 25 | :white_check_mark: |
 | Test Case 5  | Hand has 1 ORE, 1 GRAIN, 1 WOOL, `currentTurn = 0` | Returns a card with `turnPurchased = 0`; hand empty; Bank back to 19 of each; deck 24 | :white_check_mark: |
 | Test Case 6  | Hand has 2 ORE, 2 GRAIN, 2 WOOL, `currentTurn = 0` | Hand left with 1 ORE, 1 GRAIN, 1 WOOL | :white_check_mark: |
 | Test Case 7  | Deck has 1 card, hand has 1 ORE, 1 GRAIN, 1 WOOL | Returns a card, deck 0 | :white_check_mark: |

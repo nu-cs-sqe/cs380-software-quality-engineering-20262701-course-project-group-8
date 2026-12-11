@@ -23,7 +23,7 @@ public final class LanguageCatalog {
         String languages = config.getProperty(LANGUAGES_KEY);
         if (languages == null) {
             throw new IllegalStateException(
-                "Missing key '" + LANGUAGES_KEY + "' in " + configResource);
+                "Error: Missing key '" + LANGUAGES_KEY + "' in " + configResource);
         }
         List<Locale> parsed = new ArrayList<>();
         for (String code : languages.split(",")) {
@@ -34,7 +34,7 @@ public final class LanguageCatalog {
         }
         if (parsed.isEmpty()) {
             throw new IllegalStateException(
-                "No language codes in '" + LANGUAGES_KEY + "' in " + configResource);
+                "Error: No language codes in '" + LANGUAGES_KEY + "' in " + configResource);
         }
         this.locales = List.copyOf(parsed);
     }
@@ -43,7 +43,8 @@ public final class LanguageCatalog {
         ClassLoader loader = LanguageCatalog.class.getClassLoader();
         InputStream in = loader.getResourceAsStream(configResource);
         if (in == null) {
-            throw new IllegalArgumentException("Config resource not found: " + configResource);
+            throw new IllegalArgumentException(
+                "Error: Config resource not found: " + configResource);
         }
         return readProperties(in, configResource);
     }
@@ -54,7 +55,7 @@ public final class LanguageCatalog {
             config.load(stream);
             return config;
         } catch (IOException e) {
-            throw new UncheckedIOException("Failed to read " + configResource, e);
+            throw new UncheckedIOException("Error: Failed to read " + configResource, e);
         }
     }
 
