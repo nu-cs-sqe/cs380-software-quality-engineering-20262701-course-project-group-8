@@ -35,7 +35,7 @@ public final class Edge {
     }
 
     public Vertex otherEnd(Vertex vertex) {
-        return second;
+        return first.equals(vertex) ? second : first;
     }
 
     @Override
