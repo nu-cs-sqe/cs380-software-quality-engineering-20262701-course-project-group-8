@@ -394,4 +394,4 @@ TC 68 is used by the dead code refactor (PR #108), so this section starts at TC 
 |---|---|---|---|
 | Test Case 69 | Player owns a settlement at a different vertex | `false` |:white_check_mark:|
 | Test Case 70 | Player owns a settlement at `vertex` | `true` |:white_check_mark:|
-| Test Case 71 | Player owns a city at `vertex` | `true` |:x:|
+| Test Case 71 | Player owns a city at `vertex` | `true` |:white_check_mark:|
