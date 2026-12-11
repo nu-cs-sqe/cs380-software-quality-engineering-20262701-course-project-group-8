@@ -26,6 +26,7 @@ public final class GameLoop {
     private void tryTrade(Messages messages, Player player, Runnable trade)
     private Player readOtherPlayer(Game game, Messages messages)
     private ResourceType readResource(Messages messages)
+    private ResourceType readListedResource(Messages messages)
     private int readPositiveAmount(Messages messages)
     private void resolveRobber(Game game, Messages messages)
     private void discardExtraCards(Game game, Messages messages)
@@ -35,8 +36,8 @@ public final class GameLoop {
     private void chooseBuyDevelopmentCard(Game game, Messages messages)
     private void printVertices(Game game, Messages messages, List<Vertex> sites)
     private void printEdges(Game game, Messages messages, List<Edge> sites)
-    private String describeVertex(Game game, Vertex vertex)
-    private String describeEdge(Game game, Edge edge)
+    private String describeVertex(Game game, Messages messages, Vertex vertex)
+    private String describeEdge(Game game, Messages messages, Edge edge)
     private void printStatus(Messages messages, Player player)
     private int readListedChoice(Messages messages, int optionCount)
 }
@@ -77,12 +78,14 @@ Rules:
 - `resolveRobber()` runs only after a roll of 7, and it runs before the turn menu. It discards, moves the robber, then steals. `GameLoop` only prints and reads input; every change to hands, the bank and the robber goes through the `Game` robber methods, which delegate to the `Robber` the game owns (see `Game.md` and `Robber.md`).
 - `discardExtraCards()` walks the players in list order. `GameRules.getDiscardCount` is 0 for a hand of `DISCARD_THRESHOLD` (7) or fewer, and that player is not prompted. A larger hand discards half its cards, rounded down, one card at a time through `discardOneCard()`.
 - `discardOneCard()` uses `readResource()`. A resource the player does not hold prints `setup.invalid` and does not count. An accepted card leaves the player and returns to the bank.
-- `chooseRobberHex()` lists every board hex except the hex that currently holds the robber. Each option is `TERRAIN number`, numbered from 1. `readListedChoice()` selects one, and `Game.moveRobber` moves the robber there. The previous hex no longer has it.
+- `chooseRobberHex()` lists every board hex except the hex that currently holds the robber. Each option is the localized terrain name, its number, and ` @(q,r)` with the hex coordinate, numbered from 1. The desert has no number. `readListedChoice()` selects one, and `Game.moveRobber` moves the robber there. The previous hex no longer has it.
 - `stealFromNeighbor()` lists the other players who have a settlement or city on the new robber hex and at least one card, in player-list order. An empty list skips the prompt. Otherwise `readListedChoice()` selects one victim. The game's `Random` picks one of that player's cards the same way `ResourceHand.removeRandom` does: `nextInt(hand size)` indexes `ResourceType` order. The test random returns `n - 1`, so the stolen card is the last resource type the victim holds. That card moves to the current player.
 - `chooseBuildRoad()`, `chooseBuildSettlement()`, and `chooseBuildCity()` use `legalRoads()`, `legalSettlements()`, and the current player's `getSettlementLocations()` (any own settlement can become a city). An empty list prints `turn.cannot` and does not read a spot. Otherwise they print the same prompts and options as setup, read a listed choice, and call `tryBuild()`.
 - `chooseBuyDevelopmentCard()` calls `game.buyDevelopmentCard()`. On success it prints `turn.boughtCard` without revealing the card type, then `turn.status`. `IllegalStateException` prints `turn.cannot`. `turn.menu` lists the purchase as option 8.
 - `tryBuild()` runs the build. On success it prints `turn.built` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves the pieces unchanged.
-- `printVertices()` and `printEdges()` number each site from 1. `describeVertex()` joins each adjacent hex as `TERRAIN number`, separated by `, `. A vertex with no hexes is an empty description. `describeEdge()` joins the two endpoint descriptions with ` | `.
+- `printVertices()` and `printEdges()` number each site from 1. `describeVertex()` joins each adjacent hex as `Terrain number`, separated by `, `, then adds ` @` and the three cell coordinates of the vertex, such as `@(-2,0)(-1,-1)(-1,0)`. The terrain name comes from the `terrain.<TYPE>` message key, and the desert has no number. Two corners that touch the same hexes still differ by their cells. `describeEdge()` joins the two endpoint hex lists with ` | `, then adds ` @` and the two cells on either side of the edge.
+- `readListedResource()` lists the resources in `ResourceType` order, each named by its `resource.<TYPE>` message key.
+- Harbor text names a 2:1 harbor's resource by the same `resource.<TYPE>` key.
 - `printStatus()` prints `turn.status` with the player name, victory points, and the counts of brick, lumber, ore, grain, and wool.
 - Settlement options display applicable harbor information.
 - Bank trading displays the applicable exchange rate after the
@@ -225,6 +228,12 @@ Rules:
 | Input | line read | Interval [1, 5] | 0, 1, 5, 6, non-numeric |
 | Output | resource | Enum | `BRICK` for `1`, `WOOL` for `5`; `setup.invalid` once per rejected line |
 
+### Method: `readListedResource(Messages messages)`
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | language | Cases | English, Japanese |
+| Output | option lines | Cases | `1. Brick` through `5. Wool`; `1. レンガ` through `5. 羊毛` |
+
 ### Method: `readPositiveAmount(Messages messages)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
@@ -256,6 +265,7 @@ Rules:
 | Input | listed hexes | Collection | every board hex except the current robber hex |
 | Input | listed choice | Interval [1, list size] | 0, 1, last index, last index + 1, non-numeric |
 | Output | robber location | Cases | the chosen hex has the robber and the previous hex does not; `setup.invalid` once per rejected line |
+| Output | option text | Cases | `Terrain number @(q,r)`; the desert as `Desert @(q,r)` |
 
 ### Method: `stealFromNeighbor(Game game, Messages messages)`
 | | Description | Category | Boundary Values |
@@ -285,14 +295,17 @@ Rules:
 ### Method: `describeVertex(Game game, Vertex vertex)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | hexes at the vertex | Collection | 0, 1, 3 |
-| Output | description | Cases | empty string; `TERRAIN number`; those phrases joined by `, ` |
+| Input | hexes at the vertex | Collection | 1, 3 |
+| Input | terrain | Cases | a numbered terrain, the desert |
+| Input | language | Cases | English, Japanese |
+| Input | other listed corners | Collection | none touching the same hexes, one touching the same hexes |
+| Output | description | Cases | `Terrain number @cells`; those phrases joined by `, ` before `@cells`; `Desert` without a number |
 
 ### Method: `describeEdge(Game game, Edge edge)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | two endpoints | Collection | both described |
-| Output | description | Cases | endpoint text, ` \| `, endpoint text |
+| Output | description | Cases | endpoint hexes, ` \| `, endpoint hexes, then ` @` and the two cells beside the edge |
 
 ### Method: `printStatus(Messages messages, Player player)`
 | | Description | Category | Boundary Values |
@@ -450,6 +463,12 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 | Test Case 69 | Input `5`, then later `1` | The offered resource is wool and the requested resource is brick | covered by Test Case 55 |
 | Test Case 70 | Input `0`, then `6`, then `abc`, then `2` | `setup.invalid` is printed three times; the resource is lumber | :white_check_mark: |
 
+### Method under test: `readListedResource(Messages messages)`
+|              | State of the System | Expected output | Implemented? |
+|--------------|---------------------|-----------------|--------------|
+| Test Case 131 | English; `A` has no cards. Input is `7`, `2`, `4`, then `1` | The resource options are `1. Brick`, `2. Lumber`, `3. Ore`, `4. Grain`, `5. Wool` | :x: |
+| Test Case 132 | Japanese; `A` has no cards. Input is `7`, `2`, `4`, then `1` | The resource options are `1. レンガ`, `2. 木材`, `3. 鉱石`, `4. 穀物`, `5. 羊毛` | :x: |
+
 ### Method under test: `readPositiveAmount(Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
@@ -480,6 +499,8 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 |--------------|---------------------|-----------------|--------------|
 | Test Case 78 | Hands are small enough that nobody discards. Input for the hex list is `0`, then `abc`, then a number past the list, then `1` | `setup.invalid` is printed three times. The robber moves to the first listed hex | :white_check_mark: |
 | Test Case 79 | Input is hex `1` | The chosen hex has the robber and the desert does not | covered by Test Case 74 |
+| Test Case 129 | Same board as Test Case 40 after setup with every choice `1`; the dice roll 7; input `1` for the hex | The first hex option line is `1. Forest 3 @(-2,0)`; hex `(-2,1)`, also `Forest 3`, is listed as `2. Forest 3 @(-2,1)` | :x: |
+| Test Case 130 | Same board as Test Case 129, but the robber was first moved to hex `(-2,0)`; the dice roll 7 | The desert is listed as `Desert @(2,-1)`, with no number | :x: |
 
 ### Method under test: `stealFromNeighbor(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
@@ -499,25 +520,29 @@ The game is built with `keepOrderRandom()`, so the top development card is `MONO
 ### Method under test: `printVertices(Game game, Messages messages, List<Vertex> sites)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 40 | Setup starts on a board built from a `Random` whose `nextInt` always returns `0` | The first option line is `1. FORESTS 3, HILLS 4, HILLS 5`, the description of the first legal vertex | :white_check_mark: |
+| Test Case 40 | Setup starts on a board built from a `Random` whose `nextInt` always returns `0` | The first option line starts with `1. Forest 3, Hills 4, Hills 5`, the description of the first legal vertex | :x: |
 | Test Case 41 | The settlement list has several vertices | Option numbers run from `1` through the list size, one `setup.option` line each | :white_check_mark: |
 
 ### Method under test: `printEdges(Game game, Messages messages, List<Edge> sites)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 42 | Same board as Test Case 40; `A` places the first listed settlement | The first road option line is `1. FORESTS 3, HILLS 4 \| FORESTS 3, HILLS 4, HILLS 5`, the description of the first legal road | :white_check_mark: |
+| Test Case 42 | Same board as Test Case 40; `A` places the first listed settlement | The first road option line starts with `1. Forest 3, Hills 4 \| Forest 3, Hills 4, Hills 5`, the description of the first legal road | :x: |
 | Test Case 43 | The road list has several edges | Option numbers run from `1` through the list size | :white_check_mark: |
 
 ### Method under test: `describeVertex(Game game, Vertex vertex)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 44 | Same board as Test Case 40; the third listed vertex touches one hex | Terrain description is exactly `3. FORESTS 3`, excluding any optional harbor information | :white_check_mark: |
-| Test Case 45 | The vertex touches three hexes | The three `TERRAIN number` phrases are joined by `, ` | implemented in Test Case 40 |
+| Test Case 44 | Same board as Test Case 40; the third listed vertex touches one hex | Terrain description is exactly `3. Forest 3`, excluding the location and any harbor information | :x: |
+| Test Case 45 | The vertex touches three hexes | The three `Terrain number` phrases are joined by `, ` | implemented in Test Case 40 |
+| Test Case 125 | Same board as Test Case 40; the language is Japanese | The first option line starts with `1. 森林 3, 丘陵 4, 丘陵 5` | :x: |
+| Test Case 126 | Same board as Test Case 40; the third and fourth listed vertices both touch only `Forest 3` and a general harbor | Every option line is different; the third is `3. Forest 3 @(-3,0)(-2,-1)(-2,0) [Harbor 3:1]` and the fourth is `4. Forest 3 @(-3,0)(-3,1)(-2,0) [Harbor 3:1]` | :x: |
+| Test Case 127 | Same board as Test Case 40; the 51st listed vertex touches only the desert | The option line is `51. Desert @(2,-1)(3,-2)(3,-1)`, with no number | :x: |
 
 ### Method under test: `describeEdge(Game game, Edge edge)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 46 | The edge has two endpoints | The option text contains both endpoint descriptions separated by ` \| ` | implemented in Test Case 42 |
+| Test Case 128 | Same board as Test Case 40; `A` places the first listed settlement | The first road option line is `1. Forest 3, Hills 4 \| Forest 3, Hills 4, Hills 5 @(-2,0)(-1,-1)`, ending with the two cells beside the road | :x: |
 
 ### Method under test: `printStatus(Messages messages, Player player)`
 |              | State of the System | Expected output | Implemented? |
@@ -536,8 +561,9 @@ The game is built with `keepOrderRandom()`, so the top development card is `MONO
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 85 | Listed vertex belongs to a general harbor | Vertex description includes general 3:1 harbor | :white_check_mark: |
-| Test Case 86 | Listed vertex belongs to a resource-specific harbor | Vertex description includes resource type and 2:1 harbor | :white_check_mark: |
+| Test Case 86 | Listed vertex belongs to a resource-specific harbor | Vertex description ends with `[Lumber Harbor 2:1]` | :x: |
 | Test Case 87 | Listed vertex does not belong to a harbor | Vertex description does not include harbor information | :white_check_mark: |
+| Test Case 133 | Same as Test Case 86, but the language is Japanese | Vertex description ends with `[木材 港 2:1]` | :x: |
 
 ### Method under test: `chooseBankTrade(Game game, Messages messages)`
 
