@@ -35,7 +35,6 @@ public final class GameLoop {
     private static final String CANNOT_BUILD = "turn.cannot";
     private static final String SETTLEMENT_PROMPT = "setup.settlement";
     private static final String INVALID_CHOICE = "setup.invalid";
-    private static final int ROBBER_ROLL = 7;
 
     private final Scanner in;
     private final PrintStream out;
@@ -178,7 +177,7 @@ public final class GameLoop {
         int roll = dice.roll();
         out.println(messages.format("turn.roll", current.getName(), roll));
         game.distributeResources(roll);
-        if (roll == ROBBER_ROLL) {
+        if (roll == GameRules.ROBBER_ROLL) {
             resolveRobber(game, messages);
         }
         printStatus(messages, current);

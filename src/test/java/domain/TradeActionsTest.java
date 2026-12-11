@@ -764,6 +764,8 @@ public class TradeActionsTest {
         expect(alice.getCityLocations())
             .andStubReturn(List.of());
 
+        GameTestFixtures.stubBuildingQuery(alice);
+
         expect(alice.getResourceCount(ResourceType.LUMBER))
             .andStubReturn(3);
 
@@ -814,6 +816,8 @@ public class TradeActionsTest {
         expect(alice.getCityLocations())
             .andStubReturn(List.of());
 
+        GameTestFixtures.stubBuildingQuery(alice);
+
         expect(alice.getResourceCount(ResourceType.LUMBER))
             .andReturn(2);
 
@@ -853,6 +857,8 @@ public class TradeActionsTest {
 
         expect(alice.getCityLocations())
             .andStubReturn(List.of());
+
+        GameTestFixtures.stubBuildingQuery(alice);
 
         expect(alice.getResourceCount(ResourceType.LUMBER))
             .andStubReturn(2);
@@ -904,6 +910,8 @@ public class TradeActionsTest {
         expect(alice.getCityLocations())
             .andStubReturn(List.of());
 
+        GameTestFixtures.stubBuildingQuery(alice);
+
         expect(alice.getResourceCount(ResourceType.LUMBER))
             .andReturn(1);
 
@@ -943,6 +951,8 @@ public class TradeActionsTest {
 
         expect(alice.getCityLocations())
             .andStubReturn(List.of());
+
+        GameTestFixtures.stubBuildingQuery(alice);
 
         expect(alice.getResourceCount(ResourceType.BRICK))
             .andReturn(3);
