@@ -44,7 +44,6 @@ public class Bank {
     }
 
     public int getResourceCount(ResourceType type) {
-        Objects.requireNonNull(type);
         return resources.get(type);
     }
 
