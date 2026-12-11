@@ -6,10 +6,10 @@
 - **F2:** Ability to create players, assign each player a unique color, and track their respective resources, settlements, cities, roads, development cards, and victory points throughout the game.
 - **F3:** Ability to allow players to place their initial settlements and roads during the setup phase, following the placement rules and turn order of the game.
 - **F4:** Ability to roll two dice at the beginning of each player's turn and distribute resources to eligible players based on the number rolled and the terrain tiles adjacent to their settlements and cities.
-- **F5:** Ability to allow players to build roads, settlements, and cities by spending the required resources, while enforcing placement restrictions and connectivity rules.
-- **F6:** Ability to allow players to purchase and play development cards, including Knight, Road Building, Year of Plenty, Monopoly, and Victory Point cards, according to the game's rules.
-- **F7:** Ability to track the number of Knight cards played by each player and award the Largest Army bonus to the player who has played the most Knights, provided they have played at least three.
-- **F8:** Ability to move the robber when a 7 is rolled or a Knight card is played, allowing players to block resource production on a selected terrain tile and steal a random resource from an eligible adjacent opponent.
+- **F5:** Ability to build a road, a settlement, and a city on the current player's turn through `Game.buildRoad`, `Game.buildSettlement`, and `Game.buildCity`. A road costs 1 brick and 1 lumber and must touch the player's network. A settlement costs 1 brick, 1 lumber, 1 wool, and 1 grain and must sit on that player's road, clear of the distance rule. A city costs 3 ore and 2 grain and replaces one of that player's settlements. A short hand is rejected and nothing is placed. One added road does not end the game.
+- **F6:** Ability to buy a development card, then play a Knight, Year of Plenty, or Monopoly with the rules already in the domain. A card cannot be played on the turn it was bought. `GameRules.canPlayDevelopmentCard` allows one play on a later turn. A victory-point card is kept and cannot be played. A Knight moves the robber and does not steal. Road Building is not included.
+- **F7:** Ability to trade with another player or the bank on the current player's turn. A domestic trade is rejected when either hand is short. The bank rate is 4 without a harbor, 3 at a general harbor, and 2 at a matching harbor. Largest Army is not awarded.
+- **F8:** Ability to resolve a roll of 7 with the existing robber rules. Nobody is paid. A hand of more than 7 discards half, rounded down. The robber must move to a different hex, blocks that hex, and steals one card from an opponent who has a building there and at least one card.
 - **F9:** Ability to end the game when the current player builds a continuous road of at least 5. Ten stored victory points, Largest Army, and victory-point cards do not end the game.
 
 ## Step 1–3: Boundaries
@@ -48,32 +48,47 @@
 
 ### F5 Building
 
+After setup the current player already has 2 settlements and 2 roads. Each build is refused until the bank has supplied that cost. The city replaces the settlement just placed, so the player finishes with the setup settlements plus one city.
+
 | | Description | Category | Boundary values |
 |---|---|---|---|
 | Input | Hand vs cost | Cases | Cannot afford, can afford |
-| Output | Pieces placed | Integer | 1 road, 2 settlements, 1 city |
+| Input | Road cost | Integer | 1 brick and 1 lumber |
+| Input | Settlement cost | Integer | 1 brick, 1 lumber, 1 wool, and 1 grain |
+| Input | City cost | Integer | 3 ore and 2 grain |
+| Output | Pieces after the city | Integer | 3 roads, 2 settlements, 1 city |
 
 ### F6 Development cards
 
+Buying and the Knight, Year of Plenty, and Monopoly effects already exist. The one-card limit is `GameRules.canPlayDevelopmentCard`. The play methods do not keep that count, and they do not award points or steal a card.
+
 | | Description | Category | Boundary values |
 |---|---|---|---|
-| Input | Turn a card is played | Integer | Buy turn, a later turn, a turn that already played one card |
-| Input | Year of Plenty vs bank stock | Integer | Bank has 1, bank has enough for 2 |
+| Input | Turn a card is played | Integer | Buy turn, a later turn |
+| Input | Cards already played this turn | Integer | 0, 1 |
+| Input | Year of Plenty vs bank stock | Integer | Bank has 1, bank has 2 |
+| Output | Knight | Cases | Robber moves, no card is stolen |
 | Output | Victory Point card | Cases | Kept, cannot be played |
 
-### F7 Largest Army
+### F7 Trading
+
+`Game.trade` and `Game.tradeWithBank` apply these boundaries. The bank always exchanges exactly the player's rate for one card.
 
 | | Description | Category | Boundary values |
 |---|---|---|---|
-| Input | Knights played | Interval; the award starts at 3 and must be strictly ahead | 2, 3, tie at 3 |
+| Input | Domestic hands | Cases | Giver is short, both hands can pay |
+| Input | Cards held for a bank trade | Integer | One below the player's rate, the rate |
+| Output | Balances | Cases | Unchanged, exchanged |
 
 ### F8 Robber
+
+`Game.distributeResources` pays nothing on 7. `GameRules.getDiscardCount` is 0 at 7 cards and 4 at 8. `Robber` discards, moves, and steals.
 
 | | Description | Category | Boundary values |
 |---|---|---|---|
 | Input | Hand size on a 7 | Interval; discard starts above 7 | 7, 8 |
 | Input | Robber destination | Cases | Current hex, a different hex |
-| Input | Opponent hand | Integer | 1 resource |
+| Input | Opponent hand | Integer | 0, 1 |
 
 ### F9 Winning
 
@@ -116,25 +131,25 @@ The only win is a continuous road of at least 5, measured by `Game.longestRoadLe
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 5 | A hand cannot afford a road, a settlement, or a city. The bank then supplies each cost | Each purchase is rejected until the cost is covered, then the road, settlement, and city are placed. The road touches the settlement. The player finishes with 2 settlements and 1 city | :white_check_mark: |
+| Test Case 5 | After setup, the current player's hand is emptied. The bank then supplies each cost: 1 brick and 1 lumber, then 1 brick, 1 lumber, 1 wool, and 1 grain, then 3 ore and 2 grain | Each purchase is rejected until that cost is covered. The road is placed on an open end that can hold a settlement, the settlement is placed on that end, and the city replaces that settlement. The player finishes with 3 roads, 2 settlements, and 1 city, and the phase stays `PLAYING` | :white_check_mark: |
 
 ### Feature under test: F6
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 6 | The bank sells cards on turn 0 until the buyer holds a Knight, a Year of Plenty, a Monopoly, and a Victory Point card. Other hands hold brick | Nothing can be played on turn 0, and a second card cannot be played on a turn that already played one. Year of Plenty fails when the bank has one of the resource and succeeds when it has two. Monopoly takes every brick. The Knight is played. The Victory Point card cannot be played | :x: |
+| Test Case 6 | The bank sells cards on turn 0 until the buyer holds a Knight, a Year of Plenty, a Monopoly, and a Victory Point card. Other resource hands hold brick | Nothing can be played on turn 0. On a later turn the first card is allowed, and `GameRules.canPlayDevelopmentCard` rejects a second card. Year of Plenty fails when the bank has one of the resource and succeeds when it has two. Monopoly takes every brick from the other hands. The Knight moves the robber and does not steal. The Victory Point card stays unplayed | :x: |
 
 ### Feature under test: F7
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 7 | One player plays Knights one per turn | 2 Knights do not earn Largest Army. 3 Knights do. A tie at 3 does not | :x: |
+| Test Case 7 | The current player offers 1 brick for 1 lumber while holding no brick. The bank then supplies that brick and the receiver's lumber. The player's bank rate for another resource is R | The short trade is rejected and both hands stay the same. The supplied trade gives the brick to the receiver and the lumber to the giver. Holding R - 1 cards is rejected by the bank. Holding R cards returns one requested resource | :x: |
 
 ### Feature under test: F8
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 8 | The dice roll 7 while a player holds 8 resources. An opponent on the destination hex holds one resource. A Knight is then played | A roll of 7 pays nothing. A hand of 7 discards nothing; a hand of 8 discards 4 back to the bank. The robber cannot stay put, blocks the hex it moves to, and the opponent's resource is stolen. The Knight moves the robber again | :x: |
+| Test Case 8 | The dice roll 7. One player holds 8 cards taken from the bank, and another holds 7. An opponent with a building on the destination hex holds one card. Another opponent on that hex holds none | A roll of 7 pays nothing. The hand of 7 discards nothing. The hand of 8 discards 4 back to the bank. The robber cannot stay on its current hex. After the move, that hex pays nothing, the opponent with one card loses it, and the opponent with no cards is not robbed | :x: |
 
 ### Feature under test: F9
 
