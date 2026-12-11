@@ -6,6 +6,8 @@
 public class Bank {
     public static final int RESOURCE_SUPPLY = 19;
     public static final int DEVELOPMENT_CARD_SUPPLY = 25;
+    public static final String NO_DEVELOPMENT_CARDS_MESSAGE =
+        "Error: No development cards left";
 
     public Bank()
     public Bank(Random random)
@@ -26,7 +28,7 @@ public class Bank {
 - `giveResource()` moves cards out of the bank. If the bank holds fewer than `amount` -> `IllegalStateException`, and the count does not change.
 - `receiveResource()` moves cards back into the bank. The bank can never hold more than 19 of a type -> `IllegalStateException`, and the count does not change.
 - `drawDevelopmentCard()` removes the top card of the deck and returns it with `turnPurchased = currentTurn`.
-  An empty deck -> `IllegalStateException`. `currentTurn` < 0 -> `IllegalArgumentException`, and the deck does not change.
+  An empty deck -> `IllegalStateException` with `NO_DEVELOPMENT_CARDS_MESSAGE` (`Error: No development cards left`). `currentTurn` < 0 -> `IllegalArgumentException`, and the deck does not change. `DevelopmentCardActions.buyDevelopmentCard` uses the same message.
 
 ## Step 1-3: Analysis
 
@@ -120,5 +122,5 @@ public class Bank {
 | Test Case 20 | New bank, `drawDevelopmentCard(0)` | returned card has `turnPurchased` `0` (`canBePlayed(0)` is `false`), `getDevelopmentCardCount()` is `24` | :white_check_mark: |
 | Test Case 21 | New bank, `drawDevelopmentCard(-1)` | `IllegalArgumentException`, `getDevelopmentCardCount()` stays `25` | :white_check_mark: |
 | Test Case 22 | New bank, draw all 25 cards | 14 `KNIGHT`, 5 `VICTORY_POINT`, 2 `ROAD_BUILDING`, 2 `YEAR_OF_PLENTY`, 2 `MONOPOLY`; `getDevelopmentCardCount()` is `0` | :white_check_mark: |
-| Test Case 23 | Bank with empty deck, `drawDevelopmentCard(0)` | `IllegalStateException` | :white_check_mark: |
+| Test Case 23 | Bank with empty deck, `drawDevelopmentCard(0)` | `IllegalStateException` with `Error: No development cards left` | :white_check_mark: |
 | Test Case 24 | Two banks built with `new Random(42)`, draw all 25 cards from each | Both banks return the same order of types | :white_check_mark: |
