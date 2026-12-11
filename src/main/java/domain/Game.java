@@ -182,7 +182,7 @@ public final class Game {
         List<Edge> sites = new ArrayList<>();
 
         for (Edge edge : board.getEdges()) {
-            if (touches(edge, pendingSettlement) && !roadTaken(edge)) {
+            if (edge.touches(pendingSettlement) && !roadTaken(edge)) {
                 sites.add(edge);
             }
         }
@@ -238,7 +238,7 @@ public final class Game {
                 "Error: Edge does not belong to this board");
         }
 
-        if (!touches(edge, pendingSettlement)) {
+        if (!edge.touches(pendingSettlement)) {
             throw new IllegalArgumentException(
                 "Error: Road must connect to the new settlement");
         }
@@ -306,11 +306,6 @@ public final class Game {
             || player.getCityLocations().contains(vertex);
     }
 
-    private static boolean touches(Edge edge, Vertex vertex) {
-        return edge.getEndpoints().get(0).equals(vertex)
-            || edge.getEndpoints().get(1).equals(vertex);
-    }
-
     public void distributeResources(int roll) {
         if (roll != NO_PRODUCTION_ROLL) {
             production.distribute(roll);
@@ -373,7 +368,7 @@ public final class Game {
 
     private static boolean touchesAny(Edge edge, List<Vertex> vertices) {
         for (Vertex vertex : vertices) {
-            if (touches(edge, vertex)) {
+            if (edge.touches(vertex)) {
                 return true;
             }
         }
@@ -423,19 +418,14 @@ public final class Game {
     private static int extendRoad(Vertex end, List<Edge> roads, Set<Edge> used) {
         int longest = 0;
         for (Edge road : roads) {
-            if (!used.contains(road) && touches(road, end)) {
+            if (!used.contains(road) && road.touches(end)) {
                 used.add(road);
                 longest = Math.max(longest,
-                    1 + extendRoad(otherEnd(road, end), roads, used));
+                    1 + extendRoad(road.otherEnd(end), roads, used));
                 used.remove(road);
             }
         }
         return longest;
-    }
-
-    private static Vertex otherEnd(Edge road, Vertex end) {
-        List<Vertex> ends = road.getEndpoints();
-        return ends.get(0).equals(end) ? ends.get(1) : ends.get(0);
     }
 
     public void buildSettlement(Vertex vertex) {
