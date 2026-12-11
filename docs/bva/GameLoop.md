@@ -403,7 +403,7 @@ The three turn-menu build lists end with `0. Cancel` (`turn.cancel`, printed thr
 | Test Case 35 | The current player has no settlements; input `5` then `2` | `turn.cannot` is printed; the game quits on `2` | :white_check_mark: |
 | Test Case 36 | The player has a settlement and can pay; input `5` then `1` | `turn.cityPrompt` (`A, choose a settlement to upgrade to a city:`) is printed, not `setup.settlement`; that settlement becomes a city and `turn.built` is printed | :white_check_mark: |
 | Test Case 37 | The player has a settlement and cannot pay; input `5` then `1` | `turn.cannot` is printed; the city count is unchanged | :white_check_mark: |
-| Test Case 112 | The player has 2 settlements and is given 3 ore and 2 grain; input `5`, then `0`, then `2` | `0. Cancel` is printed; the city count is 0 and the settlement count is 2; `A`'s hand is unchanged; `turn.built` is not printed | :x: |
+| Test Case 112 | The player has 2 settlements and is given 3 ore and 2 grain; input `5`, then `0`, then `2` | `0. Cancel` is printed; the city count is 0 and the settlement count is 2; `A`'s hand is unchanged; `turn.built` is not printed | :white_check_mark: |
 
 ### Method under test: `readCancellableChoice(Messages messages, int optionCount)`
 Prints `0. Cancel` after the listed options, then accepts an integer in [`0`, `optionCount`]. `0` means cancel. A negative number, a number past the list, and a non-numeric line print `setup.invalid` and ask again.

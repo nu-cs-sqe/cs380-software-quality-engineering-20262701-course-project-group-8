@@ -469,7 +469,11 @@ public final class GameLoop {
         }
         out.println(messages.format("turn.cityPrompt", player.getName()));
         printVertices(game, messages, sites);
-        Vertex vertex = sites.get(readListedChoice(messages, sites.size()) - 1);
+        int choice = readCancellableChoice(messages, sites.size());
+        if (choice == CANCEL) {
+            return;
+        }
+        Vertex vertex = sites.get(choice - 1);
         tryBuild(messages, player, () -> game.buildCity(vertex));
     }
 

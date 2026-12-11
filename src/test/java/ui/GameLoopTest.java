@@ -1365,6 +1365,26 @@ public class GameLoopTest {
         assertEquals(2, a.getSettlementCount());
     }
 
+    // TC112
+    @Test
+    public void playTurn_cancelCityBuild_keepsSettlementsAndHand() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        giveFromBank(game, a, ResourceType.ORE, 3);
+        giveFromBank(game, a, ResourceType.GRAIN, 2);
+        int handSize = a.getResourceTotal();
+        GameLoop loop = loopWithInput("5\n0\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.indexOf("0. Cancel") > output.indexOf("A, choose a settlement to upgrade to a city:"));
+        assertEquals(0, a.getCityCount());
+        assertEquals(2, a.getSettlementCount());
+        assertEquals(handSize, a.getResourceTotal());
+        assertFalse(output.contains("Built."));
+    }
+
     // TC52
     @Test
     public void run_randomMovesSecondPlayerFirst_firstSettlementPromptIsForThatPlayer() {
