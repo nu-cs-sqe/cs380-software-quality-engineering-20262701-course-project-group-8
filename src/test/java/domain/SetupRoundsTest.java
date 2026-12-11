@@ -7,6 +7,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SetupRoundsTest {
 
@@ -77,6 +78,14 @@ public class SetupRoundsTest {
         place(rounds, 5);
 
         assertFalse(rounds.isFinished());
+    }
+
+    // TC8
+    @Test
+    public void isFinished_sixPlacements_returnsTrue() {
+        place(rounds, 6);
+
+        assertTrue(rounds.isFinished());
     }
 
     private static void place(SetupRounds rounds, int placements) {

@@ -7,6 +7,7 @@ import java.util.List;
 final class SetupRounds {
 
     private static final int SECOND_ROUND = 1;
+    private static final int ROUNDS = 2;
 
     private final List<Player> players;
     private int index;
@@ -21,7 +22,7 @@ final class SetupRounds {
     }
 
     boolean isFinished() {
-        return false;
+        return round >= ROUNDS;
     }
 
     void settlementPlaced(Vertex vertex) {
