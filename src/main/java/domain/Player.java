@@ -115,6 +115,10 @@ public class Player {
         return intersections.getRoadLocations();
     }
 
+    public boolean hasBuildingAt(Vertex vertex) {
+        return false;
+    }
+
     public void addIntersection(Vertex vertex, Building building) {
         intersections.addBuilding(vertex, building);
     }

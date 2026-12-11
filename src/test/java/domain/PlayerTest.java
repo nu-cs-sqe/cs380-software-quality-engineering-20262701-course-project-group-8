@@ -713,4 +713,12 @@ public class PlayerTest {
             () -> player.removeRandomResource(random));
         assertEquals(0, player.getResourceTotal());
     }
+
+    // TC69
+    @Test
+    public void hasBuildingAt_settlementAtDifferentVertex_returnsFalse() {
+        player.addIntersection(board.getVertices().get(0), Building.SETTLEMENT);
+
+        assertFalse(player.hasBuildingAt(board.getVertices().get(1)));
+    }
 }
