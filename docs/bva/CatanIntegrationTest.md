@@ -149,7 +149,7 @@ The only win is a continuous road of at least 5, measured by `Game.longestRoadLe
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 8 | The dice roll 7. One player holds 8 cards taken from the bank, and another holds 7. An opponent with a building on the destination hex holds one card. Another opponent on that hex holds none | A roll of 7 pays nothing. The hand of 7 discards nothing. The hand of 8 discards 4 back to the bank. The robber cannot stay on its current hex. After the move, that hex pays nothing, the opponent with one card loses it, and the opponent with no cards is not robbed | :x: |
+| Test Case 8 | The dice roll 7. One player holds 8 cards taken from the bank, and another holds 7. An opponent with a building on the destination hex holds one card. Another opponent on that hex holds none | A roll of 7 pays nothing. The hand of 7 discards nothing. The hand of 8 discards 4 back to the bank. The robber cannot stay on its current hex. After the move, that hex pays nothing, the opponent with one card loses it, and the opponent with no cards is not robbed | :white_check_mark: |
 
 ### Feature under test: F9
 

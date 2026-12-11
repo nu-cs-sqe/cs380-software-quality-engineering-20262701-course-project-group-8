@@ -54,10 +54,13 @@ public class CatanIntegrationTest {
         assertUniqueColors(players);
 
         Player player = players[0];
+        Board board = new Board(new Random(1));
+        Vertex home = board.getVertices().get(0);
+        Vertex next = board.getAdjacentVertices(home).get(0);
         player.addResource(ResourceType.LUMBER, 1);
-        player.addIntersection(vertex(0), Building.SETTLEMENT);
-        player.addIntersection(vertex(2), Building.CITY);
-        player.addRoad(new Edge(vertex(0), vertex(1)));
+        player.addIntersection(home, Building.SETTLEMENT);
+        player.addIntersection(separateVertex(board, home, next), Building.CITY);
+        player.addRoad(new Edge(home, next));
         player.addDevelopmentCard(new DevelopmentCard(DevelopmentCardType.KNIGHT, 0));
         player.addVictoryPoints(1);
 
@@ -235,6 +238,58 @@ public class CatanIntegrationTest {
         assertEquals(receiverLumber, receiver.getResourceCount(ResourceType.LUMBER));
 
         exchangeOreForWoolAtRate(game, giver);
+    }
+
+    // TC8, F8
+    @Test
+    public void f8_discardsOnSevenThenMovesTheRobberAndSteals() {
+        Player[] players = table(4);
+        Game game = new Game(Arrays.asList(players), new Random(1));
+        Hex blocked = hexWithoutRobber(game.getBoard());
+        List<Vertex> corners = game.getBoard().getVerticesAt(blocked);
+        players[2].addIntersection(corners.get(0), Building.SETTLEMENT);
+        players[3].addIntersection(corners.get(1), Building.SETTLEMENT);
+        supply(game, players[0], ResourceType.BRICK, 8);
+        supply(game, players[1], ResourceType.LUMBER, 7);
+        supply(game, players[2], ResourceType.WOOL, 1);
+
+        int[] beforeRoll = resourceTotals(players);
+        game.distributeResources(ROBBER_TOKEN);
+        assertEquals(beforeRoll[0], totalResources(players[0]));
+        assertEquals(beforeRoll[1], totalResources(players[1]));
+        assertEquals(beforeRoll[2], totalResources(players[2]));
+        assertEquals(beforeRoll[3], totalResources(players[3]));
+
+        GameRules rules = new GameRules();
+        assertEquals(0, rules.getDiscardCount(players[1].getResourceTotal()));
+        assertEquals(4, rules.getDiscardCount(players[0].getResourceTotal()));
+        Robber robber = new Robber(game.getBoard(), game.getBank(), new Random(1));
+        int bankBrick = game.getBank().getResourceCount(ResourceType.BRICK);
+        discard(robber, players[0], ResourceType.BRICK, 4);
+        assertEquals(4, players[0].getResourceCount(ResourceType.BRICK));
+        assertEquals(7, players[1].getResourceTotal());
+        assertEquals(bankBrick + 4, game.getBank().getResourceCount(ResourceType.BRICK));
+
+        Hex current = game.getBoard().getRobberHex();
+        assertThrows(IllegalArgumentException.class, () -> robber.moveTo(current));
+        assertTrue(current.hasRobber());
+        robber.moveTo(blocked);
+        assertTrue(blocked.hasRobber());
+        game.distributeResources(blocked.getNumberDisc());
+        assertEquals(1, players[2].getResourceTotal());
+        assertEquals(0, players[3].getResourceTotal());
+
+        assertEquals(List.of(players[2]), robber.victims(players[0], Arrays.asList(players)));
+        assertEquals(ResourceType.WOOL, robber.steal(players[0], players[2]));
+        assertEquals(0, players[2].getResourceTotal());
+        assertEquals(0, players[3].getResourceTotal());
+        assertEquals(1, players[0].getResourceCount(ResourceType.WOOL));
+    }
+
+    private static void discard(Robber robber, Player player, ResourceType type, int count) {
+        for (int card = 0; card < count; card++) {
+            robber.discard(player, type);
+        }
     }
 
     private static void exchangeOreForWoolAtRate(Game game, Player player) {
@@ -633,11 +688,13 @@ public class CatanIntegrationTest {
         return total;
     }
 
-    private static Vertex vertex(int n) {
-        return new Vertex(
-            new HexCoordinate(n, 0),
-            new HexCoordinate(n, 1),
-            new HexCoordinate(n + 1, 0));
+    private static Vertex separateVertex(Board board, Vertex first, Vertex second) {
+        for (Vertex vertex : board.getVertices()) {
+            if (vertex != first && vertex != second) {
+                return vertex;
+            }
+        }
+        throw new IllegalStateException("No separate vertex");
     }
 
     private static int count(List<Hex> hexes, TerrainType terrain) {
