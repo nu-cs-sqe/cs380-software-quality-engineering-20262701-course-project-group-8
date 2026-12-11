@@ -16,7 +16,7 @@ public class Bank {
     private static final int KNIGHT_CARDS = 14;
     private static final int VICTORY_POINT_CARDS = 5;
     private static final int PROGRESS_CARDS_PER_TYPE = 2;
-    private static final String INVALID_AMOUNT_MESSAGE = "Amount must be at least 1";
+    private static final String INVALID_AMOUNT_MESSAGE = "Error: Amount must be at least 1";
 
     private final List<DevelopmentCardType> developmentCards = new ArrayList<>();
     private final Map<ResourceType, Integer> resources = new EnumMap<>(ResourceType.class);
@@ -60,7 +60,7 @@ public class Bank {
         }
         int current = getResourceCount(type);
         if (amount > current) {
-            throw new IllegalStateException("Bank does not have enough " + type);
+            throw new IllegalStateException("Error: Bank does not have enough " + type);
         }
         resources.put(type, getResourceCount(type) - amount);
     }
@@ -72,7 +72,7 @@ public class Bank {
         int current = getResourceCount(type);
         if (current + amount > RESOURCE_SUPPLY) {
             throw new IllegalStateException(
-                    "Bank cannot hold more than " + RESOURCE_SUPPLY + " " + type);
+                    "Error: Bank cannot hold more than " + RESOURCE_SUPPLY + " " + type);
         }
         resources.put(type, current + amount);
     }
@@ -83,7 +83,7 @@ public class Bank {
 
     public DevelopmentCard drawDevelopmentCard(int currentTurn) {
         if (currentTurn < 0) {
-            throw new IllegalArgumentException("currentTurn must be >= 0");
+            throw new IllegalArgumentException("Error: currentTurn must be >= 0");
         }
         if (developmentCards.isEmpty()) {
             throw new IllegalStateException(NO_DEVELOPMENT_CARDS_MESSAGE);
