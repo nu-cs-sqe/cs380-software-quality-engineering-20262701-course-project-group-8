@@ -83,6 +83,20 @@ public class ResourceProductionTest {
         assertBankFull();
     }
 
+    // TC4
+    @Test
+    public void distribute_rollSeven_paysNothing() {
+        Board realBoard = new Board(new Random(0));
+        Vertex site = isolatedSite(realBoard, productiveHex(realBoard));
+        alice.addIntersection(site, Building.SETTLEMENT);
+
+        new ResourceProduction(realBoard, bank, List.of(alice, bob, cara))
+            .distribute(7);
+
+        assertEquals(0, alice.getResourceTotal());
+        assertBankFull();
+    }
+
     private static Hex productiveHex(Board realBoard) {
         for (Hex tile : realBoard.getHexes()) {
             if (tile.getTerrainType().producesResource()) {
