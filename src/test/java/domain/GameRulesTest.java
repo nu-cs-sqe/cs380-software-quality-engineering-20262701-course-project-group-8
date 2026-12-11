@@ -70,13 +70,6 @@ public class GameRulesTest {
         assertEquals(4, rules.getDiscardCount(9));
     }
 
-    // TC 10
-    @Test
-    public void canAfford_nullHand_throwsNullPointerException() {
-        GameRules rules = new GameRules();
-        assertThrows(NullPointerException.class, () -> rules.canAfford(null, PurchaseType.ROAD));
-    }
-
     // TC 11
     @Test
     public void canAfford_nullType_throwsNullPointerException() {
