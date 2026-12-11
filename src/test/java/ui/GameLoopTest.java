@@ -105,6 +105,10 @@ public class GameLoopTest {
         return loopSelector().select("1");
     }
 
+    private static Messages japanese() {
+        return loopSelector().select("2");
+    }
+
     private static Game playingGame(Player... players) {
         return startPlaying(new Game(List.of(players)));
     }
@@ -477,7 +481,19 @@ public class GameLoopTest {
         loop.runSetup(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertTrue(output.contains("1. FORESTS 3, HILLS 4, HILLS 5"));
+        assertTrue(output.contains("1. Forest 3, Hills 4, Hills 5"));
+    }
+
+    // TC125
+    @Test
+    public void runSetup_japanese_firstOptionUsesJapaneseTerrainNames() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, japanese());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("1. 森林 3, 丘陵 4, 丘陵 5"));
     }
 
     // TC41
@@ -511,7 +527,21 @@ public class GameLoopTest {
 
         String output = out.toString(StandardCharsets.UTF_8);
         String roads = output.substring(output.indexOf("A, choose a road:"));
-        assertTrue(roads.contains("1. FORESTS 3, HILLS 4 | FORESTS 3, HILLS 4, HILLS 5"));
+        assertTrue(roads.contains("1. Forest 3, Hills 4 | Forest 3, Hills 4, Hills 5"));
+    }
+
+    // TC128
+    @Test
+    public void runSetup_seededBoard_firstRoadOptionEndsWithCellsBesideRoad() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String roads = output.substring(output.indexOf("A, choose a road:"));
+        assertTrue(roads.lines().anyMatch(line -> line.equals(
+            "1. Forest 3, Hills 4 | Forest 3, Hills 4, Hills 5 @(-2,0)(-1,-1)")));
     }
 
     // TC43
@@ -549,8 +579,41 @@ public class GameLoopTest {
             output.indexOf("A, choose a road:"));
 
         assertTrue(block.lines()
-            .map(line -> line.split(" \\[", 2)[0])
-            .anyMatch(line -> line.equals("3. FORESTS 3")));
+            .map(line -> line.split(" [@\\[]", 2)[0])
+            .anyMatch(line -> line.equals("3. Forest 3")));
+    }
+
+    // TC126
+    @Test
+    public void runSetup_twoCornersTouchingSameHex_optionsShowDifferentCells() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        List<String> options = output.substring(
+            output.indexOf("A, choose a corner for your settlement:"),
+            output.indexOf("A, choose a road:")).lines()
+            .filter(line -> line.matches("\\d+\\. .*"))
+            .map(line -> line.split("\\. ", 2)[1])
+            .collect(Collectors.toList());
+        assertEquals(options.size(), options.stream().distinct().count());
+        assertEquals("Forest 3 @(-3,0)(-2,-1)(-2,0) [Harbor 3:1]", options.get(2));
+        assertEquals("Forest 3 @(-3,0)(-3,1)(-2,0) [Harbor 3:1]", options.get(3));
+    }
+
+    // TC127
+    @Test
+    public void runSetup_cornerTouchingOnlyDesert_optionShowsDesertWithoutNumber() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.lines()
+            .anyMatch(line -> line.equals("51. Desert @(2,-1)(3,-2)(3,-1)")));
     }
 
     // TC51
@@ -886,6 +949,36 @@ public class GameLoopTest {
         assertEquals(Bank.RESOURCE_SUPPLY - 1, game.getBank().getResourceCount(ResourceType.GRAIN));
     }
 
+    // TC131
+    @Test
+    public void playTurn_bankTradeInEnglish_listsResourceNames() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("7\n2\n4\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String list = String.join(System.lineSeparator(),
+            "1. Brick", "2. Lumber", "3. Ore", "4. Grain", "5. Wool");
+        assertTrue(output.contains(list));
+    }
+
+    // TC132
+    @Test
+    public void playTurn_bankTradeInJapanese_listsJapaneseResourceNames() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("7\n2\n4\n1\n");
+
+        loop.playTurn(game, japanese());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String list = String.join(System.lineSeparator(),
+            "1. レンガ", "2. 木材", "3. 鉱石", "4. 穀物", "5. 羊毛");
+        assertTrue(output.contains(list));
+    }
+
     // TC71
     @Test
     public void playTurn_invalidAmountThenTwo_printsInvalidThreeTimesAndGivesTwoWool() {
@@ -1017,6 +1110,34 @@ public class GameLoopTest {
         String output = out.toString(StandardCharsets.UTF_8);
         assertEquals(3, countOccurrences(output, "Enter a number from the list."));
         assertEquals(chosen, game.getBoard().getRobberHex());
+    }
+
+    // TC129
+    @Test
+    public void playTurn_rollSevenOnSeededBoard_hexOptionsShowNameNumberAndCoordinate() {
+        Game game = playingSeededGame();
+        GameLoop loop = loopWithInput("1\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        List<String> lines = out.toString(StandardCharsets.UTF_8).lines()
+            .collect(Collectors.toList());
+        int prompt = lines.indexOf("A, choose a hex for the robber:");
+        assertEquals("1. Forest 3 @(-2,0)", lines.get(prompt + 1));
+        assertEquals("2. Forest 3 @(-2,1)", lines.get(prompt + 2));
+    }
+
+    // TC130
+    @Test
+    public void playTurn_robberOffDesert_desertOptionShowsNoNumber() {
+        Game game = playingSeededGame();
+        game.moveRobber(firstOpenHex(game));
+        GameLoop loop = loopWithInput("1\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.lines().anyMatch(line -> line.equals("17. Desert @(2,-1)")));
     }
 
     // TC80
@@ -1433,7 +1554,26 @@ public class GameLoopTest {
 
         assertTrue(block.lines().anyMatch(line ->
             line.startsWith(option + ". ")
-                && line.endsWith("[LUMBER Harbor 2:1]")));
+                && line.endsWith("[Lumber Harbor 2:1]")));
+    }
+
+    // TC133
+    @Test
+    public void runSetup_japaneseLumberHarbor_printsJapaneseResourceName() {
+        Game game = seededSetupGame();
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == HarborType.LUMBER)
+            .findFirst()
+            .orElseThrow();
+        Vertex vertex = harbor.getEdge().getEndpoints().get(0);
+        int option = game.legalSetupSettlements().indexOf(vertex) + 1;
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, japanese());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.lines().anyMatch(line ->
+            line.startsWith(option + ". ") && line.endsWith("[木材 港 2:1]")));
     }
 
     // TC87

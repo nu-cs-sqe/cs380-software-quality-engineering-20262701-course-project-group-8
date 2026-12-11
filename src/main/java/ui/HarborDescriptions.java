@@ -30,6 +30,7 @@ public final class HarborDescriptions {
             return messages.get("harbor.general");
         }
 
-        return messages.format("harbor.specific", type);
+        return messages.format("harbor.specific",
+            messages.get("resource." + type.name()));
     }
 }

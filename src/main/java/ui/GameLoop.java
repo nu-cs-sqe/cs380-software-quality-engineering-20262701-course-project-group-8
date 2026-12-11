@@ -6,6 +6,7 @@ import domain.Game;
 import domain.GamePhase;
 import domain.GameRules;
 import domain.Hex;
+import domain.HexCoordinate;
 import domain.Player;
 import domain.PlayerColor;
 import domain.ResourceType;
@@ -96,7 +97,7 @@ public final class GameLoop {
         for (int i = 0; i < sites.size(); i++) {
             Vertex vertex = sites.get(i);
 
-            String description = describeVertex(game, vertex)
+            String description = describeVertex(game, messages, vertex)
                 + HarborDescriptions.describe(
                     game.getBoard(), vertex, messages);
 
@@ -106,21 +107,44 @@ public final class GameLoop {
 
     private void printEdges(Game game, Messages messages, List<Edge> sites) {
         for (int i = 0; i < sites.size(); i++) {
-            printOption(messages, i + 1, describeEdge(game, sites.get(i)));
+            printOption(messages, i + 1, describeEdge(game, messages, sites.get(i)));
         }
     }
 
-    private static String describeEdge(Game game, Edge edge) {
+    private static String describeEdge(Game game, Messages messages, Edge edge) {
         List<Vertex> ends = edge.getEndpoints();
-        return describeVertex(game, ends.get(0)) + " | " + describeVertex(game, ends.get(1));
+        List<HexCoordinate> sides = new ArrayList<>(ends.get(0).getCells());
+        sides.retainAll(ends.get(1).getCells());
+        return describeHexesAt(game, messages, ends.get(0)) + " | "
+            + describeHexesAt(game, messages, ends.get(1)) + location(sides);
     }
 
-    private static String describeVertex(Game game, Vertex vertex) {
+    private static String describeVertex(Game game, Messages messages, Vertex vertex) {
+        return describeHexesAt(game, messages, vertex) + location(vertex.getCells());
+    }
+
+    private static String describeHexesAt(Game game, Messages messages, Vertex vertex) {
         List<String> parts = new ArrayList<>();
         for (Hex hex : game.getBoard().getHexesAt(vertex)) {
-            parts.add(hex.getTerrainType() + " " + hex.getNumberDisc());
+            parts.add(describeHex(messages, hex));
         }
         return String.join(", ", parts);
+    }
+
+    private static String describeHex(Messages messages, Hex hex) {
+        String name = messages.get("terrain." + hex.getTerrainType().name());
+        if (!hex.getTerrainType().producesResource()) {
+            return name;
+        }
+        return name + " " + hex.getNumberDisc();
+    }
+
+    private static String location(List<HexCoordinate> cells) {
+        StringBuilder text = new StringBuilder(" @");
+        for (HexCoordinate cell : cells) {
+            text.append('(').append(cell.getQ()).append(',').append(cell.getR()).append(')');
+        }
+        return text.toString();
     }
 
     private int readListedChoice(Messages messages, int optionCount) {
@@ -332,7 +356,7 @@ public final class GameLoop {
     private ResourceType readListedResource(Messages messages) {
         ResourceType[] types = ResourceType.values();
         for (int i = 0; i < types.length; i++) {
-            printOption(messages, i + 1, types[i].toString());
+            printOption(messages, i + 1, messages.get("resource." + types[i].name()));
         }
         return types[readListedChoice(messages, types.length) - 1];
     }
@@ -348,8 +372,8 @@ public final class GameLoop {
         out.println(messages.format("robber.hex", game.getCurrentPlayer().getName()));
         for (int i = 0; i < sites.size(); i++) {
             Hex hex = sites.get(i);
-            printOption(messages, i + 1,
-                hex.getTerrainType() + " " + hex.getNumberDisc());
+            printOption(messages, i + 1, describeHex(messages, hex)
+                + location(List.of(hex.getCoordinate())));
         }
         game.moveRobber(sites.get(readListedChoice(messages, sites.size()) - 1));
     }
