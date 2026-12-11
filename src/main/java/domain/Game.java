@@ -215,6 +215,12 @@ public final class Game {
         this.phase = GamePhase.PLAYING;
     }
 
+    void skipSetupPlacements() {
+        while (!setup.isFinished()) {
+            setup.roadPlaced();
+        }
+    }
+
     public Player getCurrentPlayer() {
         if (phase == GamePhase.NOT_STARTED || phase == GamePhase.SETUP) {
             throw new IllegalStateException(
