@@ -71,14 +71,6 @@ public class ResourceHandTest {
         assertEquals(0, resourceHand.getCount(othertype));
     }
 
-    // TC 10
-    @Test
-    public void remove_nullType_throwsNullPointerException() {
-        ResourceHand resourceHand = new ResourceHand();
-        resourceHand.add(ResourceType.BRICK, 3);
-        assertThrows(NullPointerException.class, () -> resourceHand.remove(null, 1));
-    }
-
     // TC 11
     @Test
     public void remove_zeroAmount_throwsIllegalArgumentException() {

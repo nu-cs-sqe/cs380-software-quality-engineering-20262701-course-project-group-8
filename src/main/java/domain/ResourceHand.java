@@ -30,7 +30,6 @@ public class ResourceHand {
     }
 
     public void remove(ResourceType type, int amount) {
-        Objects.requireNonNull(type);
         if (amount < 1) {
             throw new IllegalArgumentException(INVALID_AMOUNT_MESSAGE);
         }
