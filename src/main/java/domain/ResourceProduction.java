@@ -34,6 +34,12 @@ final class ResourceProduction {
         }
     }
 
+    void grantStartingResources(Player player, Vertex vertex) {
+        for (Hex hex : board.getHexesAt(vertex)) {
+            payResource(player, hex.getTerrainType().getResource(), 1);
+        }
+    }
+
     private void collectHexClaims(Hex hex,
             Map<ResourceType, Map<Player, Integer>> claims) {
         ResourceType type = hex.getTerrainType().getResource();

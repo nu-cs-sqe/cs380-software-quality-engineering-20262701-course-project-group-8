@@ -52,5 +52,5 @@ final class ResourceProduction {
 ### Method under test: `grantStartingResources(Player player, Vertex vertex)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 11 | Vertex touches 3 productive hexes | `A` gains 1 resource of each hex's type; bank loses the same | :x: |
+| Test Case 11 | Vertex touches 3 productive hexes | `A` gains 1 resource of each hex's type; bank loses the same | :white_check_mark: |
 | Test Case 12 | Vertex touches the desert and 2 productive hexes | `A` gains only the 2 productive hexes' resources; bank loses the same | :x: |
