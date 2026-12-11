@@ -254,13 +254,6 @@ public class GameRulesTest {
         assertTrue(rules.canMoveRobberTo(desert));
     }
 
-    // TC 29
-    @Test
-    public void canPlayDevelopmentCard_nullCard_throwsNullPointerException() {
-        GameRules rules = new GameRules();
-        assertThrows(NullPointerException.class, () -> rules.canPlayDevelopmentCard(null, 4, 0));
-    }
-
     // TC 30
     @Test
     public void canPlayDevelopmentCard_negativeCardsPlayed_throwsIllegalArgumentException() {

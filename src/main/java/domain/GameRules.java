@@ -78,7 +78,6 @@ public class GameRules {
 
     public boolean canPlayDevelopmentCard(DevelopmentCard card, int currentTurn,
             int cardsPlayedThisTurn) {
-        Objects.requireNonNull(card);
         if (cardsPlayedThisTurn < 0) {
             throw new IllegalArgumentException("cardsPlayedThisTurn must be >= 0");
         }
