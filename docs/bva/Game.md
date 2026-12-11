@@ -29,6 +29,12 @@ public final class Game {
     public void trade(Player giver, ResourceType give, int giveAmount,
                       Player receiver, ResourceType receive, int receiveAmount)
     public void tradeWithBank(Player player, ResourceType offer, ResourceType request)
+    public int getBankTradeRate(Player player, ResourceType resource)
+    public List<Hex> robberMovableHexes()
+    public void moveRobber(Hex hex)
+    public List<Player> robberVictims()
+    public ResourceType stealFrom(Player victim)
+    public void discardToBank(Player player, ResourceType type)
     public int getTurnNumber()
     public DevelopmentCard buyDevelopmentCard()
     public void advanceTurn()
@@ -68,6 +74,16 @@ public final class Game {
   before any resources are transferred.
 - Domestic and bank trades may only be initiated by the current
   player during the PLAYING phase.
+- `getBankTradeRate(Player player, ResourceType resource)` returns the
+  bank rate for offering `resource`: 4, 3 with a general harbor, or 2
+  with a matching harbor. It delegates to `HarborTradeRates.getRate`
+  with this game's harbors, so the console does not reach into the board.
+- `Game` builds and owns one `Robber` from its board, bank, and `Random`.
+  `robberMovableHexes()`, `moveRobber(Hex)`, `robberVictims()`,
+  `stealFrom(Player)`, and `discardToBank(Player, ResourceType)` delegate
+  to it; `robberVictims()` and `stealFrom(Player)` use the current player
+  as the thief. Robber rules are tested in `Robber.md`; these cases only
+  check the delegation.
 - Invalid lifecycle operations throw `IllegalStateException`. Exception types for invalid player arguments depend on the specific method and input; see the test cases.
 
 ## Step 1-3: Analysis
@@ -242,6 +258,22 @@ public final class Game {
 | Input | Applicable exchange rate | Discrete | 2, 3, 4 |
 | Input | Number of offered cards | Interval | rate - 1, rate, rate + 1 |
 | Input | Bank stock of offered resource | Interval | 19 - rate, 20 - rate |
+
+### Method: `getBankTradeRate(Player player, ResourceType resource)`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | harbor the player can use | Cases | none, general harbor, harbor matching `resource` |
+| Output | trade rate | Discrete | 4, 3, 2 |
+
+### Method: robber delegation (`robberMovableHexes`, `moveRobber`, `robberVictims`, `stealFrom`, `discardToBank`)
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | robber hex | Cases | desert (new game), another board hex |
+| Input | opponent on the robber hex | Cases | settlement with 1 card |
+| Input | cards of the type to discard | Integer | 1 |
+| Output | hexes, victims, stolen card, or changed hands and bank | Cases | same result as the matching `Robber` method |
 
 ### Method: `distributeResources(int roll)`
 
@@ -656,3 +688,23 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 | Test Case 149 | `PLAYING`; `A` has 3 roads in one chain; builds a legal road extending the chain | Phase stays `PLAYING`; `getWinner()` throws `IllegalStateException`; `A` has 4 roads | :white_check_mark: |
 | Test Case 150 | `PLAYING`; `A` has two chains of 2 roads; builds a legal road that extends only one of them | `A` has 5 roads but longest is 3; phase stays `PLAYING`; `getWinner()` throws `IllegalStateException` | :white_check_mark: |
 | Test Case 155 | `PLAYING`; `A` has 4 roads in one chain and `B` has a settlement on the vertex after the second road; `A` builds a legal road extending the chain | `A` has 5 roads but longest is 3; phase stays `PLAYING`; `getWinner()` throws `IllegalStateException` | :white_check_mark: |
+
+### Method under test: `getBankTradeRate(Player player, ResourceType resource)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 156 | `PLAYING`; `A` has no building on a harbor; resource is `LUMBER` | 4 | :white_check_mark: |
+| Test Case 157 | `PLAYING`; `A` has a settlement on a general harbor; resource is `LUMBER` | 3 | :white_check_mark: |
+| Test Case 158 | `PLAYING`; `A` has a settlement on a `LUMBER` harbor; resource is `LUMBER` | 2 | :white_check_mark: |
+
+### Method under test: robber delegation
+
+Players are `A` (current), `B`, `C`, in `PLAYING`.
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 159 | New game; robber on the desert | `robberMovableHexes()` returns the 18 other hexes in board order | :white_check_mark: |
+| Test Case 160 | Robber on the desert; `moveRobber(X)` for another board hex `X` | `X` has the robber; the desert does not | :white_check_mark: |
+| Test Case 161 | Robber moved to `X`; `B` has a settlement on `X` and 1 wool | `robberVictims()` returns `[B]` | :white_check_mark: |
+| Test Case 162 | Robber moved to `X`; `B` has a settlement on `X` and 1 wool; `stealFrom(B)` | Returns `WOOL`; `A` has 1 wool; `B` has 0 cards | :white_check_mark: |
+| Test Case 163 | `A` has 1 lumber taken from the bank (bank has 18); `discardToBank(A, LUMBER)` | `A` has 0 lumber; bank has 19 lumber | :white_check_mark: |

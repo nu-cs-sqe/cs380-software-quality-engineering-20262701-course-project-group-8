@@ -5,12 +5,10 @@ import domain.Edge;
 import domain.Game;
 import domain.GamePhase;
 import domain.GameRules;
-import domain.HarborTradeRates;
 import domain.Hex;
 import domain.Player;
 import domain.PlayerColor;
 import domain.ResourceType;
-import domain.Robber;
 import domain.Vertex;
 import java.io.PrintStream;
 import java.util.ArrayList;
@@ -273,8 +271,7 @@ public final class GameLoop {
 
         ResourceType offer = readResource(messages);
 
-        int rate = HarborTradeRates.getRate(
-            player, offer, game.getBoard().getHarbors());
+        int rate = game.getBankTradeRate(player, offer);
 
         out.println(messages.format("trade.rate", rate));
 
@@ -341,26 +338,25 @@ public final class GameLoop {
     }
 
     private void resolveRobber(Game game, Messages messages) {
-        Robber robber = new Robber(game.getBoard(), game.getBank(), random);
-        discardExtraCards(game, messages, robber);
-        chooseRobberHex(game, messages, robber);
-        stealFromNeighbor(game, messages, robber);
+        discardExtraCards(game, messages);
+        chooseRobberHex(game, messages);
+        stealFromNeighbor(game, messages);
     }
 
-    private void chooseRobberHex(Game game, Messages messages, Robber robber) {
-        List<Hex> sites = robber.movableHexes();
+    private void chooseRobberHex(Game game, Messages messages) {
+        List<Hex> sites = game.robberMovableHexes();
         out.println(messages.format("robber.hex", game.getCurrentPlayer().getName()));
         for (int i = 0; i < sites.size(); i++) {
             Hex hex = sites.get(i);
             printOption(messages, i + 1,
                 hex.getTerrainType() + " " + hex.getNumberDisc());
         }
-        robber.moveTo(sites.get(readListedChoice(messages, sites.size()) - 1));
+        game.moveRobber(sites.get(readListedChoice(messages, sites.size()) - 1));
     }
 
-    private void stealFromNeighbor(Game game, Messages messages, Robber robber) {
+    private void stealFromNeighbor(Game game, Messages messages) {
         Player current = game.getCurrentPlayer();
-        List<Player> victims = robber.victims(current, game.getPlayers());
+        List<Player> victims = game.robberVictims();
         if (victims.isEmpty()) {
             return;
         }
@@ -369,23 +365,23 @@ public final class GameLoop {
             printOption(messages, i + 1, victims.get(i).getName());
         }
         Player victim = victims.get(readListedChoice(messages, victims.size()) - 1);
-        robber.steal(current, victim);
+        game.stealFrom(victim);
     }
 
-    private void discardExtraCards(Game game, Messages messages, Robber robber) {
+    private void discardExtraCards(Game game, Messages messages) {
         for (Player player : game.getPlayers()) {
             int discards = rules.getDiscardCount(player.getResourceTotal());
             for (int i = 0; i < discards; i++) {
-                discardOneCard(messages, robber, player);
+                discardOneCard(game, messages, player);
             }
         }
     }
 
-    private void discardOneCard(Messages messages, Robber robber, Player player) {
+    private void discardOneCard(Game game, Messages messages, Player player) {
         while (true) {
             ResourceType type = readDiscard(messages);
             if (player.getResourceCount(type) > 0) {
-                robber.discard(player, type);
+                game.discardToBank(player, type);
                 return;
             }
             out.println(messages.get(INVALID_CHOICE));
