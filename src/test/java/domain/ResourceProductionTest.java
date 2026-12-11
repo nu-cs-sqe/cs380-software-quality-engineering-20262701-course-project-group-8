@@ -152,6 +152,37 @@ public class ResourceProductionTest {
         assertEquals(0, bank.getResourceCount(ResourceType.LUMBER));
     }
 
+    // TC10
+    @Test
+    public void distribute_shortLumberButEnoughBrick_paysOnlyBrick() {
+        Vertex citySite = vertex(0);
+        Vertex settlementSite = vertex(2);
+        Vertex brickSite = vertex(4);
+        Hex forest = new Hex(TerrainType.FORESTS, ROLL,
+            new HexCoordinate(0, 0));
+        Hex hills = new Hex(TerrainType.HILLS, ROLL,
+            new HexCoordinate(1, 0));
+        alice.addIntersection(citySite, Building.CITY);
+        bob.addIntersection(settlementSite, Building.SETTLEMENT);
+        bob.addIntersection(brickSite, Building.SETTLEMENT);
+        bank.giveResource(ResourceType.LUMBER, 17);
+
+        expect(board.getHexesProducingResource(ROLL))
+            .andReturn(List.of(forest, hills));
+        expect(board.getVerticesAt(forest))
+            .andReturn(List.of(citySite, settlementSite));
+        expect(board.getVerticesAt(hills)).andReturn(List.of(brickSite));
+        replay(board);
+
+        production.distribute(ROLL);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bob.getResourceCount(ResourceType.LUMBER));
+        assertEquals(2, bank.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, bob.getResourceCount(ResourceType.BRICK));
+        assertEquals(18, bank.getResourceCount(ResourceType.BRICK));
+    }
+
     // TC3
     @Test
     public void distribute_settlementOnUnrolledHex_paysNothing() {
