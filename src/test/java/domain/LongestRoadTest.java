@@ -181,6 +181,23 @@ public class LongestRoadTest {
         assertThrows(IllegalStateException.class, game::getWinner);
     }
 
+    // TC155
+    @Test
+    public void buildRoad_fifthRoadInChainSplitByOpponent_keepsGamePlaying() {
+        List<Vertex> path = GameTestFixtures.boardPath(game.getBoard(), 5);
+        startPlaying();
+        GameTestFixtures.addRoadChain(alice, path.subList(0, 5));
+        bob.addIntersection(path.get(2), Building.SETTLEMENT);
+        payForRoad();
+
+        game.buildRoad(new Edge(path.get(4), path.get(5)));
+
+        assertEquals(5, alice.getRoadCount());
+        assertEquals(3, game.longestRoadLength(alice));
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertThrows(IllegalStateException.class, game::getWinner);
+    }
+
     private void startPlaying() {
         game.startGame();
         GameTestFixtures.completeSetupForTest(game);
