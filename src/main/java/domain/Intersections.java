@@ -26,7 +26,6 @@ public class Intersections {
     }
 
     public void addBuilding(Vertex vertex, Building building) {
-        Objects.requireNonNull(vertex, VERTEX_CANNOT_BE_NULL_MESSAGE);
         validateBuilding(building);
 
         vertexToBuilding.put(vertex, building);

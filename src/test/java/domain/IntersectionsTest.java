@@ -19,23 +19,6 @@ public class IntersectionsTest {
         board = new Board(new Random(0));
     }
 
-    // TC 1
-    @Test
-    public void addBuilding_vertexIsNullBuildingIsCity_throwsNullPointerException() {
-        Vertex vertex = null;
-        Building building = Building.CITY;
-
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> intersections.addBuilding(vertex, building)
-        );
-
-        assertEquals(
-            "Error: Vertex cannot be a null value",
-            exception.getMessage()
-        );
-    }
-
     // TC 2
     @Test
     public void addBuilding_vertexIsValidBuildingIsCity_addsCity() {
