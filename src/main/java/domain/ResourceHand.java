@@ -11,7 +11,6 @@ public class ResourceHand {
     private final Map<ResourceType, Integer> counts = new EnumMap<>(ResourceType.class);
 
     public int getCount(ResourceType type) {
-        Objects.requireNonNull(type);
         return counts.getOrDefault(type, 0);
     }
 

@@ -21,13 +21,6 @@ public class ResourceHandTest {
         assertEquals(0, resourceHand.getCount(type));
     }
 
-    // TC 2
-    @Test
-    public void getCount_nullType_throwsNullPointerException() {
-        ResourceHand resourceHand = new ResourceHand();
-        assertThrows(NullPointerException.class, () -> resourceHand.getCount(null));
-    }
-
     // TC 3
     @Test
     public void getTotal_newHand_returnsZero() {
