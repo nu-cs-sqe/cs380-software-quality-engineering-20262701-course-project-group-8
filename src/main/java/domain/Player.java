@@ -12,15 +12,12 @@ public class Player {
     private int victoryPoints;
     private final Intersections intersections;
     private final List<DevelopmentCard> developmentCards = new ArrayList<>();
-    private static final String NAME_CANNOT_BE_NULL_MESSAGE = 
-                        "Error: Name cannot be a null value";
     private static final String COLOR_CANNOT_BE_NULL_MESSAGE = 
                         "Error: Color cannot be a null value";
     private static final String RESOURCE_CANNOT_BE_NULL_MESSAGE = 
                         "Error: Resource cannot be a null value";
 
     public Player(String name, PlayerColor color) {
-        Objects.requireNonNull(name, NAME_CANNOT_BE_NULL_MESSAGE);
         Objects.requireNonNull(color, COLOR_CANNOT_BE_NULL_MESSAGE);
 
         this.name = name;
