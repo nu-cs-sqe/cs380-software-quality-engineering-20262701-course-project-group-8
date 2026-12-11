@@ -324,11 +324,6 @@ public final class GameLoop {
         return readListedResource(messages);
     }
 
-    private ResourceType readDiscard(Messages messages) {
-        out.println(messages.get("robber.discard"));
-        return readListedResource(messages);
-    }
-
     private ResourceType readListedResource(Messages messages) {
         ResourceType[] types = ResourceType.values();
         for (int i = 0; i < types.length; i++) {
@@ -371,15 +366,16 @@ public final class GameLoop {
     private void discardExtraCards(Game game, Messages messages) {
         for (Player player : game.getPlayers()) {
             int discards = rules.getDiscardCount(player.getResourceTotal());
-            for (int i = 0; i < discards; i++) {
-                discardOneCard(game, messages, player);
+            for (int left = discards; left > 0; left--) {
+                discardOneCard(game, messages, player, left);
             }
         }
     }
 
-    private void discardOneCard(Game game, Messages messages, Player player) {
+    private void discardOneCard(Game game, Messages messages, Player player, int left) {
         while (true) {
-            ResourceType type = readDiscard(messages);
+            out.println(messages.format("robber.discard", player.getName(), left));
+            ResourceType type = readListedResource(messages);
             if (player.getResourceCount(type) > 0) {
                 game.discardToBank(player, type);
                 return;

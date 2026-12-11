@@ -29,7 +29,7 @@ public final class GameLoop {
     private int readPositiveAmount(Messages messages)
     private void resolveRobber(Game game, Messages messages)
     private void discardExtraCards(Game game, Messages messages)
-    private void discardOneCard(Game game, Messages messages, Player player)
+    private void discardOneCard(Game game, Messages messages, Player player, int left)
     private void chooseRobberHex(Game game, Messages messages)
     private void stealFromNeighbor(Game game, Messages messages)
     private void chooseBuyDevelopmentCard(Game game, Messages messages)
@@ -246,7 +246,7 @@ Rules:
 | Input | `getDiscardCount` | Cases | 0, half the hand rounded down |
 | Output | hands and bank | Cases | a hand of 7 is unchanged and is not prompted; a hand of 8 loses 4 cards and the bank receives those cards |
 
-### Method: `discardOneCard(Game game, Messages messages, Player player)`
+### Method: `discardOneCard(Game game, Messages messages, Player player, int left)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | chosen resource | Cases | a resource the player holds, a resource the player does not hold |
@@ -479,11 +479,11 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 | Test Case 75 | `A` has 8 lumber, so the bank holds 11. `B` and `C` have none. Input is lumber `2` four times, then hex `1`, then `1` | `A` has 4 lumber. The bank has 15 lumber. `B` and `C` are not prompted to discard | :white_check_mark: |
 | Test Case 76 | `A` has 7 cards | `A` is not prompted, and the hand and the bank stay unchanged | covered by Test Case 74 |
 
-### Method under test: `discardOneCard(Game game, Messages messages, Player player)`
+### Method under test: `discardOneCard(Game game, Messages messages, Player player, int left)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 77 | `A` has 8 lumber and no brick. The first discard line is brick `1`, then lumber `2` four times | `setup.invalid` is printed once. `A` has 4 lumber and the bank received those 4 | :white_check_mark: |
-| Test Case 96 | `A` has 8 lumber. `B` and `C` have none. Input is lumber `2` four times, then hex `1`, then `1` | `robber.discard` is printed four times, naming `A` with 4, 3, 2, then 1 cards left, in that order ("A, discard a card (4 left):" ... "A, discard a card (1 left):") | :x: |
+| Test Case 96 | `A` has 8 lumber. `B` and `C` have none. Input is lumber `2` four times, then hex `1`, then `1` | `robber.discard` is printed four times, naming `A` with 4, 3, 2, then 1 cards left, in that order ("A, discard a card (4 left):" ... "A, discard a card (1 left):") | :white_check_mark: |
 | Test Case 97 | `A` has 7 lumber and `B` has 8 wool. `C` has none. Input is wool `5` four times, then hex `1`, then `1` | `robber.discard` names `B` ("B, discard a card (4 left):" first). No discard prompt names `A`. `B` has 4 wool and `A` still has 7 lumber | :x: |
 | Test Case 98 | `A` has 8 lumber and no brick. The first discard line is brick `1`, then lumber `2` four times | The rejected card does not count: "A, discard a card (4 left):" is printed twice and "A, discard a card (3 left):" once | :x: |
 

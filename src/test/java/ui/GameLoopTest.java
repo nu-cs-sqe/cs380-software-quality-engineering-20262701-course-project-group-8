@@ -939,7 +939,7 @@ public class GameLoopTest {
         Hex robber = game.getBoard().getRobberHex();
         assertEquals(8, a.getResourceCount(ResourceType.LUMBER));
         assertEquals(TerrainType.DESERTS, robber.getTerrainType());
-        assertFalse(output.contains("Discard a card:"));
+        assertFalse(output.contains("discard a card"));
     }
 
     // TC74
@@ -982,7 +982,7 @@ public class GameLoopTest {
             game.getBank().getResourceCount(ResourceType.LUMBER));
         assertEquals(0, b.getResourceCount(ResourceType.LUMBER));
         assertEquals(0, c.getResourceCount(ResourceType.LUMBER));
-        assertEquals(4, countOccurrences(output, "Discard a card:"));
+        assertEquals(4, countOccurrences(output, "A, discard a card ("));
     }
 
     // TC77
@@ -1002,6 +1002,29 @@ public class GameLoopTest {
         assertEquals(0, a.getResourceCount(ResourceType.BRICK));
         assertEquals(Bank.RESOURCE_SUPPLY - 4,
             game.getBank().getResourceCount(ResourceType.LUMBER));
+    }
+
+    // TC96
+    @Test
+    public void playTurn_discardFourFromEightLumber_promptNamesPlayerAndCountsDown() {
+        Player a = new Player("A", PlayerColor.RED);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        giveFromBank(game, a, ResourceType.LUMBER, 8);
+        GameLoop loop = loopWithInput("2\n2\n2\n2\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int four = output.indexOf("A, discard a card (4 left):");
+        int three = output.indexOf("A, discard a card (3 left):");
+        int two = output.indexOf("A, discard a card (2 left):");
+        int one = output.indexOf("A, discard a card (1 left):");
+        assertTrue(four >= 0);
+        assertTrue(three > four);
+        assertTrue(two > three);
+        assertTrue(one > two);
+        assertEquals(4, countOccurrences(output, "discard a card ("));
     }
 
     // TC78
