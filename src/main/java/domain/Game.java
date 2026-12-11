@@ -10,15 +10,8 @@ import java.util.Set;
 
 public final class Game {
 
-    private static final int MIN_PLAYERS = 3;
-    private static final int MAX_PLAYERS = 4;
     private static final int SECOND_SETUP_ROUND = 1;
     private static final int SETUP_ROUNDS = 2;
-    private static final int NO_PRODUCTION_ROLL = 7;
-    private static final int MAX_ROADS = 15;
-    private static final int MAX_SETTLEMENTS = 5;
-    private static final int MAX_CITIES = 4;
-    private static final int BUILDING_VICTORY_POINTS = 1;
 
     private final List<Player> players;
     private final Board board;
@@ -53,13 +46,13 @@ public final class Game {
     }
 
     private static void validatePlayerCount(List<Player> players) {
-        if (players.size() < MIN_PLAYERS) {
+        if (players.size() < GameRules.MIN_PLAYERS) {
             throw new IllegalArgumentException(
-                "Error: Game must have at least " + MIN_PLAYERS + " players");
+                "Error: Game must have at least " + GameRules.MIN_PLAYERS + " players");
         }
-        if (players.size() > MAX_PLAYERS) {
+        if (players.size() > GameRules.MAX_PLAYERS) {
             throw new IllegalArgumentException(
-                "Error: Game cannot have more than " + MAX_PLAYERS + " players");
+                "Error: Game cannot have more than " + GameRules.MAX_PLAYERS + " players");
         }
     }
 
@@ -219,7 +212,7 @@ public final class Game {
         Player player = getSetupPlayer();
 
         player.addIntersection(vertex, Building.SETTLEMENT);
-        player.addVictoryPoints(BUILDING_VICTORY_POINTS);
+        player.addVictoryPoints(GameRules.BUILDING_VICTORY_POINTS);
 
         grantStartingResources(player, vertex);
 
@@ -302,7 +295,7 @@ public final class Game {
     }
 
     public void distributeResources(int roll) {
-        if (roll != NO_PRODUCTION_ROLL) {
+        if (roll != GameRules.ROBBER_ROLL) {
             production.distribute(roll);
         }
     }
@@ -380,7 +373,7 @@ public final class Game {
 
         Player player = getCurrentPlayer();
 
-        if (player.getRoadCount() >= MAX_ROADS) {
+        if (player.getRoadCount() >= GameRules.MAX_ROADS) {
             throw new IllegalStateException(
                 "Error: Player has reached maximum road count");
         }
@@ -433,7 +426,7 @@ public final class Game {
 
         Player player = getCurrentPlayer();
 
-        if (player.getSettlementCount() >= MAX_SETTLEMENTS) {
+        if (player.getSettlementCount() >= GameRules.MAX_SETTLEMENTS) {
             throw new IllegalStateException(
                 "Error: Player has reached maximum settlement count");
         }
@@ -441,7 +434,7 @@ public final class Game {
         payForPurchase(player, PurchaseType.SETTLEMENT);
 
         player.addIntersection(vertex, Building.SETTLEMENT);
-        player.addVictoryPoints(BUILDING_VICTORY_POINTS);
+        player.addVictoryPoints(GameRules.BUILDING_VICTORY_POINTS);
     }
 
     private boolean blockedByOpponentBuilding(
@@ -466,7 +459,7 @@ public final class Game {
                 "Error: Player must own a settlement at this vertex");
         }
 
-        if (player.getCityCount() >= MAX_CITIES) {
+        if (player.getCityCount() >= GameRules.MAX_CITIES) {
             throw new IllegalStateException(
                 "Error: Player has reached maximum city count");
         }
@@ -474,7 +467,7 @@ public final class Game {
         payForPurchase(player, PurchaseType.CITY);
 
         player.addIntersection(vertex, Building.CITY);
-        player.addVictoryPoints(BUILDING_VICTORY_POINTS);
+        player.addVictoryPoints(GameRules.BUILDING_VICTORY_POINTS);
     }
 
     private void validatePlayingPhase() {
