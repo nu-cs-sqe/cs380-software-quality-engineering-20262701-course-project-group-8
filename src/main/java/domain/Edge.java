@@ -35,6 +35,9 @@ public final class Edge {
     }
 
     public Vertex otherEnd(Vertex vertex) {
+        if (!touches(vertex)) {
+            throw new IllegalArgumentException("Error: Vertex is not an endpoint of this edge");
+        }
         return first.equals(vertex) ? second : first;
     }
 

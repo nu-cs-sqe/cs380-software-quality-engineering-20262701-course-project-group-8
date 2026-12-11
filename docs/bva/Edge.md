@@ -59,4 +59,4 @@ public final class Edge {
 |---|---|---|---|
 | Test Case 12 | `vertex` is the lower endpoint | The higher endpoint |:white_check_mark:|
 | Test Case 13 | `vertex` is the higher endpoint | The lower endpoint |:white_check_mark:|
-| Test Case 14 | `vertex` is not an endpoint | `IllegalArgumentException` |:x:|
+| Test Case 14 | `vertex` is not an endpoint | `IllegalArgumentException` |:white_check_mark:|

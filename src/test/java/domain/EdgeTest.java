@@ -144,4 +144,15 @@ public class EdgeTest {
 
         assertEquals(lower, edge.otherEnd(higher));
     }
+
+    // TC14
+    @Test
+    public void otherEnd_vertexNotOnEdge_throwsIllegalArgumentException() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+        Vertex elsewhere = vertex(0, 0, 0, 1, -1, 1);
+        Edge edge = new Edge(lower, higher);
+
+        assertThrows(IllegalArgumentException.class, () -> edge.otherEnd(elsewhere));
+    }
 }
