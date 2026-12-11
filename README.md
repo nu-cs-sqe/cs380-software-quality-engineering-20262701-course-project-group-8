@@ -38,5 +38,5 @@ Our game's winning condition is solely based on the Longest Road Award. It does 
 
 A few rules were left as they are because existing tests depend on them.
 
-- The game ends only when `buildRoad` calls `GameRules.roadWins` and the continuous road length reaches 5. `GameRules.isWinner`, `qualifiesForLongestRoad`, and `qualifiesForLargestArmy` stay in `GameRules` because `GameRulesTest` covers them. The running game does not call them, and `GameLoop` has no largest-army award.
+- The game ends only when `buildRoad` calls `GameRules.roadWins` and the continuous road length reaches 5. Ten victory points and Largest Army do not end the game.
 - `GameLoop` can buy a development card. It has no command that plays a knight, Year of Plenty, Monopoly, or Road Building card. Those plays are covered by `DevelopmentCardActionsTest` and the integration test.
