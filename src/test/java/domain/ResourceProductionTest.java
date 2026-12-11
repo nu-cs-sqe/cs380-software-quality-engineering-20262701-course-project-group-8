@@ -69,6 +69,28 @@ public class ResourceProductionTest {
         assertEquals(17, bank.getResourceCount(ResourceType.LUMBER));
     }
 
+    // TC6
+    @Test
+    public void distribute_cityAndSettlementOnRolledForest_paysBoth() {
+        Vertex citySite = vertex(0);
+        Vertex settlementSite = vertex(2);
+        Hex forest = hex(TerrainType.FORESTS, ROLL);
+        alice.addIntersection(citySite, Building.CITY);
+        bob.addIntersection(settlementSite, Building.SETTLEMENT);
+
+        expect(board.getHexesProducingResource(ROLL))
+            .andReturn(List.of(forest));
+        expect(board.getVerticesAt(forest))
+            .andReturn(List.of(citySite, settlementSite));
+        replay(board);
+
+        production.distribute(ROLL);
+
+        assertEquals(2, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, bob.getResourceCount(ResourceType.LUMBER));
+        assertEquals(16, bank.getResourceCount(ResourceType.LUMBER));
+    }
+
     // TC3
     @Test
     public void distribute_settlementOnUnrolledHex_paysNothing() {
