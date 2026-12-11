@@ -1,7 +1,6 @@
 package domain;
 
 import java.util.List;
-import java.util.Objects;
 
 public final class DevelopmentCardActions {
     private static final String CANNOT_PLAY_THIS_TURN = "Card cannot be played this turn";
@@ -82,7 +81,6 @@ public final class DevelopmentCardActions {
     }
 
     public int countVictoryPoints(List<DevelopmentCard> cards) {
-        Objects.requireNonNull(cards);
         int points = 0;
         for (DevelopmentCard card : cards) {
             if (card.isVictoryPoint()) {
