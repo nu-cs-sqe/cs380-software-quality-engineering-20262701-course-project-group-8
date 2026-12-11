@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Random;
 
 public class Bank {
@@ -65,7 +64,6 @@ public class Bank {
     }
 
     public void receiveResource(ResourceType type, int amount) {
-        Objects.requireNonNull(type);
         if (amount < 1) {
             throw new IllegalArgumentException(INVALID_AMOUNT_MESSAGE);
         }

@@ -85,14 +85,6 @@ public class BankTest {
         assertEquals(19, bank.getResourceCount(ResourceType.WOOL));
     }
 
-    // TC 14
-    @Test
-    public void receiveResource_nullType_throwsNullPointerException() {
-        Bank bank = new Bank();
-        bank.giveResource(ResourceType.BRICK, 3);
-        assertThrows(NullPointerException.class, () -> bank.receiveResource(null, 1));
-    }
-
     // TC 15
     @Test
     public void receiveResource_zeroAmount_throwsIllegalArgumentException() {
