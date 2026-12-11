@@ -145,16 +145,6 @@ public class PlayerTest {
         assertEquals(2, player.getResourceCount(ResourceType.BRICK));
     }
 
-    // TC19
-    @Test
-    public void getResourceCount_resourceIsNull_throwsNullPointerException() {
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> player.getResourceCount(null)
-        );
-        assertEquals("Error: Resource cannot be a null value", exception.getMessage());
-    }
-
     // TC20
     @Test
     public void getResourceCount_resourceIsBrickPlayerHasNoBrick_returnZero() {

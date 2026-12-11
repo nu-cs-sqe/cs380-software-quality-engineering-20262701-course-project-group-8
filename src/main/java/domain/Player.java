@@ -2,7 +2,6 @@ package domain;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Random;
 
 public class Player {
@@ -12,8 +11,6 @@ public class Player {
     private int victoryPoints;
     private final Intersections intersections;
     private final List<DevelopmentCard> developmentCards = new ArrayList<>();
-    private static final String RESOURCE_CANNOT_BE_NULL_MESSAGE = 
-                        "Error: Resource cannot be a null value";
 
     public Player(String name, PlayerColor color) {
         this.name = name;
@@ -32,8 +29,6 @@ public class Player {
     }
 
     public int getResourceCount(ResourceType resource) {
-        Objects.requireNonNull(resource, RESOURCE_CANNOT_BE_NULL_MESSAGE);
-
         return resourceHand.getCount(resource);
     }
 
