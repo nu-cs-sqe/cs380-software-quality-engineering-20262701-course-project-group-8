@@ -484,7 +484,7 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 |--------------|---------------------|-----------------|--------------|
 | Test Case 77 | `A` has 8 lumber and no brick. The first discard line is brick `1`, then lumber `2` four times | `setup.invalid` is printed once. `A` has 4 lumber and the bank received those 4 | :white_check_mark: |
 | Test Case 96 | `A` has 8 lumber. `B` and `C` have none. Input is lumber `2` four times, then hex `1`, then `1` | `robber.discard` is printed four times, naming `A` with 4, 3, 2, then 1 cards left, in that order ("A, discard a card (4 left):" ... "A, discard a card (1 left):") | :white_check_mark: |
-| Test Case 97 | `A` has 7 lumber and `B` has 8 wool. `C` has none. Input is wool `5` four times, then hex `1`, then `1` | `robber.discard` names `B` ("B, discard a card (4 left):" first). No discard prompt names `A`. `B` has 4 wool and `A` still has 7 lumber | :x: |
+| Test Case 97 | `A` has 7 lumber and `B` has 8 wool. `C` has none. Input is wool `5` four times, then hex `1`, then `1` | `robber.discard` names `B` ("B, discard a card (4 left):" first). No discard prompt names `A`. `B` has 4 wool and `A` still has 7 lumber | :white_check_mark: |
 | Test Case 98 | `A` has 8 lumber and no brick. The first discard line is brick `1`, then lumber `2` four times | The rejected card does not count: "A, discard a card (4 left):" is printed twice and "A, discard a card (3 left):" once | :x: |
 
 ### Method under test: `chooseRobberHex(Game game, Messages messages)`

@@ -1027,6 +1027,25 @@ public class GameLoopTest {
         assertEquals(4, countOccurrences(output, "discard a card ("));
     }
 
+    // TC97
+    @Test
+    public void playTurn_otherPlayerDiscards_promptNamesThatPlayer() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        giveFromBank(game, a, ResourceType.LUMBER, 7);
+        giveFromBank(game, b, ResourceType.WOOL, 8);
+        GameLoop loop = loopWithInput("5\n5\n5\n5\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("B, discard a card (4 left):"));
+        assertFalse(output.contains("A, discard a card"));
+        assertEquals(4, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(7, a.getResourceCount(ResourceType.LUMBER));
+    }
+
     // TC78
     @Test
     public void playTurn_invalidHexThenFirst_printsInvalidThreeTimesAndMovesRobber() {
