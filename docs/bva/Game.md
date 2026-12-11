@@ -57,7 +57,7 @@ public final class Game {
 - `buildRoad`, `buildSettlement`, and `buildCity` require `PLAYING`. They validate placement or settlement ownership and piece limits from `GameRules` (15 roads, 5 settlements, 4 cities), then pay through `GameRules.payCost`. Road costs are 1 brick and 1 lumber; settlement costs are 1 brick, 1 lumber, 1 wool, and 1 grain; city costs are 3 ore and 2 grain. Invalid locations throw `IllegalArgumentException`; invalid phase, insufficient resources, bank capacity, or exhausted pieces throw `IllegalStateException`. A successful settlement adds 1 victory point; a city replaces an owned settlement and adds 1 point; a road adds no immediate point. After a successful road, `buildRoad` asks `GameRules.roadWins` about the current player's longest road. A length of at least `MIN_LONGEST_ROAD` (5) ends the game with that player as winner. This is the only win condition.
 - `buyDevelopmentCard()` requires `PLAYING`. It then calls `DevelopmentCardActions.buyDevelopmentCard` for the current player, which pays with `GameRules.payCost` and draws the top card. The card is added to that player. Any other phase throws `IllegalStateException` before the purchase. An empty deck throws `IllegalStateException` with `Error: No development cards left` (`Bank.NO_DEVELOPMENT_CARDS_MESSAGE`), and the hand is unchanged. A short hand throws `IllegalStateException` with `Hand cannot afford DEVELOPMENT_CARD`, and nothing changes. If the bank cannot hold the payment, the purchase throws `IllegalStateException` with `Error: Bank cannot receive payment` before any cards move.
 - Callers never pass `null` to `placeSettlement`, `placeRoad`, `buildRoad`, `buildSettlement`, or `buildCity`, so these methods have no null checks (Clean Code ch. 7). A location that is not on the board still throws `IllegalArgumentException`.
-- `longestRoadLength(Player player)` returns the number of road segments in the player's longest continuous road. A segment is counted at most once, so branches do not add up and a closed loop counts every segment once. Buildings on a vertex do not break a road; interruption by an opponent's building is not implemented. A player with no roads has length 0. A player who is not in this game throws `IllegalArgumentException`. The path search is delegated to `RoadNetwork` (see `RoadNetwork.md`).
+- `longestRoadLength(Player player)` returns the number of road segments in the player's longest continuous road. A segment is counted at most once, so branches do not add up and a closed loop counts every segment once. An opponent's settlement or city on a vertex breaks the road: the road may end there but does not continue through it. The player's own buildings do not break a road. A player with no roads has length 0. A player who is not in this game throws `IllegalArgumentException`. The path search is delegated to `RoadNetwork` (see `RoadNetwork.md`).
 - `trade` exchanges resources between two players in this game. `giver` gives `giveAmount` of `give` and receives `receiveAmount` of `receive`. `receiver` does the opposite. The bank is unchanged. The intended rule requires both amounts to be positive and both players to belong to the game. Currently, only giver membership and positive `giveAmount` are explicitly validated, along with both players' ability to pay. A short hand throws `IllegalStateException` before transfer. Receiver membership, positive `receiveAmount`, distinct parties, current-player/phase restrictions, and mutual consent remain incomplete; invalid receive amounts can cause partial transfers.
 - `tradeWithBank` exchanges resources using the best applicable
   exchange rate. Players without an applicable harbor use the
@@ -207,15 +207,15 @@ public final class Game {
 | Input | `player` | Cases | player in this game, player not in this game |
 | Input | roads owned | Interval [0, 15] | 0, 1, 2 |
 | Input | road shape | Cases | single chain, two separate chains, branch, closed loop, loop with a tail |
-| Input | vertex inside a chain | Cases | empty, own building |
-| Output | longest continuous length, or an exception | Interval [0, 15] / Cases | 0, 1, 4, 5, `IllegalArgumentException` |
+| Input | vertex inside a chain | Cases | empty, own building, opponent settlement, opponent city |
+| Output | longest continuous length, or an exception | Interval [0, 15] / Cases | 0, 1, 2, 4, 5, `IllegalArgumentException` |
 
 ### Method: `buildRoad(Edge edge)` Longest Road win
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | longest road after the build | Interval [0, 15] | 4, 5 |
-| Input | total roads vs. longest road | Cases | all roads continuous, roads split into separate chains |
+| Input | total roads vs. longest road | Cases | all roads continuous, roads split into separate chains, chain split by an opponent's building |
 | Output | game phase and winner | Cases | `PLAYING` with no winner, `FINISHED` with the current player as winner |
 
 ### Method: `trade(Player giver, ResourceType give, int giveAmount, Player receiver, ResourceType receive, int receiveAmount)`
@@ -645,6 +645,8 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 | Test Case 145 | `A` has the 6-road loop plus 1 road leaving the loop | 7 | :white_check_mark: |
 | Test Case 146 | `A` has 4 roads in one chain and a settlement on the middle vertex | 4 | :white_check_mark: |
 | Test Case 147 | Player is not in this game | `IllegalArgumentException` | :white_check_mark: |
+| Test Case 153 | `A` has 4 roads in one chain and `B` has a settlement on the middle vertex | 2 | :white_check_mark: |
+| Test Case 154 | `A` has 4 roads in one chain and `B` has a city on the middle vertex | 2 | :white_check_mark: |
 
 ### Method under test: `buildRoad(Edge edge)` Longest Road win
 
@@ -653,3 +655,4 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 | Test Case 148 | `PLAYING`; `A` has 4 roads in one chain and 1 brick, 1 lumber; builds a legal road extending the chain | Phase is `FINISHED`; winner is `A`; `A` has 5 roads and 0 brick, 0 lumber | :white_check_mark: |
 | Test Case 149 | `PLAYING`; `A` has 3 roads in one chain; builds a legal road extending the chain | Phase stays `PLAYING`; `getWinner()` throws `IllegalStateException`; `A` has 4 roads | :white_check_mark: |
 | Test Case 150 | `PLAYING`; `A` has two chains of 2 roads; builds a legal road that extends only one of them | `A` has 5 roads but longest is 3; phase stays `PLAYING`; `getWinner()` throws `IllegalStateException` | :white_check_mark: |
+| Test Case 155 | `PLAYING`; `A` has 4 roads in one chain and `B` has a settlement on the vertex after the second road; `A` builds a legal road extending the chain | `A` has 5 roads but longest is 3; phase stays `PLAYING`; `getWinner()` throws `IllegalStateException` | :white_check_mark: |

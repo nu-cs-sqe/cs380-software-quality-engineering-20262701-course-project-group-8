@@ -4,15 +4,18 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class RoadNetworkTest {
 
+    private static final Predicate<Vertex> NONE_BLOCKED = vertex -> false;
+
     // TC1
     @Test
     public void longestLength_noRoads_returnsZero() {
-        RoadNetwork network = new RoadNetwork(List.of());
+        RoadNetwork network = new RoadNetwork(List.of(), NONE_BLOCKED);
 
         assertEquals(0, network.longestLength());
     }
@@ -20,7 +23,7 @@ public class RoadNetworkTest {
     // TC2
     @Test
     public void longestLength_oneRoad_returnsOne() {
-        RoadNetwork network = new RoadNetwork(chain(0, 1));
+        RoadNetwork network = new RoadNetwork(chain(0, 1), NONE_BLOCKED);
 
         assertEquals(1, network.longestLength());
     }
@@ -28,7 +31,7 @@ public class RoadNetworkTest {
     // TC3
     @Test
     public void longestLength_twoRoadsSharingVertex_returnsTwo() {
-        RoadNetwork network = new RoadNetwork(chain(0, 1, 2));
+        RoadNetwork network = new RoadNetwork(chain(0, 1, 2), NONE_BLOCKED);
 
         assertEquals(2, network.longestLength());
     }
@@ -38,7 +41,7 @@ public class RoadNetworkTest {
     public void longestLength_twoSeparateRoads_returnsOne() {
         List<Edge> roads = chain(0, 1);
         roads.addAll(chain(5, 6));
-        RoadNetwork network = new RoadNetwork(roads);
+        RoadNetwork network = new RoadNetwork(roads, NONE_BLOCKED);
 
         assertEquals(1, network.longestLength());
     }
@@ -48,7 +51,7 @@ public class RoadNetworkTest {
     public void longestLength_chainWithBranch_returnsThree() {
         List<Edge> roads = chain(0, 1, 2, 3);
         roads.addAll(chain(1, 9));
-        RoadNetwork network = new RoadNetwork(roads);
+        RoadNetwork network = new RoadNetwork(roads, NONE_BLOCKED);
 
         assertEquals(3, network.longestLength());
     }
@@ -56,7 +59,7 @@ public class RoadNetworkTest {
     // TC6
     @Test
     public void longestLength_closedLoop_countsEachRoadOnce() {
-        RoadNetwork network = new RoadNetwork(chain(0, 1, 2, 3, 4, 5, 0));
+        RoadNetwork network = new RoadNetwork(chain(0, 1, 2, 3, 4, 5, 0), NONE_BLOCKED);
 
         assertEquals(6, network.longestLength());
     }
@@ -66,9 +69,45 @@ public class RoadNetworkTest {
     public void longestLength_loopWithTail_returnsSeven() {
         List<Edge> roads = chain(0, 1, 2, 3, 4, 5, 0);
         roads.addAll(chain(0, 9));
-        RoadNetwork network = new RoadNetwork(roads);
+        RoadNetwork network = new RoadNetwork(roads, NONE_BLOCKED);
 
         assertEquals(7, network.longestLength());
+    }
+
+    // TC8
+    @Test
+    public void longestLength_middleVertexBlocked_returnsTwo() {
+        RoadNetwork network = new RoadNetwork(chain(0, 1, 2, 3, 4),
+            vertex -> vertex.equals(vertex(2)));
+
+        assertEquals(2, network.longestLength());
+    }
+
+    // TC9
+    @Test
+    public void longestLength_endVertexBlocked_returnsFour() {
+        RoadNetwork network = new RoadNetwork(chain(0, 1, 2, 3, 4),
+            vertex -> vertex.equals(vertex(0)));
+
+        assertEquals(4, network.longestLength());
+    }
+
+    // TC10
+    @Test
+    public void longestLength_blockedAfterSecondRoad_returnsLongerSide() {
+        RoadNetwork network = new RoadNetwork(chain(0, 1, 2, 3, 4, 5),
+            vertex -> vertex.equals(vertex(2)));
+
+        assertEquals(3, network.longestLength());
+    }
+
+    // TC11
+    @Test
+    public void longestLength_closedLoopWithBlockedVertex_returnsSix() {
+        RoadNetwork network = new RoadNetwork(chain(0, 1, 2, 3, 4, 5, 0),
+            vertex -> vertex.equals(vertex(0)));
+
+        assertEquals(6, network.longestLength());
     }
 
     private static List<Edge> chain(int... vertices) {
