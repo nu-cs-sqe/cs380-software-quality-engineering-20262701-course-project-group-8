@@ -54,7 +54,7 @@ public class Player {
         }
         
         if (amount > getResourceCount(resource)) {
-            throw new IllegalStateException("Not enough " + resource + " to remove");
+            throw new IllegalStateException("Error: Not enough " + resource + " to remove");
         }
         resourceHand.remove(resource, amount);
     }
