@@ -65,12 +65,6 @@ public class TradeActions {
         player.addResource(request, 1);
     }
 
-    public void tradeWithBank(Player player, ResourceType offer,
-        ResourceType request, Bank bank) {
-
-        tradeWithBank(player, offer, request, bank, List.of());
-    }
-
     private void validateParticipant(Player player, String role) {
         if (!players.contains(player)) {
             throw new IllegalArgumentException(

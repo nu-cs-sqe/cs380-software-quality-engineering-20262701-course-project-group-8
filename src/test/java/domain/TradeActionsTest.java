@@ -491,7 +491,7 @@ public class TradeActionsTest {
         assertThrows(IllegalArgumentException.class,
             () -> tradeActions.tradeWithBank(
                 dan, ResourceType.LUMBER,
-                ResourceType.GRAIN, bank));
+                ResourceType.GRAIN, bank, List.of()));
 
         assertEquals(4, dan.getResourceCount(ResourceType.LUMBER));
         assertEquals(0, dan.getResourceCount(ResourceType.GRAIN));
@@ -531,7 +531,7 @@ public class TradeActionsTest {
         assertThrows(IllegalStateException.class,
             () -> tradeActions.tradeWithBank(
                 alice, ResourceType.LUMBER,
-                ResourceType.GRAIN, bank));
+                ResourceType.GRAIN, bank, List.of()));
 
         assertEquals(3, alice.getResourceCount(ResourceType.LUMBER));
         assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
@@ -579,7 +579,7 @@ public class TradeActionsTest {
 
         tradeActions.tradeWithBank(
             alice, ResourceType.LUMBER,
-            ResourceType.GRAIN, bank);
+            ResourceType.GRAIN, bank, List.of());
 
         verify(alice, bob, cara, bank);
     }
@@ -621,7 +621,7 @@ public class TradeActionsTest {
 
         tradeActions.tradeWithBank(
             alice, ResourceType.LUMBER,
-            ResourceType.GRAIN, bank);
+            ResourceType.GRAIN, bank, List.of());
 
         verify(alice, bob, cara, bank);
     }
@@ -655,7 +655,7 @@ public class TradeActionsTest {
         assertThrows(IllegalStateException.class,
             () -> tradeActions.tradeWithBank(
                 alice, ResourceType.LUMBER,
-                ResourceType.GRAIN, bank));
+                ResourceType.GRAIN, bank, List.of()));
 
         assertEquals(4, alice.getResourceCount(ResourceType.LUMBER));
         assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
@@ -695,7 +695,7 @@ public class TradeActionsTest {
         assertThrows(IllegalStateException.class,
             () -> tradeActions.tradeWithBank(
                 alice, ResourceType.LUMBER,
-                ResourceType.GRAIN, bank));
+                ResourceType.GRAIN, bank, List.of()));
 
         assertEquals(4, alice.getResourceCount(ResourceType.LUMBER));
         assertEquals(0, alice.getResourceCount(ResourceType.GRAIN));
@@ -729,7 +729,7 @@ public class TradeActionsTest {
         assertThrows(IllegalArgumentException.class,
             () -> tradeActions.tradeWithBank(
                 alice, ResourceType.LUMBER,
-                ResourceType.LUMBER, bank));
+                ResourceType.LUMBER, bank, List.of()));
 
         assertEquals(4, alice.getResourceCount(ResourceType.LUMBER));
         assertEquals(15, bank.getResourceCount(ResourceType.LUMBER));
