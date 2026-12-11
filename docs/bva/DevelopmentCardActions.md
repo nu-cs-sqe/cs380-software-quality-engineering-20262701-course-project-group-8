@@ -16,9 +16,9 @@ public class DevelopmentCardActions {
 ```
 
 - `null` arguments -> `NullPointerException`.
-- Buying costs 1 ORE, 1 GRAIN, 1 WOOL (from `GameRules`). The payment goes back to the Bank and the top card is drawn with `turnPurchased = currentTurn`.
+- Buying costs 1 ORE, 1 GRAIN, 1 WOOL (from `GameRules`). The payment goes back to the Bank through `GameRules.payCost` and the top card is drawn with `turnPurchased = currentTurn`. `Game.buyDevelopmentCard` uses this method for the current player.
 - `currentTurn` < 0 when buying -> `IllegalArgumentException`.
-- Buying fails without changing anything if the hand cannot afford it or the deck is empty -> `IllegalStateException`.
+- Buying fails without changing anything if the hand cannot afford it (`Hand cannot afford DEVELOPMENT_CARD`), the deck is empty (`Error: No development cards left`, `Bank.NO_DEVELOPMENT_CARDS_MESSAGE`), or the bank cannot hold the payment (`Error: Bank cannot receive payment`) -> `IllegalStateException`.
 - Playing a card of the wrong type -> `IllegalArgumentException`.
 - Playing a card that cannot be played this turn -> `IllegalStateException`.
 - A failed play changes nothing: no resources move and the card is not marked as played.
@@ -43,6 +43,7 @@ public class DevelopmentCardActions {
 | Input | `currentTurn` | Interval [0, ∞) | -1, 0 |
 | Input | hand resources | Cases | one short of the cost, exactly the cost, more than the cost |
 | Input | deck size | Interval [0, 25] | 0, 1 |
+| Input | bank stock of a cost resource | Interval [0, 19] | 18, 19 |
 | Output | | Cases | card returned, `NullPointerException`, `IllegalArgumentException`, `IllegalStateException` |
 
 ### Method: `playYearOfPlenty(DevelopmentCard card, int currentTurn, ResourceHand hand, ResourceType first, ResourceType second)`
@@ -89,16 +90,17 @@ public class DevelopmentCardActions {
 |--------------|---------------------|-----------------|--------------|
 | Test Case 1  | `rules = null` or `bank = null` | `NullPointerException` | :white_check_mark: |
 
-### Method under test: `buyDevelopmentCard(ResourceHand hand, int currentTurn)` (the Bank first gives the hand its resources, so the Bank never holds more than 19 of a type)
+### Method under test: `buyDevelopmentCard(ResourceHand hand, int currentTurn)` (unless a case says otherwise, the Bank first gives the hand its resources, so the Bank can accept the payment)
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 2  | `hand = null`, `currentTurn = 0` | `NullPointerException` | :white_check_mark: |
 | Test Case 3  | Hand has 1 ORE, 1 GRAIN, 1 WOOL, `currentTurn = -1` | `IllegalArgumentException`, hand and deck unchanged | :white_check_mark: |
-| Test Case 4  | Hand has 1 ORE, 1 GRAIN, 0 WOOL, `currentTurn = 0` | `IllegalStateException`, hand unchanged, deck still 25 | :white_check_mark: |
+| Test Case 4  | Hand has 1 ORE, 1 GRAIN, 0 WOOL, `currentTurn = 0` | `IllegalStateException` with `Hand cannot afford DEVELOPMENT_CARD`, hand unchanged, deck still 25 | :white_check_mark: |
 | Test Case 5  | Hand has 1 ORE, 1 GRAIN, 1 WOOL, `currentTurn = 0` | Returns a card with `turnPurchased = 0`; hand empty; Bank back to 19 of each; deck 24 | :white_check_mark: |
 | Test Case 6  | Hand has 2 ORE, 2 GRAIN, 2 WOOL, `currentTurn = 0` | Hand left with 1 ORE, 1 GRAIN, 1 WOOL | :white_check_mark: |
 | Test Case 7  | Deck has 1 card, hand has 1 ORE, 1 GRAIN, 1 WOOL | Returns a card, deck 0 | :white_check_mark: |
-| Test Case 8  | Deck empty, hand has 1 ORE, 1 GRAIN, 1 WOOL | `IllegalStateException`, hand unchanged | :white_check_mark: |
+| Test Case 8  | Deck empty, hand has 1 ORE, 1 GRAIN, 1 WOOL | `IllegalStateException` with `Error: No development cards left`, hand unchanged | :white_check_mark: |
+| Test Case 38 | Bank already holds 19 ORE. Hand has 1 ORE, 1 GRAIN, and 1 WOOL that were not taken from the bank. `currentTurn = 0` | `IllegalStateException` with `Error: Bank cannot receive payment`. Hand and deck unchanged | :x: |
 
 ### Method under test: `playYearOfPlenty(DevelopmentCard card, int currentTurn, ResourceHand hand, ResourceType first, ResourceType second)` (card bought on turn 3, `currentTurn = 4`, full Bank, empty hand unless stated)
 |              | State of the System | Expected output | Implemented? |
