@@ -1,5 +1,7 @@
 package domain;
 
+import java.util.Objects;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -43,6 +45,9 @@ public class EdgeTest {
 
         assertEquals(first, second);
         assertEquals(first.hashCode(), second.hashCode());
+        assertEquals(Objects.hash(
+            first.getEndpoints().get(0), first.getEndpoints().get(1)),
+            first.hashCode());
     }
 
      // TC6

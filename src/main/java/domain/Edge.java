@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -13,13 +14,10 @@ public final class Edge {
             throw new IllegalArgumentException("Error: Edge endpoints must be distinct");
         }
 
-        if (first.compareTo(second) < 0) {
-            this.first = first;
-            this.second = second;
-        } else {
-            this.first = second;
-            this.second = first;
-        }
+        Vertex[] ends = new Vertex[] {first, second};
+        Arrays.sort(ends);
+        this.first = ends[0];
+        this.second = ends[1];
     }
 
     public List<Vertex> getEndpoints() {
