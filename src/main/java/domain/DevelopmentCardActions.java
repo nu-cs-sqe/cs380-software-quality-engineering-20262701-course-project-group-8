@@ -10,8 +10,8 @@ public final class DevelopmentCardActions {
     private final Bank bank;
 
     public DevelopmentCardActions(GameRules rules, Bank bank) {
-        this.rules = Objects.requireNonNull(rules);
-        this.bank = Objects.requireNonNull(bank);
+        this.rules = rules;
+        this.bank = bank;
     }
 
     public DevelopmentCard buyDevelopmentCard(ResourceHand hand, int currentTurn) {
