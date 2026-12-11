@@ -25,6 +25,10 @@ final class SetupRounds {
         return round >= ROUNDS;
     }
 
+    boolean isSecondRound() {
+        return false;
+    }
+
     void settlementPlaced(Vertex vertex) {
     }
 

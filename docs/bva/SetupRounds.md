@@ -66,7 +66,7 @@ final class SetupRounds {
 ### Method under test: `isSecondRound()`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 9  | Players `A`, `B`, `C`; 2 placements | `false` |:x:|
+| Test Case 9  | Players `A`, `B`, `C`; 2 placements | `false` |:white_check_mark:|
 | Test Case 10 | Players `A`, `B`, `C`; 3 placements | `true` |:x:|
 
 ### Method under test: `isAwaitingRoad()` / `pendingSettlement()` / `settlementPlaced(Vertex)` / `roadPlaced()`
