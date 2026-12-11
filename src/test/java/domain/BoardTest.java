@@ -2,6 +2,7 @@ package domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -624,5 +625,32 @@ public class BoardTest {
             () -> harbors.clear());
 
         assertEquals(9, board.getHarbors().size());
+    }
+
+    @Test
+    public void constructor_differentSeeds_shuffleTerrainAndNumbers() {
+        Board first = new Board(new Random(1));
+        Board second = new Board(new Random(2));
+
+        assertNotEquals(terrains(first), terrains(second));
+        assertNotEquals(numberDiscs(first), numberDiscs(second));
+    }
+
+    private static List<TerrainType> terrains(Board board) {
+        List<TerrainType> terrains = new ArrayList<>();
+        for (Hex hex : board.getHexes()) {
+            terrains.add(hex.getTerrainType());
+        }
+        return terrains;
+    }
+
+    private static List<Integer> numberDiscs(Board board) {
+        List<Integer> numbers = new ArrayList<>();
+        for (Hex hex : board.getHexes()) {
+            if (hex.getTerrainType() != TerrainType.DESERTS) {
+                numbers.add(hex.getNumberDisc());
+            }
+        }
+        return numbers;
     }
 }

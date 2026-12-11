@@ -20,6 +20,9 @@ public class Board {
         {-1, 1},
         {0, 1}
     };
+    private static final int[][] CORNER_PAIRS = {
+        {0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 0}
+    };
 
     private static final List<TerrainType> TERRAIN = List.of(
         TerrainType.FORESTS,
@@ -134,11 +137,11 @@ public class Board {
         List<Vertex> corners = new ArrayList<>();
         HexCoordinate origin = hex.getCoordinate();
 
-        for (int corner = 0; corner < AXIAL_DIRECTIONS.length; corner++) {
+        for (int[] pair : CORNER_PAIRS) {
             Vertex vertex = new Vertex(
                     origin,
-                    neighborCoordinate(origin, corner),
-                    neighborCoordinate(origin, corner + 1));
+                    neighborCoordinate(origin, pair[0]),
+                    neighborCoordinate(origin, pair[1]));
             Vertex canonical = knownVertices.putIfAbsent(vertex, vertex);
             corners.add(canonical == null ? vertex : canonical);
         }
