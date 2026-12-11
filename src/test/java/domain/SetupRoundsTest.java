@@ -110,6 +110,18 @@ public class SetupRoundsTest {
         assertFalse(rounds.isAwaitingRoad());
     }
 
+    // TC12
+    @Test
+    public void settlementPlaced_newSettlement_waitsForRoadFromSamePlayer() {
+        Vertex site = vertex(0);
+
+        rounds.settlementPlaced(site);
+
+        assertTrue(rounds.isAwaitingRoad());
+        assertEquals(site, rounds.pendingSettlement());
+        assertEquals(alice, rounds.currentPlayer());
+    }
+
     private static void place(SetupRounds rounds, int placements) {
         for (int i = 0; i < placements; i++) {
             rounds.settlementPlaced(vertex(i));

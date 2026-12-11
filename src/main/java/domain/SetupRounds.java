@@ -12,6 +12,7 @@ final class SetupRounds {
     private final List<Player> players;
     private int index;
     private int round;
+    private Vertex pendingSettlement;
 
     SetupRounds(List<Player> players) {
         this.players = List.copyOf(players);
@@ -30,10 +31,15 @@ final class SetupRounds {
     }
 
     boolean isAwaitingRoad() {
-        return false;
+        return pendingSettlement != null;
+    }
+
+    Vertex pendingSettlement() {
+        return pendingSettlement;
     }
 
     void settlementPlaced(Vertex vertex) {
+        pendingSettlement = vertex;
     }
 
     void roadPlaced() {
