@@ -52,6 +52,16 @@ public class SetupRoundsTest {
         assertEquals(bob, rounds.currentPlayer());
     }
 
+    // TC5
+    @Test
+    public void currentPlayer_fourPlayersFirstRoundDone_returnsFourthPlayerAgain() {
+        Player dan = new Player("Dan", PlayerColor.WHITE);
+        SetupRounds fourPlayers = new SetupRounds(List.of(alice, bob, cara, dan));
+        place(fourPlayers, 4);
+
+        assertEquals(dan, fourPlayers.currentPlayer());
+    }
+
     private static void place(SetupRounds rounds, int placements) {
         for (int i = 0; i < placements; i++) {
             rounds.settlementPlaced(vertex(i));

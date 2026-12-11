@@ -54,7 +54,7 @@ final class SetupRounds {
 | Test Case 2  | Players `A`, `B`, `C`; 1 placement | `B` |:white_check_mark:|
 | Test Case 3  | Players `A`, `B`, `C`; 3 placements (first round done) | `C` |:white_check_mark:|
 | Test Case 4  | Players `A`, `B`, `C`; 4 placements | `B` |:white_check_mark:|
-| Test Case 5  | Players `A`, `B`, `C`, `D`; 4 placements (first round done) | `D` |:x:|
+| Test Case 5  | Players `A`, `B`, `C`, `D`; 4 placements (first round done) | `D` |:white_check_mark:|
 | Test Case 6  | Players `A`, `B`, `C`; 6 placements (setup done) | `A` |:x:|
 
 ### Method under test: `isFinished()`
