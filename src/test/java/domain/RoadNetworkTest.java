@@ -53,6 +53,14 @@ public class RoadNetworkTest {
         assertEquals(3, network.longestLength());
     }
 
+    // TC6
+    @Test
+    public void longestLength_closedLoop_countsEachRoadOnce() {
+        RoadNetwork network = new RoadNetwork(chain(0, 1, 2, 3, 4, 5, 0));
+
+        assertEquals(6, network.longestLength());
+    }
+
     private static List<Edge> chain(int... vertices) {
         List<Edge> roads = new ArrayList<>();
         for (int i = 1; i < vertices.length; i++) {
