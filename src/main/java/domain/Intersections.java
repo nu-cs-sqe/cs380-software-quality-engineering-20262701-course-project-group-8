@@ -37,7 +37,6 @@ public class Intersections {
     }
 
     public int getBuildingCount(Building building) {
-        validateBuilding(building);
         return getBuildingLocations(building).size();
     }
 
