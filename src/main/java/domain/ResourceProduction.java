@@ -74,12 +74,22 @@ final class ResourceProduction {
             .sum();
 
         if (!bank.hasResource(type, total)) {
+            if (claims.size() == 1) {
+                payRemainingResources(type, claims);
+            }
             return;
         }
 
         for (Map.Entry<Player, Integer> claim : claims.entrySet()) {
             payResource(claim.getKey(), type, claim.getValue());
         }
+    }
+
+    private void payRemainingResources(ResourceType type,
+            Map<Player, Integer> claims) {
+        int remaining = bank.getResourceCount(type);
+        Player player = claims.keySet().iterator().next();
+        payResource(player, type, remaining);
     }
 
     private void payResource(Player player, ResourceType type, int amount) {
