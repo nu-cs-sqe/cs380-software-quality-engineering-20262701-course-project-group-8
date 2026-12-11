@@ -98,6 +98,10 @@ public class Player {
         return card;
     }
 
+    void payCost(GameRules rules, Bank bank, PurchaseType type) {
+        rules.payCost(resourceHand, bank, type);
+    }
+
     public int getDevelopmentCardCount() {
         return developmentCards.size();
     }

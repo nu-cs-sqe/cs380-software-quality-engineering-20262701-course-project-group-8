@@ -1,7 +1,6 @@
 package domain;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 public final class DevelopmentCardActions {
@@ -23,19 +22,8 @@ public final class DevelopmentCardActions {
         if (bank.getDevelopmentCardCount() == 0) {
             throw new IllegalStateException(Bank.NO_DEVELOPMENT_CARDS_MESSAGE);
         }
-        requireRoomForPayment(PurchaseType.DEVELOPMENT_CARD);
         rules.payCost(hand, bank, PurchaseType.DEVELOPMENT_CARD);
         return bank.drawDevelopmentCard(currentTurn);
-    }
-
-    private void requireRoomForPayment(PurchaseType type) {
-        for (Map.Entry<ResourceType, Integer> cost
-                : GameRules.costOf(type).entrySet()) {
-            int updated = bank.getResourceCount(cost.getKey()) + cost.getValue();
-            if (updated > Bank.RESOURCE_SUPPLY) {
-                throw new IllegalStateException("Error: Bank cannot receive payment");
-            }
-        }
     }
 
     public void playYearOfPlenty(DevelopmentCard card, int currentTurn, ResourceHand hand, 

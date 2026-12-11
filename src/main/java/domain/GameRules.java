@@ -68,10 +68,15 @@ public class GameRules {
         if (!canAfford(hand, type)) {
             throw new IllegalStateException("Hand cannot afford " + type);
         }
-
         for (Map.Entry<ResourceType, Integer> entry
                 : costOf(type).entrySet()) {
-
+            int updated = bank.getResourceCount(entry.getKey()) + entry.getValue();
+            if (updated > Bank.RESOURCE_SUPPLY) {
+                throw new IllegalStateException("Error: Bank cannot receive payment");
+            }
+        }
+        for (Map.Entry<ResourceType, Integer> entry
+                : costOf(type).entrySet()) {
             hand.remove(entry.getKey(), entry.getValue());
             bank.receiveResource(entry.getKey(), entry.getValue());
         }
