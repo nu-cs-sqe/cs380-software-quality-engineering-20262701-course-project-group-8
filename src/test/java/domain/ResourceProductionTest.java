@@ -51,6 +51,24 @@ public class ResourceProductionTest {
         assertEquals(18, bank.getResourceCount(ResourceType.LUMBER));
     }
 
+    // TC2
+    @Test
+    public void distribute_cityOnRolledForest_paysTwoLumber() {
+        Vertex site = vertex(0);
+        Hex forest = hex(TerrainType.FORESTS, ROLL);
+        alice.addIntersection(site, Building.CITY);
+
+        expect(board.getHexesProducingResource(ROLL))
+            .andReturn(List.of(forest));
+        expect(board.getVerticesAt(forest)).andReturn(List.of(site));
+        replay(board);
+
+        production.distribute(ROLL);
+
+        assertEquals(2, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(17, bank.getResourceCount(ResourceType.LUMBER));
+    }
+
     private static Hex hex(TerrainType type, int number) {
         return new Hex(type, number, new HexCoordinate(0, 0));
     }

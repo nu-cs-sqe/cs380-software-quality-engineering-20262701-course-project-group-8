@@ -39,7 +39,7 @@ final class ResourceProduction {
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 1  | `A` has a settlement on a `FORESTS` hex; roll matches it | `A` has 1 lumber; bank has 18 lumber | :white_check_mark: |
-| Test Case 2  | `A` has a city on a `FORESTS` hex; roll matches it | `A` has 2 lumber; bank has 17 lumber | :x: |
+| Test Case 2  | `A` has a city on a `FORESTS` hex; roll matches it | `A` has 2 lumber; bank has 17 lumber | :white_check_mark: |
 | Test Case 3  | `A` has a settlement on a hex; roll does not match it | `A` has no resources; bank unchanged | :x: |
 | Test Case 4  | Roll is 7; `A` has a settlement on a productive hex | `A` has no resources; bank unchanged | :x: |
 | Test Case 5  | Robber is on the rolled hex; `A` has a city on it | `A` has no resources; bank unchanged | :x: |
