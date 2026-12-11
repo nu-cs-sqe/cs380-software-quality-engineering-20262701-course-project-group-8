@@ -275,4 +275,51 @@ public class GameTradeTest {
         assertEquals(16, bank.getResourceCount(ResourceType.LUMBER));
         assertEquals(19, bank.getResourceCount(ResourceType.GRAIN));
     }
+
+    private static Game playingTradeGame(Player alice) {
+        Game game = new Game(List.of(alice,
+            new Player("Bob", PlayerColor.BLUE),
+            new Player("Charlie", PlayerColor.WHITE)), new Random(42));
+        game.startGame();
+        completeSetupForTest(game);
+        return game;
+    }
+
+    // TC156
+    @Test
+    public void getBankTradeRate_noHarbor_returnsFour() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Game game = playingTradeGame(alice);
+
+        assertEquals(4, game.getBankTradeRate(alice, ResourceType.LUMBER));
+    }
+
+    private static void settleOnHarbor(Game game, Player player, HarborType type) {
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == type)
+            .findFirst()
+            .orElseThrow();
+        player.addIntersection(
+            harbor.getEdge().getEndpoints().get(0), Building.SETTLEMENT);
+    }
+
+    // TC157
+    @Test
+    public void getBankTradeRate_generalHarbor_returnsThree() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Game game = playingTradeGame(alice);
+        settleOnHarbor(game, alice, HarborType.GENERAL);
+
+        assertEquals(3, game.getBankTradeRate(alice, ResourceType.LUMBER));
+    }
+
+    // TC158
+    @Test
+    public void getBankTradeRate_matchingHarbor_returnsTwo() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Game game = playingTradeGame(alice);
+        settleOnHarbor(game, alice, HarborType.LUMBER);
+
+        assertEquals(2, game.getBankTradeRate(alice, ResourceType.LUMBER));
+    }
 }

@@ -106,7 +106,14 @@ public class GameLoopTest {
     }
 
     private static Game playingGame(Player... players) {
-        Game game = new Game(List.of(players));
+        return startPlaying(new Game(List.of(players)));
+    }
+
+    private static Game playingGame(Random random, Player... players) {
+        return startPlaying(new Game(List.of(players), random));
+    }
+
+    private static Game startPlaying(Game game) {
         game.startGame();
         completeSetupForTest(game);
         return game;
@@ -1017,7 +1024,8 @@ public class GameLoopTest {
     public void playTurn_stealLastCardFromNeighbor_givesWoolToCurrentPlayer() {
         Player a = new Player("A", PlayerColor.RED);
         Player b = new Player("B", PlayerColor.BLUE);
-        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        Game game = playingGame(keepOrderRandom(),
+            a, b, new Player("C", PlayerColor.ORANGE));
         Hex chosen = firstOpenHex(game);
         b.addIntersection(game.getBoard().getVerticesAt(chosen).get(0),
             Building.SETTLEMENT);

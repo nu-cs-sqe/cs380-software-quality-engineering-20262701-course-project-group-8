@@ -18,16 +18,21 @@ public final class Game {
     private final SetupRounds setup;
     private final GameRules rules;
     private final DevelopmentCardActions developmentCardActions;
+    private final Robber robber;
 
     public Game(List<Player> players) {
         this(players, new Random());
     }
 
     public Game(List<Player> players, Random random) {
-        this(players, new Board(random), new Bank(random));
+        this(players, new Board(random), new Bank(random), random);
     }
 
     Game(List<Player> players, Board board, Bank bank) {
+        this(players, board, bank, new Random());
+    }
+
+    private Game(List<Player> players, Board board, Bank bank, Random random) {
         validatePlayerCount(players);
         this.players = List.copyOf(players);
         this.board = board;
@@ -39,6 +44,7 @@ public final class Game {
         this.setup = new SetupRounds(this.players);
         this.rules = new GameRules();
         this.developmentCardActions = new DevelopmentCardActions(rules, bank);
+        this.robber = new Robber(board, bank, random);
     }
 
     private static void validatePlayerCount(List<Player> players) {
@@ -434,6 +440,30 @@ public final class Game {
 
         validateTradingPlayer(player);
         tradeActions.tradeWithBank(player, offer, request, bank, board.getHarbors());
+    }
+
+    public int getBankTradeRate(Player player, ResourceType resource) {
+        return HarborTradeRates.getRate(player, resource, board.getHarbors());
+    }
+
+    public List<Hex> robberMovableHexes() {
+        return robber.movableHexes();
+    }
+
+    public void moveRobber(Hex hex) {
+        robber.moveTo(hex);
+    }
+
+    public List<Player> robberVictims() {
+        return robber.victims(getCurrentPlayer(), players);
+    }
+
+    public ResourceType stealFrom(Player victim) {
+        return robber.steal(getCurrentPlayer(), victim);
+    }
+
+    public void discardToBank(Player player, ResourceType type) {
+        robber.discard(player, type);
     }
 
     private void validateTradingPlayer(Player player) {
