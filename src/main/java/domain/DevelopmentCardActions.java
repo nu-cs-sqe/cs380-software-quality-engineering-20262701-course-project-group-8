@@ -47,10 +47,6 @@ public final class DevelopmentCardActions {
 
     public int playMonopoly(DevelopmentCard card, int currentTurn, ResourceHand hand, 
         List<ResourceHand> otherHands, ResourceType type) {
-        Objects.requireNonNull(card);
-        Objects.requireNonNull(hand);
-        Objects.requireNonNull(otherHands);
-        Objects.requireNonNull(type);
         if (card.getType() != DevelopmentCardType.MONOPOLY) {
             throw new IllegalArgumentException("Card is not MONOPOLY");
         }

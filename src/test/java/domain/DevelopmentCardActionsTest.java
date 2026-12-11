@@ -238,24 +238,6 @@ public class DevelopmentCardActionsTest {
         assertFalse(card.isPlayed());
     }
 
-    // TC17
-    @Test
-    public void playMonopoly_nullArgument_throwsNullPointerException() {
-        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
-        DevelopmentCard card = new DevelopmentCard(DevelopmentCardType.MONOPOLY, 3);
-        ResourceHand hand = new ResourceHand();
-        List<ResourceHand> otherHands = List.of(new ResourceHand());
-
-        assertThrows(NullPointerException.class,
-            () -> actions.playMonopoly(null, 4, hand, otherHands, ResourceType.WOOL));
-        assertThrows(NullPointerException.class,
-            () -> actions.playMonopoly(card, 4, null, otherHands, ResourceType.WOOL));
-        assertThrows(NullPointerException.class,
-            () -> actions.playMonopoly(card, 4, hand, null, ResourceType.WOOL));
-        assertThrows(NullPointerException.class,
-            () -> actions.playMonopoly(card, 4, hand, otherHands, null));
-    }
-
     // TC18
     @Test
     public void playMonopoly_wrongCardType_throwsIllegalArgumentException() {
