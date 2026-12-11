@@ -5,14 +5,11 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 public class Intersections {
     private final Set<Edge> roads;
     private final Map<Vertex, Building> vertexToBuilding;
-    private static final String BUILDING_CANNOT_BE_NULL_MESSAGE = 
-                            "Error: Building cannot be a null value";
     private static final String INVALID_BUILDING_TYPE_MESSAGE =
                             "Error: Roads must be placed on edges";
 
@@ -32,8 +29,6 @@ public class Intersections {
     }
 
     private void validateBuilding(Building building) {
-        Objects.requireNonNull(building, BUILDING_CANNOT_BE_NULL_MESSAGE);
-
         if (building == Building.ROAD) {
             throw new IllegalArgumentException(
                 INVALID_BUILDING_TYPE_MESSAGE
