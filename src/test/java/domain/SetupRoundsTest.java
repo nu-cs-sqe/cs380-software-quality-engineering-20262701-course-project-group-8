@@ -28,6 +28,14 @@ public class SetupRoundsTest {
         assertEquals(alice, rounds.currentPlayer());
     }
 
+    // TC2
+    @Test
+    public void currentPlayer_onePlacement_returnsSecondPlayer() {
+        place(rounds, 1);
+
+        assertEquals(bob, rounds.currentPlayer());
+    }
+
     private static void place(SetupRounds rounds, int placements) {
         for (int i = 0; i < placements; i++) {
             rounds.settlementPlaced(vertex(i));
