@@ -1,18 +1,23 @@
 package domain;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 final class SetupRounds {
 
+    private static final int SECOND_ROUND = 1;
+
     private final List<Player> players;
     private int index;
+    private int round;
 
     SetupRounds(List<Player> players) {
         this.players = List.copyOf(players);
     }
 
     Player currentPlayer() {
-        return players.get(index);
+        return roundOrder().get(index);
     }
 
     void settlementPlaced(Vertex vertex) {
@@ -20,5 +25,18 @@ final class SetupRounds {
 
     void roadPlaced() {
         index++;
+        if (index >= players.size()) {
+            round++;
+            index = 0;
+        }
+    }
+
+    private List<Player> roundOrder() {
+        if (round != SECOND_ROUND) {
+            return players;
+        }
+        List<Player> reverse = new ArrayList<>(players);
+        Collections.reverse(reverse);
+        return reverse;
     }
 }
