@@ -6,6 +6,8 @@
 public final class Edge {
     public Edge(Vertex first, Vertex second)
     public List<Vertex> getEndpoints()
+    public boolean touches(Vertex vertex)
+    public Vertex otherEnd(Vertex vertex)
     public boolean equals(Object obj)
     public int hashCode()
 }
@@ -14,6 +16,9 @@ public final class Edge {
 - `Edge` is the road slot between two vertices. Endpoints must be non-null and distinct. Input order does not matter; endpoints are stored in `Vertex.compareTo` order.
 - `getEndpoints()` returns the two vertices, lower coordinate first. The list is unmodifiable.
 - `equals` / `hashCode` use both endpoints and ignore construction order.
+- `touches(Vertex vertex)` returns true when `vertex` is one of the two endpoints.
+- `otherEnd(Vertex vertex)` returns the endpoint that is not `vertex`. A vertex that is not an endpoint throws `IllegalArgumentException`.
+- `Game` used to read `getEndpoints()` to answer these questions itself. The logic now lives in `Edge`, which owns the data (Clean Code ch. 6, Feature Envy).
 
 ## Step 4: Test Cases
 
@@ -39,3 +44,19 @@ public final class Edge {
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
 | Test Case 8 | Caller clears the returned list | `UnsupportedOperationException` |:white_check_mark:|
+
+### Method under test: `touches(Vertex vertex)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 9 | `vertex` is the lower endpoint | `true` |:x:|
+| Test Case 10 | `vertex` is the higher endpoint | `true` |:x:|
+| Test Case 11 | `vertex` is not an endpoint | `false` |:x:|
+
+### Method under test: `otherEnd(Vertex vertex)`
+
+| | State of the System | Expected output | Implemented? |
+|---|---|---|---|
+| Test Case 12 | `vertex` is the lower endpoint | The higher endpoint |:x:|
+| Test Case 13 | `vertex` is the higher endpoint | The lower endpoint |:x:|
+| Test Case 14 | `vertex` is not an endpoint | `IllegalArgumentException` |:x:|
