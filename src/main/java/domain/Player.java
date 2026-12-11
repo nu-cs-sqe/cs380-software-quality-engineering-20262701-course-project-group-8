@@ -74,6 +74,10 @@ public class Player {
         rules.payCost(resourceHand, bank, type);
     }
 
+    ResourceHand resourceHand() {
+        return resourceHand;
+    }
+
     public int getDevelopmentCardCount() {
         return developmentCards.size();
     }
