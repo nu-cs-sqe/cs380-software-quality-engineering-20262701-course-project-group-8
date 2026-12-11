@@ -155,4 +155,4 @@ The only win is a continuous road of at least 5, measured by `Game.longestRoadLe
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 9 | A playing game. The current player builds a continuous route of 4, then extends it to 5. Another line gives that player 5 roads in separate chains. The same player is then given 10 victory points without a route of 5. An outsider is named the winner | A route of 4 leaves the phase `PLAYING`. A route of 5 sets the phase to `FINISHED` and that player is the winner. Five disconnected roads do not win. 10 victory points do not win. An outsider is rejected | :x: |
+| Test Case 9 | A playing game. The current player builds a continuous route of 4, then extends it to 5. Another line gives that player 5 roads in separate chains. The same player is then given 10 victory points without a route of 5. An outsider is named the winner | A route of 4 leaves the phase `PLAYING`. A route of 5 sets the phase to `FINISHED` and that player is the winner. Five disconnected roads do not win. 10 victory points do not win. An outsider is rejected | :white_check_mark: |

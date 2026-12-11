@@ -286,6 +286,71 @@ public class CatanIntegrationTest {
         assertEquals(1, players[0].getResourceCount(ResourceType.WOOL));
     }
 
+    // TC9, F9
+    @Test
+    public void f9_endsWhenAContinuousRoadReachesFive() {
+        Player[] chainPlayers = table(3);
+        buildContinuousRoad(playingGame(chainPlayers), chainPlayers[0]);
+
+        Player[] splitPlayers = table(3);
+        buildFiveSeparateRoads(playingGame(splitPlayers), splitPlayers[0]);
+
+        Player[] scoredPlayers = table(3);
+        keepPlayingAtTenPoints(playingGame(scoredPlayers));
+    }
+
+    private static Game playingGame(Player[] players) {
+        Game game = new Game(Arrays.asList(players), new Random(1));
+        game.startGame();
+        GameTestFixtures.completeSetupForTest(game);
+        return game;
+    }
+
+    private static void buildContinuousRoad(Game game, Player player) {
+        List<Vertex> path = GameTestFixtures.boardPath(game.getBoard(), 5);
+        GameTestFixtures.addRoadChain(player, path.subList(0, 4));
+        payForRoad(game, player);
+        game.buildRoad(GameTestFixtures.pathRoad(path, 4));
+        assertEquals(4, player.getRoadCount());
+        assertEquals(4, game.longestRoadLength(player));
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertThrows(IllegalStateException.class, game::getWinner);
+
+        payForRoad(game, player);
+        game.buildRoad(GameTestFixtures.pathRoad(path, 5));
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertEquals(player, game.getWinner());
+    }
+
+    private static void buildFiveSeparateRoads(Game game, Player player) {
+        List<Vertex> path = GameTestFixtures.boardPath(game.getBoard(), 6);
+        GameTestFixtures.addRoadChain(player, path.subList(0, 3));
+        GameTestFixtures.addRoadChain(player, path.subList(4, 7));
+        payForRoad(game, player);
+        game.buildRoad(GameTestFixtures.pathRoad(path, 3));
+        assertEquals(5, player.getRoadCount());
+        assertEquals(3, game.longestRoadLength(player));
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertThrows(IllegalStateException.class, game::getWinner);
+    }
+
+    private static void keepPlayingAtTenPoints(Game game) {
+        Player player = game.getCurrentPlayer();
+        player.addVictoryPoints(GameRules.WINNING_POINTS);
+        assertEquals(GameRules.WINNING_POINTS, player.getVictoryPoints());
+        assertEquals(0, game.longestRoadLength(player));
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertThrows(IllegalStateException.class, game::getWinner);
+        Player outsider = new Player("Outsider", PlayerColor.WHITE);
+        assertThrows(IllegalArgumentException.class, () -> game.endGame(outsider));
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+    }
+
+    private static void payForRoad(Game game, Player player) {
+        supply(game, player, ResourceType.BRICK, 1);
+        supply(game, player, ResourceType.LUMBER, 1);
+    }
+
     private static void discard(Robber robber, Player player, ResourceType type, int count) {
         for (int card = 0; card < count; card++) {
             robber.discard(player, type);
