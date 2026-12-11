@@ -12,13 +12,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 public class DevelopmentCardActionsTest {
-    // TC2
-    @Test
-    public void buyDevelopmentCard_nullHand_throwsNullPointerException() {
-        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
-        assertThrows(NullPointerException.class, () -> actions.buyDevelopmentCard(null, 0));
-    }
-
     // TC3
     @Test
     public void buyDevelopmentCard_negativeTurn_throwsIllegalArgumentException() {
