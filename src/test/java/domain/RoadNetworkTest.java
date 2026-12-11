@@ -61,6 +61,16 @@ public class RoadNetworkTest {
         assertEquals(6, network.longestLength());
     }
 
+    // TC7
+    @Test
+    public void longestLength_loopWithTail_returnsSeven() {
+        List<Edge> roads = chain(0, 1, 2, 3, 4, 5, 0);
+        roads.addAll(chain(0, 9));
+        RoadNetwork network = new RoadNetwork(roads);
+
+        assertEquals(7, network.longestLength());
+    }
+
     private static List<Edge> chain(int... vertices) {
         List<Edge> roads = new ArrayList<>();
         for (int i = 1; i < vertices.length; i++) {
