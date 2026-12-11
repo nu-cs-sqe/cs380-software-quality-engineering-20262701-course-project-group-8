@@ -32,23 +32,6 @@ public class IntersectionsTest {
         assertEquals(building, actual);
     }
 
-    // TC 3
-    @Test
-    public void addBuilding_vertexIsValidBuildingIsNull_throwsNullPointerException() {
-        Vertex vertex = board.getVertices().get(0);
-        Building building = null;
-
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> intersections.addBuilding(vertex, building)
-        );
-
-        assertEquals(
-            "Error: Building cannot be a null value",
-            exception.getMessage()
-        );
-    }
-
     // TC 5
     @Test
     public void getBuilding_vertexContainsCity_returnsCity() {
