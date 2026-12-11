@@ -1385,6 +1385,25 @@ public class GameLoopTest {
         assertFalse(output.contains("Built."));
     }
 
+    // TC113
+    @Test
+    public void playTurn_invalidCancellableChoicesThenCancel_printsInvalidThreeTimesAndKeepsRoads() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        int pastList = game.legalRoads().size() + 1;
+        GameLoop loop = loopWithInput("3\n-1\n" + pastList + "\nabc\n0\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(3, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(2, a.getRoadCount());
+        assertFalse(output.contains("Built."));
+        assertTrue(keepPlaying);
+    }
+
     // TC52
     @Test
     public void run_randomMovesSecondPlayerFirst_firstSettlementPromptIsForThatPlayer() {

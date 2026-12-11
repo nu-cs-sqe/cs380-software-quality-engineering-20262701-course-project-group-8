@@ -410,7 +410,7 @@ Prints `0. Cancel` after the listed options, then accepts an integer in [`0`, `o
 
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 113 | Road build list, `A` can pay; input `3`, then `-1`, then `optionCount + 1`, then `abc`, then `0`, then `1` | `setup.invalid` is printed three times; then the build is cancelled and no road is added | :x: |
+| Test Case 113 | Road build list, `A` can pay; input `3`, then `-1`, then `optionCount + 1`, then `abc`, then `0`, then `1` | `setup.invalid` is printed three times; then the build is cancelled and no road is added | :white_check_mark: |
 | Test Case 114 | City build list with 2 settlements, `A` can pay; input `5`, then `2` (`optionCount`), then `2` | The second listed settlement becomes a city; the first is still a settlement | :x: |
 | Test Case 115 | Input `0` | The build is cancelled | covered by Test Case 110 |
 | Test Case 116 | Input `1` | The first listed site is used | covered by Test Case 30 |
