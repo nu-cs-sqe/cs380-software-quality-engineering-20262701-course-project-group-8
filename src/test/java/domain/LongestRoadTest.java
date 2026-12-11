@@ -11,12 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class LongestRoadTest {
 
     private Player alice;
+    private Player bob;
     private Game game;
 
     @BeforeEach
     public void setUp() {
         alice = new Player("Alice", PlayerColor.RED);
-        Player bob = new Player("Bob", PlayerColor.BLUE);
+        bob = new Player("Bob", PlayerColor.BLUE);
         Player cara = new Player("Cara", PlayerColor.ORANGE);
         game = new Game(List.of(alice, bob, cara));
     }
@@ -111,6 +112,15 @@ public class LongestRoadTest {
 
         assertThrows(IllegalArgumentException.class,
             () -> game.longestRoadLength(outsider));
+    }
+
+    // TC153
+    @Test
+    public void longestRoadLength_opponentSettlementInsideChain_returnsTwo() {
+        addChain(alice, 0, 1, 2, 3, 4);
+        bob.addIntersection(vertex(2), Building.SETTLEMENT);
+
+        assertEquals(2, game.longestRoadLength(alice));
     }
 
     // TC148

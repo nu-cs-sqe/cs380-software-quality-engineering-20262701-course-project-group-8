@@ -360,8 +360,8 @@ public final class Game {
             throw new IllegalArgumentException(
                 "Error: Player must be in this game");
         }
-        return new RoadNetwork(player.getRoadLocations(), vertex -> false)
-            .longestLength();
+        return new RoadNetwork(player.getRoadLocations(),
+            vertex -> blockedByOpponentBuilding(player, vertex)).longestLength();
     }
 
     public void buildSettlement(Vertex vertex) {
