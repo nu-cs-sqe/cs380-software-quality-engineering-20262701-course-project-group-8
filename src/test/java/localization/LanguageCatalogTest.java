@@ -133,6 +133,6 @@ public class LanguageCatalogTest {
         UncheckedIOException exception = assertThrows(UncheckedIOException.class,
             () -> LanguageCatalog.readProperties(broken, "broken.properties"));
 
-        assertEquals("Failed to read broken.properties", exception.getMessage());
+        assertEquals("Error: Failed to read broken.properties", exception.getMessage());
     }
 }
