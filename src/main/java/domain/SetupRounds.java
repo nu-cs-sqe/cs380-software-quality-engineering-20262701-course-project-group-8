@@ -43,6 +43,7 @@ final class SetupRounds {
     }
 
     void roadPlaced() {
+        pendingSettlement = null;
         index++;
         if (index >= players.size()) {
             round++;

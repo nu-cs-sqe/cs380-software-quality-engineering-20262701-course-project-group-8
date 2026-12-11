@@ -122,6 +122,17 @@ public class SetupRoundsTest {
         assertEquals(alice, rounds.currentPlayer());
     }
 
+    // TC13
+    @Test
+    public void roadPlaced_afterSettlement_stopsWaitingAndMovesToNextPlayer() {
+        rounds.settlementPlaced(vertex(0));
+
+        rounds.roadPlaced();
+
+        assertFalse(rounds.isAwaitingRoad());
+        assertEquals(bob, rounds.currentPlayer());
+    }
+
     private static void place(SetupRounds rounds, int placements) {
         for (int i = 0; i < placements; i++) {
             rounds.settlementPlaced(vertex(i));
