@@ -2,9 +2,7 @@ package domain;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -17,8 +15,6 @@ public final class Game {
     private static final int SECOND_SETUP_ROUND = 1;
     private static final int SETUP_ROUNDS = 2;
     private static final int NO_PRODUCTION_ROLL = 7;
-    private static final int SETTLEMENT_PRODUCTION = 1;
-    private static final int CITY_PRODUCTION = 2;
     private static final int MAX_ROADS = 15;
     private static final int MAX_SETTLEMENTS = 5;
     private static final int MAX_CITIES = 4;
@@ -34,6 +30,7 @@ public final class Game {
     private boolean awaitingRoad;
     private Vertex pendingSettlement;
     private final TradeActions tradeActions;
+    private final ResourceProduction production;
 
     public Game(List<Player> players) {
         this(players, new Random()); 
@@ -51,6 +48,7 @@ public final class Game {
         this.phase = GamePhase.NOT_STARTED;
         this.currentPlayerIndex = 0;
         this.tradeActions = new TradeActions(this.players);
+        this.production = new ResourceProduction(board, bank, this.players);
     }
 
     private static void validatePlayerCount(List<Player> players) {
@@ -275,15 +273,8 @@ public final class Game {
     }
 
     private void grantStartingResources(Player player, Vertex vertex) {
-        if (setupRound != SECOND_SETUP_ROUND) {
-            return;
-        }
-        for (Hex hex : board.getHexesAt(vertex)) {
-            TerrainType terrain = hex.getTerrainType();
-            if (terrain.producesResource()) {
-                bank.giveResource(terrain.getResource(), 1);
-                player.addResource(terrain.getResource(), 1);
-            }
+        if (setupRound == SECOND_SETUP_ROUND) {
+            production.grantStartingResources(player, vertex);
         }
     }
 
@@ -320,82 +311,9 @@ public final class Game {
     }
 
     public void distributeResources(int roll) {
-        if (roll == NO_PRODUCTION_ROLL) {
-            return;
+        if (roll != NO_PRODUCTION_ROLL) {
+            production.distribute(roll);
         }
-
-        Map<ResourceType, Map<Player, Integer>> claims =
-            new EnumMap<>(ResourceType.class);
-
-        for (Hex hex : board.getHexesProducingResource(roll)) {
-            collectHexClaims(hex, claims);
-        }
-
-        for (Map.Entry<ResourceType, Map<Player, Integer>> entry
-                : claims.entrySet()) {
-            payClaims(entry.getKey(), entry.getValue());
-        }
-    }
-
-    private void collectHexClaims(Hex hex,
-        Map<ResourceType, Map<Player, Integer>> claims) {
-        TerrainType terrain = hex.getTerrainType();
-
-        if (!terrain.producesResource()) {
-            return;
-        }
-
-        ResourceType type = terrain.getResource();
-        for (Vertex vertex : board.getVerticesAt(hex)) {
-            collectVertexClaim(vertex, type, claims);
-        }
-    }
-
-    private void collectVertexClaim(Vertex vertex, ResourceType type,
-            Map<ResourceType, Map<Player, Integer>> claims) {
-        for (Player player : players) {
-            int amount = productionAmount(player, vertex);
-
-            if (amount > 0) {
-                claims.computeIfAbsent(type, key -> new LinkedHashMap<>())
-                    .merge(player, amount, Integer::sum);
-                return;
-            }
-        }
-    }
-
-    private void payClaims(ResourceType type,
-        Map<Player, Integer> claims) {
-        int total = claims.values().stream()
-            .mapToInt(Integer::intValue)
-            .sum();
-
-        if (!bank.hasResource(type, total)) {
-            if (claims.size() == 1) {
-                payRemainingResources(type, claims);
-            }
-            return;
-        }
-
-        for (Map.Entry<Player, Integer> claim : claims.entrySet()) {
-            payResource(claim.getKey(), type, claim.getValue());
-        }
-    }
-
-    private void payRemainingResources(ResourceType type,
-        Map<Player, Integer> claims) {
-        int remaining = bank.getResourceCount(type);
-
-        if (remaining > 0) {
-            Player player = claims.keySet().iterator().next();
-            payResource(player, type, remaining);
-        }
-    }
-
-    private void payResource(Player player,
-        ResourceType type, int amount) {
-        bank.giveResource(type, amount);
-        player.addResource(type, amount);
     }
 
     private void validatePurchase(Player player, PurchaseType type) {
@@ -425,18 +343,6 @@ public final class Game {
         }
     }
         
-    private int productionAmount(Player player, Vertex vertex) {
-        if (player.getSettlementLocations().contains(vertex)) {
-            return SETTLEMENT_PRODUCTION;
-        }
-
-        if (player.getCityLocations().contains(vertex)) {
-            return CITY_PRODUCTION;
-        }
-
-        return 0;
-    }
-
     public List<Edge> legalRoads() {
         List<Vertex> anchors = roadAnchors(getCurrentPlayer());
         List<Edge> sites = new ArrayList<>();
