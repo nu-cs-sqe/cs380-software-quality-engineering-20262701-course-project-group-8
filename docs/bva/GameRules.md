@@ -55,7 +55,7 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
   - `CITY` = 3 `ORE` + 2 `GRAIN`
   - `DEVELOPMENT_CARD` = 1 `ORE` + 1 `WOOL` + 1 `GRAIN`
 - `canAfford()`: `true` when the hand holds at least the cost of `type`.
-- `payCost()` moves the cost of `type` from the hand back to the bank. If the hand cannot afford it -> `IllegalStateException` with `Hand cannot afford` plus the purchase type, and neither the hand nor the bank changes. `DevelopmentCardActions.buyDevelopmentCard` pays the development-card cost through this method.
+- `payCost()` is the only payment. It checks that the hand can afford `type`, then that the bank can hold every returned resource, and only then moves the cost from the hand to the bank. A short hand -> `IllegalStateException` with `Hand cannot afford` plus the purchase type. A bank that would pass 19 of a cost resource -> `IllegalStateException` with `Error: Bank cannot receive payment`. Either failure leaves the hand and the bank unchanged. Roads, settlements, cities, and development cards all pay through this method.
 - `canMoveRobberTo()`: the robber must move to a different hex, so the target must not already hold the robber. The desert is a legal target (p11).
 - `canPlayDevelopmentCard()`: at most 1 development card per turn (p7), and the card itself must be playable (`DevelopmentCard.canBePlayed()`: not bought this turn, not played before, not a victory point card). `cardsPlayedThisTurn` < 0 -> `IllegalArgumentException`.
 - `qualifiesForLongestRoad()`: needs at least 5 road segments and must be strictly longer than the current holder; a tie does not take the card (p9). `holderRoadLength = 0` means nobody holds the card. A negative value -> `IllegalArgumentException`.
@@ -92,6 +92,7 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 |---|---|---|---|
 | Input | `hand`, `bank`, `type` | Pointer | `null`, non-null |
 | Input | `hand` | Cases | cannot afford, exactly the cost, more than the cost |
+| Input | bank stock of a cost resource | Interval [0, 19] | 19 - cost, 20 - cost |
 | Output | state change or exception | Cases | hand decreases by the cost and bank increases by the cost, `NullPointerException`, `IllegalStateException` |
 
 ### Method: `canMoveRobberTo(Hex target)`
