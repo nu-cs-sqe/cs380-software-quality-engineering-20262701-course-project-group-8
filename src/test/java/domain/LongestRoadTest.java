@@ -11,12 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class LongestRoadTest {
 
     private Player alice;
+    private Player bob;
     private Game game;
 
     @BeforeEach
     public void setUp() {
         alice = new Player("Alice", PlayerColor.RED);
-        Player bob = new Player("Bob", PlayerColor.BLUE);
+        bob = new Player("Bob", PlayerColor.BLUE);
         Player cara = new Player("Cara", PlayerColor.ORANGE);
         game = new Game(List.of(alice, bob, cara));
     }
@@ -113,6 +114,24 @@ public class LongestRoadTest {
             () -> game.longestRoadLength(outsider));
     }
 
+    // TC153
+    @Test
+    public void longestRoadLength_opponentSettlementInsideChain_returnsTwo() {
+        addChain(alice, 0, 1, 2, 3, 4);
+        bob.addIntersection(vertex(2), Building.SETTLEMENT);
+
+        assertEquals(2, game.longestRoadLength(alice));
+    }
+
+    // TC154
+    @Test
+    public void longestRoadLength_opponentCityInsideChain_returnsTwo() {
+        addChain(alice, 0, 1, 2, 3, 4);
+        bob.addIntersection(vertex(2), Building.CITY);
+
+        assertEquals(2, game.longestRoadLength(alice));
+    }
+
     // TC148
     @Test
     public void buildRoad_fifthRoadInChain_endsGameWithCurrentPlayerAsWinner() {
@@ -155,6 +174,23 @@ public class LongestRoadTest {
         payForRoad();
 
         game.buildRoad(new Edge(path.get(2), path.get(3)));
+
+        assertEquals(5, alice.getRoadCount());
+        assertEquals(3, game.longestRoadLength(alice));
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertThrows(IllegalStateException.class, game::getWinner);
+    }
+
+    // TC155
+    @Test
+    public void buildRoad_fifthRoadInChainSplitByOpponent_keepsGamePlaying() {
+        List<Vertex> path = GameTestFixtures.boardPath(game.getBoard(), 5);
+        startPlaying();
+        GameTestFixtures.addRoadChain(alice, path.subList(0, 5));
+        bob.addIntersection(path.get(2), Building.SETTLEMENT);
+        payForRoad();
+
+        game.buildRoad(new Edge(path.get(4), path.get(5)));
 
         assertEquals(5, alice.getRoadCount());
         assertEquals(3, game.longestRoadLength(alice));
