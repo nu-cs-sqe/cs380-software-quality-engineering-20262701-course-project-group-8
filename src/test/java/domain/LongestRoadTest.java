@@ -123,6 +123,15 @@ public class LongestRoadTest {
         assertEquals(2, game.longestRoadLength(alice));
     }
 
+    // TC154
+    @Test
+    public void longestRoadLength_opponentCityInsideChain_returnsTwo() {
+        addChain(alice, 0, 1, 2, 3, 4);
+        bob.addIntersection(vertex(2), Building.CITY);
+
+        assertEquals(2, game.longestRoadLength(alice));
+    }
+
     // TC148
     @Test
     public void buildRoad_fifthRoadInChain_endsGameWithCurrentPlayerAsWinner() {
