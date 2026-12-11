@@ -644,7 +644,7 @@ public class GameLoopTest {
 
         String output = out.toString(StandardCharsets.UTF_8);
         assertEquals(0, countOccurrences(output, "Invalid menu choice, try again."));
-        assertEquals(2, countOccurrences(output, "That build is not allowed."));
+        assertEquals(2, countOccurrences(output, "That trade is not possible."));
         assertTrue(keepPlaying);
         assertEquals(b, game.getCurrentPlayer());
     }
@@ -730,7 +730,7 @@ public class GameLoopTest {
         loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertEquals(1, countOccurrences(output, "That trade is not possible."));
         assertFalse(output.contains("Traded."));
         assertEquals(1, a.getResourceCount(ResourceType.WOOL));
         assertEquals(0, a.getResourceCount(ResourceType.BRICK));
@@ -750,7 +750,7 @@ public class GameLoopTest {
         loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertEquals(1, countOccurrences(output, "That trade is not possible."));
         assertFalse(output.contains("Traded."));
         assertEquals(2, a.getResourceCount(ResourceType.WOOL));
         assertEquals(0, a.getResourceCount(ResourceType.BRICK));
@@ -816,7 +816,7 @@ public class GameLoopTest {
         loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertEquals(1, countOccurrences(output, "That trade is not possible."));
         assertFalse(output.contains("Traded."));
         assertEquals(3, a.getResourceCount(ResourceType.LUMBER));
         assertEquals(0, a.getResourceCount(ResourceType.GRAIN));
@@ -838,7 +838,7 @@ public class GameLoopTest {
         loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertEquals(1, countOccurrences(output, "That trade is not possible."));
         assertFalse(output.contains("Traded."));
         assertEquals(4, a.getResourceCount(ResourceType.LUMBER));
         assertEquals(0, a.getResourceCount(ResourceType.GRAIN));
@@ -858,12 +858,30 @@ public class GameLoopTest {
         loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertEquals(1, countOccurrences(output, "That trade is not possible."));
         assertFalse(output.contains("Traded."));
         assertEquals(4, a.getResourceCount(ResourceType.LUMBER));
         assertEquals(0, a.getResourceCount(ResourceType.GRAIN));
         assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.LUMBER));
         assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.GRAIN));
+    }
+
+    // TC99
+    @Test
+    public void playTurn_failedPlayerTrade_printsTradeFailedNotBuildMessage() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 1);
+        b.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That trade is not possible."));
+        assertFalse(output.contains("That build is not allowed."));
+        assertFalse(output.contains("Traded."));
     }
 
     // TC70

@@ -297,7 +297,7 @@ public final class GameLoop {
         try {
             trade.run();
         } catch (IllegalArgumentException | IllegalStateException e) {
-            out.println(messages.get(CANNOT_BUILD));
+            out.println(messages.get("trade.failed"));
             return;
         }
         out.println(messages.get("turn.traded"));

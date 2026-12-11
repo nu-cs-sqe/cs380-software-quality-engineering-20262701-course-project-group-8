@@ -417,7 +417,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 53 | `A` has no cards. Input is `6`, player `1`, wool `5`, amount `1`, brick `1`, amount `1`, then `7`, lumber `2`, grain `4`, then `1` | `turn.invalid` is never printed; `trade.failed` is printed twice and `turn.cannot` is not; the turn advances to `B` | :x: |
+| Test Case 53 | `A` has no cards. Input is `6`, player `1`, wool `5`, amount `1`, brick `1`, amount `1`, then `7`, lumber `2`, grain `4`, then `1` | `turn.invalid` is never printed; `trade.failed` is printed twice and `turn.cannot` is not; the turn advances to `B` | :white_check_mark: |
 | Test Case 54 | Menu input is `9` | `turn.invalid` is printed; no trade prompt is shown | implemented in Test Case 15 |
 
 ### Method under test: `choosePlayerTrade(Game game, Messages messages)`
@@ -426,8 +426,8 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 | Test Case 55 | `A` has 2 wool and `B` has 1 brick. Input is `6`, player `1` (`B`), wool `5`, amount `2`, brick `1`, amount `1`, then `1` | `A` has 0 wool and 1 brick. `B` has 2 wool and 0 brick. The bank still holds 19 wool and 19 brick. `turn.traded` and `turn.status` are printed, and the turn advances only after the last `1` | :white_check_mark: |
 | Test Case 56 | `A` has 2 wool and `C` has 1 brick. Input is `6`, player `2` (`C`, the last other player), wool `5`, amount `2`, brick `1`, amount `1`, then `2` | `A` has 0 wool and 1 brick. `C` has 2 wool and 0 brick. The game quits on `2` | :white_check_mark: |
 | Test Case 57 | Four players `A`, `B`, `C`, `D`; `D` has 1 brick and `A` has 2 wool. Input chooses player `3` (`D`) | `D` receives the 2 wool and gives 1 brick | :white_check_mark: |
-| Test Case 58 | `A` has 1 wool and offers 2; `B` has 1 brick. Input is `6`, `1`, `5`, `2`, `1`, `1` | `trade.failed` is printed. `A` still has 1 wool and `B` still has 1 brick | :x: |
-| Test Case 59 | `A` has 2 wool and `B` has 0 brick. Input asks `B` for 1 brick | `trade.failed` is printed. Both hands stay unchanged | :x: |
+| Test Case 58 | `A` has 1 wool and offers 2; `B` has 1 brick. Input is `6`, `1`, `5`, `2`, `1`, `1` | `trade.failed` is printed. `A` still has 1 wool and `B` still has 1 brick | :white_check_mark: |
+| Test Case 59 | `A` has 2 wool and `B` has 0 brick. Input asks `B` for 1 brick | `trade.failed` is printed. Both hands stay unchanged | :white_check_mark: |
 | Test Case 60 | Input for the player list is `0`, then `abc`, then `1`, followed by the rest of Test Case 55 | `setup.invalid` is printed twice; the trade with `B` completes | :white_check_mark: |
 | Test Case 101 | Same hands and input as Test Case 55 | `trade.give` ("Choose a resource to give:") is printed once, before `trade.receive` ("Choose a resource to receive:"), which is printed once | :x: |
 
@@ -435,9 +435,9 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 61 | `A` has 4 lumber. The bank is given away 4 lumber first, so it holds 15 lumber and 19 grain. Input is `7`, lumber `2`, grain `4`, then `1` | `A` has 0 lumber and 1 grain. The bank has 19 lumber and 18 grain. `turn.traded` is printed | :white_check_mark: |
-| Test Case 62 | `A` has 3 lumber. The bank holds 15 lumber and has grain. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 3 lumber and the bank is unchanged | :x: |
-| Test Case 63 | `A` has 4 lumber. The bank has 0 grain and room for lumber. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 4 lumber and the bank still has 0 grain | :x: |
-| Test Case 64 | `A` has 4 lumber. The bank still holds 19 lumber and has grain. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 4 lumber and the bank still holds 19 lumber | :x: |
+| Test Case 62 | `A` has 3 lumber. The bank holds 15 lumber and has grain. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 3 lumber and the bank is unchanged | :white_check_mark: |
+| Test Case 63 | `A` has 4 lumber. The bank has 0 grain and room for lumber. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 4 lumber and the bank still has 0 grain | :white_check_mark: |
+| Test Case 64 | `A` has 4 lumber. The bank still holds 19 lumber and has grain. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 4 lumber and the bank still holds 19 lumber | :white_check_mark: |
 | Test Case 100 | `A` has 4 lumber and the bank has room for lumber. Input is `7`, lumber `2`, grain `4`, then `1` | `trade.give` ("Choose a resource to give:") is printed before the exchange rate and `trade.receive` ("Choose a resource to receive:") after it, once each | :x: |
 
 ### Method under test: `tryTrade(Messages messages, Player player, Runnable trade)`
@@ -445,7 +445,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 |--------------|---------------------|-----------------|--------------|
 | Test Case 65 | The trade returns normally | `turn.traded` and then `turn.status` are printed | covered by Test Case 55 |
 | Test Case 66 | The trade throws `IllegalStateException` | `trade.failed` is printed and `turn.traded` is not | covered by Test Case 58 |
-| Test Case 99 | `A` has 1 wool and offers 2 to `B`, who has 1 brick. Input is `6`, `1`, `5`, `2`, `1`, `1`, accept `1`, then `1` | `trade.failed` ("That trade is not possible.") is printed once. `turn.cannot` and `turn.traded` are not printed | :x: |
+| Test Case 99 | `A` has 1 wool and offers 2 to `B`, who has 1 brick. Input is `6`, `1`, `5`, `2`, `1`, `1`, accept `1`, then `1` | `trade.failed` ("That trade is not possible.") is printed once. `turn.cannot` and `turn.traded` are not printed | :white_check_mark: |
 
 ### Method under test: `readOtherPlayer(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
