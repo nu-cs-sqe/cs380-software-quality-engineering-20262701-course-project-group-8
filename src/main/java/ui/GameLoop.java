@@ -372,8 +372,8 @@ public final class GameLoop {
         out.println(messages.format("robber.hex", game.getCurrentPlayer().getName()));
         for (int i = 0; i < sites.size(); i++) {
             Hex hex = sites.get(i);
-            printOption(messages, i + 1,
-                hex.getTerrainType() + " " + hex.getNumberDisc());
+            printOption(messages, i + 1, describeHex(messages, hex)
+                + location(List.of(hex.getCoordinate())));
         }
         game.moveRobber(sites.get(readListedChoice(messages, sites.size()) - 1));
     }

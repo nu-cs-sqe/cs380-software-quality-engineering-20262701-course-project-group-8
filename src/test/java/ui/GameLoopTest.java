@@ -1082,6 +1082,21 @@ public class GameLoopTest {
         assertEquals(chosen, game.getBoard().getRobberHex());
     }
 
+    // TC129
+    @Test
+    public void playTurn_rollSevenOnSeededBoard_hexOptionsShowNameNumberAndCoordinate() {
+        Game game = playingSeededGame();
+        GameLoop loop = loopWithInput("1\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        List<String> lines = out.toString(StandardCharsets.UTF_8).lines()
+            .collect(Collectors.toList());
+        int prompt = lines.indexOf("A, choose a hex for the robber:");
+        assertEquals("1. Forest 3 @(-2,0)", lines.get(prompt + 1));
+        assertEquals("2. Forest 3 @(-2,1)", lines.get(prompt + 2));
+    }
+
     // TC80
     @Test
     public void playTurn_stealLastCardFromNeighbor_givesWoolToCurrentPlayer() {
