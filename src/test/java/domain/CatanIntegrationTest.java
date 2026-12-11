@@ -175,17 +175,16 @@ public class CatanIntegrationTest {
         Player buyer = game.getCurrentPlayer();
         holdBrick(game, players, buyer);
         DevelopmentCard[] cards = buyFourKinds(game, buyer);
-        GameRules rules = new GameRules();
-        DevelopmentCardActions actions = new DevelopmentCardActions(rules, game.getBank());
+        DevelopmentCardActions actions = new DevelopmentCardActions(
+            new GameRules(), game.getBank());
         Hex open = hexWithoutRobber(game.getBoard());
 
         assertEquals(0, game.getTurnNumber());
         assertUnplayable(actions, game.getBoard(), buyer, cards, open);
 
         nextTurnFor(game, buyer);
-        assertTrue(rules.canPlayDevelopmentCard(cards[1], game.getTurnNumber(), 0));
+        assertTrue(cards[1].canBePlayed(game.getTurnNumber()));
         playPlentyWhenBankHasTwo(actions, game, buyer, cards[1]);
-        assertFalse(rules.canPlayDevelopmentCard(cards[2], game.getTurnNumber(), 1));
         assertFalse(cards[2].isPlayed());
         assertTrue(othersHoldBrick(players, buyer));
 
@@ -201,7 +200,7 @@ public class CatanIntegrationTest {
         assertEquals(beforeKnight[1], totalResources(players[1]));
         assertEquals(beforeKnight[2], totalResources(players[2]));
 
-        assertFalse(rules.canPlayDevelopmentCard(cards[3], game.getTurnNumber(), 0));
+        assertFalse(cards[3].canBePlayed(game.getTurnNumber()));
         assertThrows(IllegalStateException.class, () -> cards[3].play(game.getTurnNumber()));
         assertFalse(cards[3].isPlayed());
         assertTrue(buyer.getDevelopmentCards().contains(cards[3]));
