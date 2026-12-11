@@ -28,7 +28,6 @@ public class Player {
         this.resourceHand = new ResourceHand();
         this.victoryPoints = 0;
         this.intersections = new Intersections();
-        this.developmentCards = new ArrayList<>();
     }
 
     public String getName() {
@@ -127,10 +126,6 @@ public class Player {
 
     public void addIntersection(Vertex vertex, Building building) {
         intersections.addBuilding(vertex, building);
-    }
-
-    public void addDevelopmentCard(DevelopmentCard card) {
-        developmentCards.add(card);
     }
 
     public List<DevelopmentCard> getDevelopmentCards() {
