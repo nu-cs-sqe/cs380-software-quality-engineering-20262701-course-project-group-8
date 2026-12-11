@@ -97,6 +97,13 @@ public class GameRules {
                 && card.canBePlayed(currentTurn);
     }
 
+    public boolean roadWins(int length) {
+        if (length < 0) {
+            throw new IllegalArgumentException("road length must be >= 0");
+        }
+        return length >= MIN_LONGEST_ROAD;
+    }
+
     public boolean qualifiesForLongestRoad(int roadLength, int holderRoadLength) {
         if (roadLength < 0 || holderRoadLength < 0) {
             throw new IllegalArgumentException("road lengths must be >= 0");

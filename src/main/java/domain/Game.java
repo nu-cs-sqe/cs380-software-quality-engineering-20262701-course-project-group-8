@@ -350,7 +350,7 @@ public final class Game {
 
         player.addRoad(edge);
 
-        if (longestRoadLength(player) >= GameRules.MIN_LONGEST_ROAD) {
+        if (rules.roadWins(longestRoadLength(player))) {
             endGame(player);
         }
     }

@@ -504,4 +504,11 @@ public class GameRulesTest {
 
         assertEquals(expected, GameRules.costOf(PurchaseType.ROAD));
     }
+
+    // TC 55
+    @Test
+    public void roadWins_negativeLength_throwsIllegalArgumentException() {
+        GameRules rules = new GameRules();
+        assertThrows(IllegalArgumentException.class, () -> rules.roadWins(-1));
+    }
 }
