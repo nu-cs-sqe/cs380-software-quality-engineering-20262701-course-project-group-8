@@ -2,7 +2,6 @@ package domain;
 
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -570,13 +569,7 @@ public class CatanIntegrationTest {
     }
 
     private static ResourceHand handOf(Player player) {
-        try {
-            Field field = Player.class.getDeclaredField("resourceHand");
-            field.setAccessible(true);
-            return (ResourceHand) field.get(player);
-        } catch (ReflectiveOperationException ex) {
-            throw new IllegalStateException("Unable to read hand", ex);
-        }
+        return player.resourceHand();
     }
 
     private static int[] resourceTotals(Player[] players) {
