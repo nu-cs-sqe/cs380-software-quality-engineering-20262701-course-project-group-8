@@ -143,7 +143,7 @@ The only win is a continuous road of at least 5, measured by `Game.longestRoadLe
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 7 | The current player offers 1 brick for 1 lumber while holding no brick. The bank then supplies that brick and the receiver's lumber. The player's bank rate for another resource is R | The short trade is rejected and both hands stay the same. The supplied trade gives the brick to the receiver and the lumber to the giver. Holding R - 1 cards is rejected by the bank. Holding R cards returns one requested resource | :x: |
+| Test Case 7 | The current player offers 1 brick for 1 lumber while holding no brick. The bank then supplies that brick and the receiver's lumber. The player's bank rate for another resource is R | The short trade is rejected and both hands stay the same. The supplied trade gives the brick to the receiver and the lumber to the giver. Holding R - 1 cards is rejected by the bank. Holding R cards returns one requested resource | :white_check_mark: |
 
 ### Feature under test: F8
 

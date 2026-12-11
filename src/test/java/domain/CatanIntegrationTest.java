@@ -204,6 +204,60 @@ public class CatanIntegrationTest {
         assertTrue(buyer.getDevelopmentCards().contains(cards[3]));
     }
 
+    // TC7, F7
+    @Test
+    public void f7_rejectsAShortTradeThenExchangesAtTheBankRate() {
+        Player[] players = table(3);
+        Game game = new Game(Arrays.asList(players), new Random(1));
+        game.startGame();
+        placeSetup(game, players);
+        game.completeSetup();
+        Player giver = players[0];
+        Player receiver = players[1];
+        assertEquals(giver, game.getCurrentPlayer());
+        emptyHand(giver);
+        int receiverBrick = receiver.getResourceCount(ResourceType.BRICK);
+        int receiverLumber = receiver.getResourceCount(ResourceType.LUMBER);
+
+        assertThrows(IllegalStateException.class,
+            () -> game.trade(giver, ResourceType.BRICK, 1, receiver, ResourceType.LUMBER, 1));
+        assertEquals(0, giver.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, giver.getResourceCount(ResourceType.LUMBER));
+        assertEquals(receiverBrick, receiver.getResourceCount(ResourceType.BRICK));
+        assertEquals(receiverLumber, receiver.getResourceCount(ResourceType.LUMBER));
+
+        supply(game, giver, ResourceType.BRICK, 1);
+        supply(game, receiver, ResourceType.LUMBER, 1);
+        game.trade(giver, ResourceType.BRICK, 1, receiver, ResourceType.LUMBER, 1);
+        assertEquals(0, giver.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, giver.getResourceCount(ResourceType.LUMBER));
+        assertEquals(receiverBrick + 1, receiver.getResourceCount(ResourceType.BRICK));
+        assertEquals(receiverLumber, receiver.getResourceCount(ResourceType.LUMBER));
+
+        exchangeOreForWoolAtRate(game, giver);
+    }
+
+    private static void exchangeOreForWoolAtRate(Game game, Player player) {
+        int rate = HarborTradeRates.getRate(
+            player, ResourceType.ORE, game.getBoard().getHarbors());
+        supply(game, player, ResourceType.ORE, rate - 1);
+        int ore = player.getResourceCount(ResourceType.ORE);
+        int wool = player.getResourceCount(ResourceType.WOOL);
+        int bankOre = game.getBank().getResourceCount(ResourceType.ORE);
+        int bankWool = game.getBank().getResourceCount(ResourceType.WOOL);
+        assertThrows(IllegalStateException.class,
+            () -> game.tradeWithBank(player, ResourceType.ORE, ResourceType.WOOL));
+        assertEquals(ore, player.getResourceCount(ResourceType.ORE));
+        assertEquals(wool, player.getResourceCount(ResourceType.WOOL));
+        assertEquals(bankOre, game.getBank().getResourceCount(ResourceType.ORE));
+        assertEquals(bankWool, game.getBank().getResourceCount(ResourceType.WOOL));
+
+        supply(game, player, ResourceType.ORE, 1);
+        game.tradeWithBank(player, ResourceType.ORE, ResourceType.WOOL);
+        assertEquals(0, player.getResourceCount(ResourceType.ORE));
+        assertEquals(wool + 1, player.getResourceCount(ResourceType.WOOL));
+    }
+
     private static void supply(Game game, Player player, ResourceType type, int amount) {
         game.getBank().giveResource(type, amount);
         player.addResource(type, amount);
