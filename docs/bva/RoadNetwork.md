@@ -30,7 +30,7 @@ final class RoadNetwork {
 |-------------|---------------------|-----------------|--------------|
 | Test Case 1 | No roads | 0 |:white_check_mark:|
 | Test Case 2 | 1 road | 1 |:white_check_mark:|
-| Test Case 3 | 2 roads sharing a vertex | 2 |:x:|
+| Test Case 3 | 2 roads sharing a vertex | 2 |:white_check_mark:|
 | Test Case 4 | 2 roads that share no vertex | 1 |:x:|
 | Test Case 5 | A chain of 3 roads plus 1 road branching from the second vertex | 3 |:x:|
 | Test Case 6 | 6 roads forming a closed loop around one hex | 6 |:x:|
