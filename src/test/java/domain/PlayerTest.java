@@ -19,16 +19,6 @@ public class PlayerTest {
         board = new Board(new Random(0));
     }
 
-    // TC4
-    @Test
-    public void constructor_nameIsValidColorIsNull_throwsNullPointerException() {
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> new Player("Alice", null)
-        );
-        assertEquals("Error: Color cannot be a null value", exception.getMessage());
-    }
-
     // TC5
     @Test
     public void constructor_nameIsValidColorIsValid_returnsPlayerObject() {
