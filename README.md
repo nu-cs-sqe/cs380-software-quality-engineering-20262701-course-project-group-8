@@ -29,7 +29,7 @@ Our game's winning condition is solely based on the Longest Road Award. It does 
 
 - `Game.getBoard()`, `Game.getBank()`, and `Game.getPlayers()` return the game's own board, bank, and player list. A caller can change those objects after reading them. The console and the tests use those same objects, so the methods return them directly.
 - `GameLoop` keeps the `Scanner` and `PrintStream` it is given. `Dice` and `Board` keep the injected `Random`. `Robber` keeps the game's board and bank. `DevelopmentCardActions` keeps the game's bank. Each of these classes works on the shared instance rather than a copy.
-- `Player` keeps its resource hand private. `payCost` and `purchaseDevelopmentCard` are package-private so `Game` can pay and buy a card without a public getter. The integration test still reads the hand through reflection.
+- `Player` keeps its resource hand private. `payCost`, `purchaseDevelopmentCard`, and `resourceHand` are package-private so `Game` and the integration test can pay, buy a card, and pass the hand to a card play without a public getter.
 
 `Game` and `GameLoop` were not split, so each class still has more than one job.
 
