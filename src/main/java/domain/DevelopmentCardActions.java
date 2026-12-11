@@ -27,11 +27,6 @@ public final class DevelopmentCardActions {
 
     public void playYearOfPlenty(DevelopmentCard card, int currentTurn, ResourceHand hand, 
         ResourceType first, ResourceType second) {
-        Objects.requireNonNull(card);
-        Objects.requireNonNull(hand);
-        Objects.requireNonNull(first);
-        Objects.requireNonNull(second);
-
         if (card.getType() != DevelopmentCardType.YEAR_OF_PLENTY) {
             throw new IllegalArgumentException("Card is not YEAR_OF_PLENTY");
         }
