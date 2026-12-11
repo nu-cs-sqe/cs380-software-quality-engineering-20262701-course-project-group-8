@@ -152,9 +152,7 @@ public class Board {
     private void attachHexToCorners(Hex hex, List<Vertex> corners) {
         for (Vertex corner : corners) {
             List<Hex> touching = hexesByVertex.computeIfAbsent(corner, key -> new ArrayList<>());
-            if (!touching.contains(hex)) {
-                touching.add(hex);
-            }
+            touching.add(hex);
         }
     }
     
