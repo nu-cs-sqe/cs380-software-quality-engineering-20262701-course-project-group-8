@@ -73,7 +73,6 @@ public class GameRules {
     }
 
     public boolean canMoveRobberTo(Hex target) {
-        Objects.requireNonNull(target);
         return !target.hasRobber();
     }
 

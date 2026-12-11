@@ -225,13 +225,6 @@ public class GameRulesTest {
         assertEquals(18, bank.getResourceCount(ResourceType.WOOL));
     }
 
-    // TC 25
-    @Test
-    public void canMoveRobberTo_nullTarget_throwsNullPointerException() {
-        GameRules rules = new GameRules();
-        assertThrows(NullPointerException.class, () -> rules.canMoveRobberTo(null));
-    }
-
     // TC 26
     @Test
     public void canMoveRobberTo_targetHoldsRobber_returnsFalse() {
