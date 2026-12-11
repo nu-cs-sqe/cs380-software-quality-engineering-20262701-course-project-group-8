@@ -2,11 +2,9 @@ package domain;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 
 public final class Game {
 
@@ -402,28 +400,7 @@ public final class Game {
             throw new IllegalArgumentException(
                 "Error: Player must be in this game");
         }
-        List<Edge> roads = player.getRoadLocations();
-        int longest = 0;
-        for (Edge road : roads) {
-            for (Vertex start : road.getEndpoints()) {
-                longest = Math.max(longest,
-                    extendRoad(start, roads, new HashSet<>()));
-            }
-        }
-        return longest;
-    }
-
-    private static int extendRoad(Vertex end, List<Edge> roads, Set<Edge> used) {
-        int longest = 0;
-        for (Edge road : roads) {
-            if (!used.contains(road) && road.touches(end)) {
-                used.add(road);
-                longest = Math.max(longest,
-                    1 + extendRoad(road.otherEnd(end), roads, used));
-                used.remove(road);
-            }
-        }
-        return longest;
+        return new RoadNetwork(player.getRoadLocations()).longestLength();
     }
 
     public void buildSettlement(Vertex vertex) {
