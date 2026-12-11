@@ -362,7 +362,9 @@ public final class GameLoop {
             printOption(messages, i + 1, victims.get(i).getName());
         }
         Player victim = victims.get(readListedChoice(messages, victims.size()) - 1);
-        game.stealFrom(victim);
+        ResourceType stolen = game.stealFrom(victim);
+        out.println(messages.format("robber.stole",
+            current.getName(), stolen, victim.getName()));
     }
 
     private void discardExtraCards(Game game, Messages messages) {

@@ -499,7 +499,7 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 | Test Case 80 | `B` has a settlement on the chosen hex and holds 1 brick and 1 wool. Input chooses `B`, and the game's `random.nextInt` returns `n - 1` | `A` gains 1 wool. `B` has 1 brick and 0 wool | :white_check_mark: |
 | Test Case 81 | `B` has a settlement on the chosen hex and holds no cards | No steal prompt is shown. `B` still has no cards | :white_check_mark: |
 | Test Case 82 | `B` and `C` both have a settlement on the chosen hex and each holds 1 wool. Input chooses player `2` (`C`) | `C` has 0 wool. `A` has 1 wool. `B` still has 1 wool | :white_check_mark: |
-| Test Case 102 | Same state and input as Test Case 80 | `robber.stole` is printed as "A stole 1 WOOL from B." | :x: |
+| Test Case 102 | Same state and input as Test Case 80 | `robber.stole` is printed as "A stole 1 WOOL from B." | :white_check_mark: |
 
 ### Method under test: `chooseBuyDevelopmentCard(Game game, Messages messages)`
 The game is built with `keepOrderRandom()`, so the top development card is `MONOPOLY`. Cards a player holds were taken from the bank first.

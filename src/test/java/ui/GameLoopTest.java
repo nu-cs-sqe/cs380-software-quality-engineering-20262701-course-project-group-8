@@ -1161,6 +1161,26 @@ public class GameLoopTest {
         assertEquals(0, b.getResourceCount(ResourceType.WOOL));
     }
 
+    // TC102
+    @Test
+    public void playTurn_stealFromNeighbor_printsWhatWasStolen() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(keepOrderRandom(),
+            a, b, new Player("C", PlayerColor.ORANGE));
+        Hex chosen = firstOpenHex(game);
+        b.addIntersection(game.getBoard().getVerticesAt(chosen).get(0),
+            Building.SETTLEMENT);
+        b.addResource(ResourceType.BRICK, 1);
+        b.addResource(ResourceType.WOOL, 1);
+        GameLoop loop = loopWithInput("1\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "A stole 1 WOOL from B."));
+    }
+
     // TC81
     @Test
     public void playTurn_neighborOnHexWithNoCards_skipsStealPrompt() {
