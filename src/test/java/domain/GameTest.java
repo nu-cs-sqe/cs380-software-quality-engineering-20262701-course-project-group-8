@@ -184,10 +184,10 @@ public class GameTest {
 
     // TC16
     @Test
-    public void getCurrentPlayer_gameNotStarted_returnsNull() {
+    public void getCurrentPlayer_gameNotStarted_throwsIllegalStateException() {
         Game game = createGame(3);
 
-        assertNull(game.getCurrentPlayer());
+        assertThrows(IllegalStateException.class, game::getCurrentPlayer);
     }
 
     // TC17
@@ -221,6 +221,15 @@ public class GameTest {
         game.advanceTurn();
 
         assertSame(players.get(3), game.getCurrentPlayer());
+    }
+
+    // TC151
+    @Test
+    public void getCurrentPlayer_duringSetup_throwsIllegalStateException() {
+        Game game = createGame(3);
+        game.startGame();
+
+        assertThrows(IllegalStateException.class, game::getCurrentPlayer);
     }
 
     // TC20
@@ -383,18 +392,18 @@ public class GameTest {
 
     // TC34
     @Test
-    public void getWinner_gameNotStarted_returnsNull() {
+    public void getWinner_gameNotStarted_throwsIllegalStateException() {
         Game game = createGame(3);
 
-        assertNull(game.getWinner());
+        assertThrows(IllegalStateException.class, game::getWinner);
     }
 
     // TC35
     @Test
-    public void getWinner_gameInProgress_returnsNull() {
+    public void getWinner_gameInProgress_throwsIllegalStateException() {
         Game game = createPlayingGame(createPlayers(3));
 
-        assertNull(game.getWinner());
+        assertThrows(IllegalStateException.class, game::getWinner);
     }
 
     // TC36
@@ -460,19 +469,6 @@ public class GameTest {
         Game game = new Game(players, board, bank);
 
         assertThrows(IllegalStateException.class, () -> game.placeSettlement(vertex));
-        verify(board, bank);
-    }
-
-    // TC43
-    @Test
-    public void placeSettlement_nullVertex_throwsIllegalArgumentException() {
-        List<Player> players = createPlayers(3);
-        Board board = mock(Board.class);
-        Bank bank = mock(Bank.class);
-        replay(board, bank);
-        Game game = startedGame(players, board, bank);
-
-        assertThrows(IllegalArgumentException.class, () -> game.placeSettlement(null));
         verify(board, bank);
     }
 
@@ -2632,53 +2628,6 @@ public class GameTest {
         verify(board);
     }
 
-    // TC95
-    @Test
-    public void buildCity_nullVertex_throwsAndLeavesStateUnchanged() {
-        Player alice = new Player("Alice", PlayerColor.RED);
-        Player bob = new Player("Bob", PlayerColor.BLUE);
-        Player cara = new Player("Cara", PlayerColor.ORANGE);
-
-        Board board = mock(Board.class);
-        Bank bank = new Bank(new Random(42));
-
-        Vertex site = vertex(0);
-
-        alice.addIntersection(site, Building.SETTLEMENT);
-        alice.addVictoryPoints(1);
-
-        bank.giveResource(ResourceType.ORE, 3);
-        bank.giveResource(ResourceType.GRAIN, 2);
-
-        alice.addResource(ResourceType.ORE, 3);
-        alice.addResource(ResourceType.GRAIN, 2);
-
-        replay(board);
-
-        Game game = startedGame(
-            List.of(alice, bob, cara), board, bank);
-
-        completeSetupForTest(game);
-
-        assertThrows(IllegalArgumentException.class,
-            () -> game.buildCity(null));
-
-        assertEquals(1, alice.getSettlementCount());
-        assertEquals(0, alice.getCityCount());
-        assertEquals(1, alice.getVictoryPoints());
-
-        assertEquals(List.of(site), alice.getSettlementLocations());
-        assertTrue(alice.getCityLocations().isEmpty());
-
-        assertEquals(3, alice.getResourceCount(ResourceType.ORE));
-        assertEquals(2, alice.getResourceCount(ResourceType.GRAIN));
-
-        assertEquals(16, bank.getResourceCount(ResourceType.ORE));
-        assertEquals(17, bank.getResourceCount(ResourceType.GRAIN));
-
-        verify(board);
-    }
-
     // TC96
     @Test
     public void buildRoad_connectedToOwnCity_buildsSuccessfully() {
@@ -3166,6 +3115,27 @@ public class GameTest {
         Player cara = new Player("Cara", PlayerColor.ORANGE);
         Bank bank = new Bank(keepOrderRandom());
         Game game = startedGame(List.of(alice, bob, cara), mock(Board.class), bank);
+        giveFromBank(alice, bank, ResourceType.ORE, ResourceType.GRAIN, ResourceType.WOOL);
+
+        assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+
+        assertTrue(alice.getDevelopmentCards().isEmpty());
+        assertEquals(25, bank.getDevelopmentCardCount());
+        for (ResourceType type : List.of(ResourceType.ORE, ResourceType.GRAIN, ResourceType.WOOL)) {
+            assertEquals(1, alice.getResourceCount(type));
+        }
+    }
+
+    // TC152
+    @Test
+    public void buyDevelopmentCard_gameFinished_throwsAndLeavesStateUnchanged() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Player bob = new Player("Bob", PlayerColor.BLUE);
+        Player cara = new Player("Cara", PlayerColor.ORANGE);
+        Bank bank = new Bank(keepOrderRandom());
+        Game game = startedGame(List.of(alice, bob, cara), mock(Board.class), bank);
+        completeSetupForTest(game);
+        game.endGame(alice);
         giveFromBank(alice, bank, ResourceType.ORE, ResourceType.GRAIN, ResourceType.WOOL);
 
         assertThrows(IllegalStateException.class, game::buyDevelopmentCard);

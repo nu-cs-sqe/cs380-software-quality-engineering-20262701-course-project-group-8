@@ -326,7 +326,7 @@ public class GameSetupTest {
 
         assertEquals(GamePhase.SETUP, game.getPhase());
         assertFalse(game.isSetupFinished());
-        assertNull(game.getCurrentPlayer());
+        assertThrows(IllegalStateException.class, game::getCurrentPlayer);
         assertSame(alice, game.getSetupPlayer());
 
         verify(alice, bob, cara, board, bank);

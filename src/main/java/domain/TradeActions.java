@@ -15,8 +15,8 @@ public class TradeActions {
         int giveAmount, Player receiver,
         ResourceType receive, int receiveAmount) {
 
-        validateParticipant(giver);
-        validateParticipant(receiver);
+        validateParticipant(giver, "Giver");
+        validateParticipant(receiver, "Receiver");
 
         if (giver == receiver) {
             throw new IllegalArgumentException("Error: Players cannot trade with themselves");
@@ -42,7 +42,7 @@ public class TradeActions {
     public void tradeWithBank(Player player, ResourceType offer,
         ResourceType request, Bank bank, List<Harbor> harbors) {
 
-        validateParticipant(player);
+        validateParticipant(player, "Player");
 
         if (offer == request) {
             throw new IllegalArgumentException(
@@ -65,16 +65,10 @@ public class TradeActions {
         player.addResource(request, 1);
     }
 
-    public void tradeWithBank(Player player, ResourceType offer,
-        ResourceType request, Bank bank) {
-
-        tradeWithBank(player, offer, request, bank, List.of());
-    }
-
-    private void validateParticipant(Player player) {
+    private void validateParticipant(Player player, String role) {
         if (!players.contains(player)) {
             throw new IllegalArgumentException(
-                "Error: Giver must be a player in this game");
+                "Error: " + role + " must be a player in this game");
         }
     }
 }
