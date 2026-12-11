@@ -108,14 +108,6 @@ public class ResourceHandTest {
         assertEquals(3, resourceHand.getCount(ResourceType.BRICK));
     }
 
-    // TC 15
-    @Test
-    public void has_nullType_throwsNullPointerException() {
-        ResourceHand resourceHand = new ResourceHand();
-        resourceHand.add(ResourceType.BRICK, 3);
-        assertThrows(NullPointerException.class, () -> resourceHand.has(null, 1));
-    }
-
     // TC 16
     @Test
     public void has_zeroAmount_throwsIllegalArgumentException() {

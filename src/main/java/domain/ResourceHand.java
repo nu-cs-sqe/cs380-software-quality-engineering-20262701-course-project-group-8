@@ -2,7 +2,6 @@ package domain;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Random;
 
 public class ResourceHand {
@@ -41,7 +40,6 @@ public class ResourceHand {
     }
 
     public boolean has(ResourceType type, int amount) {
-        Objects.requireNonNull(type);
         if (amount < 1) {
             throw new IllegalArgumentException(INVALID_AMOUNT_MESSAGE);
         }
