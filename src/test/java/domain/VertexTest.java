@@ -1,5 +1,8 @@
 package domain;
 
+import java.util.List;
+import java.util.Objects;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -98,5 +101,46 @@ public class VertexTest {
 
         assertThrows(UnsupportedOperationException.class,
                 () -> vertex.getCells().clear());
+    }
+
+    @Test
+    public void hashCode_matchesSortedCells() {
+        Vertex vertex = new Vertex(
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(2, 0));
+        List<HexCoordinate> cells = vertex.getCells();
+
+        assertEquals(Objects.hash(cells.get(0), cells.get(1), cells.get(2)),
+                vertex.hashCode());
+    }
+
+    @Test
+    public void compareTo_thirdCellDiffers_isNotZero() {
+        Vertex base = new Vertex(
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(2, 0));
+        Vertex other = new Vertex(
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(3, 0));
+
+        assertNotEquals(base, other);
+        assertNotEquals(0, base.compareTo(other));
+    }
+
+    @Test
+    public void compareTo_sameQDifferentR_isNotZero() {
+        Vertex base = new Vertex(
+                new HexCoordinate(0, 0),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(2, 0));
+        Vertex other = new Vertex(
+                new HexCoordinate(0, 1),
+                new HexCoordinate(1, 0),
+                new HexCoordinate(2, 0));
+
+        assertNotEquals(0, base.compareTo(other));
     }
 }
