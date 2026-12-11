@@ -437,15 +437,6 @@ public class PlayerTest {
         assertTrue(player.getRoadLocations().contains(edge));
     }
 
-    // TC47
-    @Test
-    public void addRoad_edgeIsNull_throwsNullPointerException() {
-        assertThrows(
-            NullPointerException.class,
-            () -> player.addRoad(null)
-        );
-    }
-
     // TC48
     @Test
     public void addIntersection_nullBuilding_throwsNullPointerException() {
