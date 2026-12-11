@@ -395,7 +395,7 @@ The three turn-menu build lists end with `0. Cancel` (`turn.cancel`, printed thr
 | Test Case 32 | `legalSettlements()` is empty; input `4` then `2` | `turn.cannot` is printed; the game quits on `2` | :white_check_mark: |
 | Test Case 33 | Same board as Test Case 40 after setup; `A`'s roads are extended until a legal vertex exists, and `A` is given 1 brick, lumber, wool, and grain; input `4`, then `1`, then `2` | The first listed vertex gets a settlement and `turn.built` is printed | :white_check_mark: |
 | Test Case 34 | A legal vertex exists, and the player cannot pay; input `4` then `1` | `turn.cannot` is printed; the settlement count is unchanged | :white_check_mark: |
-| Test Case 111 | Same board as Test Case 33; `A` has a legal vertex and is given 1 brick, lumber, wool, and grain; input `4`, then `0`, then `2` | `0. Cancel` is printed; the settlement count is still 2; `A`'s hand is unchanged; `turn.built` is not printed; the game quits on `2` | :x: |
+| Test Case 111 | Same board as Test Case 33; `A` has a legal vertex and is given 1 brick, lumber, wool, and grain; input `4`, then `0`, then `2` | `0. Cancel` is printed; the settlement count is still 2; `A`'s hand is unchanged; `turn.built` is not printed; the game quits on `2` | :white_check_mark: |
 
 ### Method under test: `chooseBuildCity(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |

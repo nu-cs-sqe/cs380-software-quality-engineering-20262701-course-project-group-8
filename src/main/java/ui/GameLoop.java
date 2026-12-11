@@ -452,7 +452,11 @@ public final class GameLoop {
         Player player = game.getCurrentPlayer();
         out.println(messages.format(SETTLEMENT_PROMPT, player.getName()));
         printVertices(game, messages, sites);
-        Vertex vertex = sites.get(readListedChoice(messages, sites.size()) - 1);
+        int choice = readCancellableChoice(messages, sites.size());
+        if (choice == CANCEL) {
+            return;
+        }
+        Vertex vertex = sites.get(choice - 1);
         tryBuild(messages, player, () -> game.buildSettlement(vertex));
     }
 

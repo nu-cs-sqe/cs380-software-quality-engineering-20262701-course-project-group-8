@@ -1289,6 +1289,30 @@ public class GameLoopTest {
         assertEquals(2, a.getSettlementCount());
     }
 
+    // TC111
+    @Test
+    public void playTurn_cancelSettlementBuild_keepsSettlementsAndHand() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        extendRoadsToSettlementSpot(game, a);
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        giveFromBank(game, a, ResourceType.WOOL, 1);
+        giveFromBank(game, a, ResourceType.GRAIN, 1);
+        int handSize = a.getResourceTotal();
+        GameLoop loop = loopWithInput("4\n0\n2\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.indexOf("0. Cancel") > output.indexOf("A, choose a corner for your settlement:"));
+        assertEquals(2, a.getSettlementCount());
+        assertEquals(handSize, a.getResourceTotal());
+        assertFalse(output.contains("Built."));
+        assertTrue(output.contains("Goodbye!"));
+        assertFalse(keepPlaying);
+    }
+
     // TC35
     @Test
     public void playTurn_buildCityWithNoSettlements_printsCannotThenQuits() {
