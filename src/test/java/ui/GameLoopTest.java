@@ -565,8 +565,28 @@ public class GameLoopTest {
             output.indexOf("A, choose a road:"));
 
         assertTrue(block.lines()
-            .map(line -> line.split(" \\[", 2)[0])
+            .map(line -> line.split(" [@\\[]", 2)[0])
             .anyMatch(line -> line.equals("3. Forest 3")));
+    }
+
+    // TC126
+    @Test
+    public void runSetup_twoCornersTouchingSameHex_optionsShowDifferentCells() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        List<String> options = output.substring(
+            output.indexOf("A, choose a corner for your settlement:"),
+            output.indexOf("A, choose a road:")).lines()
+            .filter(line -> line.matches("\\d+\\. .*"))
+            .map(line -> line.split("\\. ", 2)[1])
+            .collect(Collectors.toList());
+        assertEquals(options.size(), options.stream().distinct().count());
+        assertEquals("Forest 3 @(-3,0)(-2,-1)(-2,0) [Harbor 3:1]", options.get(2));
+        assertEquals("Forest 3 @(-3,0)(-3,1)(-2,0) [Harbor 3:1]", options.get(3));
     }
 
     // TC51

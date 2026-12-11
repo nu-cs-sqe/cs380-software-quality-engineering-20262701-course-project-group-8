@@ -6,6 +6,7 @@ import domain.Game;
 import domain.GamePhase;
 import domain.GameRules;
 import domain.Hex;
+import domain.HexCoordinate;
 import domain.Player;
 import domain.PlayerColor;
 import domain.ResourceType;
@@ -112,17 +113,29 @@ public final class GameLoop {
 
     private static String describeEdge(Game game, Messages messages, Edge edge) {
         List<Vertex> ends = edge.getEndpoints();
-        return describeVertex(game, messages, ends.get(0)) + " | "
-            + describeVertex(game, messages, ends.get(1));
+        return describeHexesAt(game, messages, ends.get(0)) + " | "
+            + describeHexesAt(game, messages, ends.get(1));
     }
 
     private static String describeVertex(Game game, Messages messages, Vertex vertex) {
+        return describeHexesAt(game, messages, vertex) + location(vertex.getCells());
+    }
+
+    private static String describeHexesAt(Game game, Messages messages, Vertex vertex) {
         List<String> parts = new ArrayList<>();
         for (Hex hex : game.getBoard().getHexesAt(vertex)) {
             parts.add(messages.get("terrain." + hex.getTerrainType().name())
                 + " " + hex.getNumberDisc());
         }
         return String.join(", ", parts);
+    }
+
+    private static String location(List<HexCoordinate> cells) {
+        StringBuilder text = new StringBuilder(" @");
+        for (HexCoordinate cell : cells) {
+            text.append('(').append(cell.getQ()).append(',').append(cell.getR()).append(')');
+        }
+        return text.toString();
     }
 
     private int readListedChoice(Messages messages, int optionCount) {
