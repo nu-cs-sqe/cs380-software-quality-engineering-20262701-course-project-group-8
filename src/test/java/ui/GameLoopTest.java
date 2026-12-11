@@ -1404,6 +1404,22 @@ public class GameLoopTest {
         assertTrue(keepPlaying);
     }
 
+    // TC114
+    @Test
+    public void playTurn_buildCityLastListedSettlement_upgradesOnlyThatSettlement() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        giveFromBank(game, a, ResourceType.ORE, 3);
+        giveFromBank(game, a, ResourceType.GRAIN, 2);
+        List<Vertex> settlements = a.getSettlementLocations();
+        GameLoop loop = loopWithInput("5\n2\n2\n");
+
+        loop.playTurn(game, english());
+
+        assertEquals(List.of(settlements.get(1)), a.getCityLocations());
+        assertEquals(List.of(settlements.get(0)), a.getSettlementLocations());
+    }
+
     // TC52
     @Test
     public void run_randomMovesSecondPlayerFirst_firstSettlementPromptIsForThatPlayer() {
