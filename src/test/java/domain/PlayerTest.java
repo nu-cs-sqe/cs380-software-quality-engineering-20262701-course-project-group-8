@@ -725,4 +725,30 @@ public class PlayerTest {
             () -> player.removeRandomResource(random));
         assertEquals(0, player.getResourceTotal());
     }
+
+    // TC69
+    @Test
+    public void hasBuildingAt_settlementAtDifferentVertex_returnsFalse() {
+        player.addIntersection(board.getVertices().get(0), Building.SETTLEMENT);
+
+        assertFalse(player.hasBuildingAt(board.getVertices().get(1)));
+    }
+
+    // TC70
+    @Test
+    public void hasBuildingAt_settlementAtVertex_returnsTrue() {
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.SETTLEMENT);
+
+        assertTrue(player.hasBuildingAt(vertex));
+    }
+
+    // TC71
+    @Test
+    public void hasBuildingAt_cityAtVertex_returnsTrue() {
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.CITY);
+
+        assertTrue(player.hasBuildingAt(vertex));
+    }
 }

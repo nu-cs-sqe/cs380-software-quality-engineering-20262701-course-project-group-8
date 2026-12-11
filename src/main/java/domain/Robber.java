@@ -59,8 +59,7 @@ public final class Robber {
 
     private boolean hasBuildingOnRobberHex(Player player) {
         for (Vertex vertex : board.getVerticesAt(board.getRobberHex())) {
-            if (player.getSettlementLocations().contains(vertex)
-                    || player.getCityLocations().contains(vertex)) {
+            if (player.hasBuildingAt(vertex)) {
                 return true;
             }
         }
