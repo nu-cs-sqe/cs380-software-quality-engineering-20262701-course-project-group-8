@@ -96,6 +96,14 @@ public class SetupRoundsTest {
         assertFalse(rounds.isSecondRound());
     }
 
+    // TC10
+    @Test
+    public void isSecondRound_threePlacements_returnsTrue() {
+        place(rounds, 3);
+
+        assertTrue(rounds.isSecondRound());
+    }
+
     private static void place(SetupRounds rounds, int placements) {
         for (int i = 0; i < placements; i++) {
             rounds.settlementPlaced(vertex(i));

@@ -26,7 +26,7 @@ final class SetupRounds {
     }
 
     boolean isSecondRound() {
-        return false;
+        return round == SECOND_ROUND;
     }
 
     void settlementPlaced(Vertex vertex) {
