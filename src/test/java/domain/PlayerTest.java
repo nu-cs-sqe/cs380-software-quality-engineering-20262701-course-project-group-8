@@ -130,7 +130,8 @@ public class PlayerTest {
             IllegalStateException.class,
             () -> player.removeResource(ResourceType.WOOL, 3)
         );
-        assertEquals("Not enough " + ResourceType.WOOL + " to remove", exception.getMessage());
+        assertEquals("Error: Not enough " + ResourceType.WOOL + " to remove",
+            exception.getMessage());
     }
 
     // TC68
@@ -141,7 +142,8 @@ public class PlayerTest {
             IllegalStateException.class,
             () -> player.removeResource(ResourceType.BRICK, 3)
         );
-        assertEquals("Not enough " + ResourceType.BRICK + " to remove", exception.getMessage());
+        assertEquals("Error: Not enough " + ResourceType.BRICK + " to remove",
+            exception.getMessage());
         assertEquals(2, player.getResourceCount(ResourceType.BRICK));
     }
 
