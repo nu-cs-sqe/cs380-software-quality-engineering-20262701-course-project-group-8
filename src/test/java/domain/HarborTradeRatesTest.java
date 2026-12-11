@@ -1,5 +1,6 @@
 package domain;
 
+import java.lang.reflect.Constructor;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -269,5 +270,13 @@ public class HarborTradeRatesTest {
             alice, ResourceType.BRICK, List.of(lumber, general)));
 
         verify(alice);
+    }
+
+    @Test
+    public void constructor_isCallable() throws Exception {
+        Constructor<HarborTradeRates> constructor =
+            HarborTradeRates.class.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        constructor.newInstance();
     }
 }
