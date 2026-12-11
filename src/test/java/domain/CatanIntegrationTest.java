@@ -99,6 +99,63 @@ public class CatanIntegrationTest {
         assertEquals(players[0], game.getCurrentPlayer());
     }
 
+    // TC4, F4
+    @Test
+    public void f4_rollsTwoAndTwelvePayTheSettledPlayerAndSevenPaysNobody() {
+        Player[] players = table(3);
+        Game game = new Game(Arrays.asList(players), new Random(1));
+        Player settled = players[0];
+        settleOn(settled, game.getBoard(), LOW_TOKEN);
+        settleOn(settled, game.getBoard(), HIGH_TOKEN);
+
+        payOnlySettledPlayer(game, players, settled, LOW_TOKEN);
+        payOnlySettledPlayer(game, players, settled, HIGH_TOKEN);
+
+        int settledTotal = totalResources(settled);
+        game.distributeResources(ROBBER_TOKEN);
+        assertEquals(settledTotal, totalResources(settled));
+        assertOthersUnpaid(players, settled);
+    }
+
+    private static void payOnlySettledPlayer(Game game, Player[] players,
+            Player settled, int roll) {
+        ResourceType resource = hexNumbered(game.getBoard(), roll)
+            .getTerrainType().getResource();
+        int before = settled.getResourceCount(resource);
+        int beforeTotal = totalResources(settled);
+        game.distributeResources(roll);
+        assertEquals(before + 1, settled.getResourceCount(resource));
+        assertEquals(beforeTotal + 1, totalResources(settled));
+        assertOthersUnpaid(players, settled);
+    }
+
+    private static void assertOthersUnpaid(Player[] players, Player settled) {
+        for (Player player : players) {
+            if (player != settled) {
+                assertEquals(0, totalResources(player));
+            }
+        }
+    }
+
+    private static void settleOn(Player player, Board board, int number) {
+        Hex hex = hexNumbered(board, number);
+        for (Vertex vertex : board.getVerticesAt(hex)) {
+            if (player.getSettlementLocations().contains(vertex)) {
+                return;
+            }
+        }
+        player.addIntersection(board.getVerticesAt(hex).get(0), Building.SETTLEMENT);
+    }
+
+    private static Hex hexNumbered(Board board, int number) {
+        for (Hex hex : board.getHexes()) {
+            if (hex.getNumberDisc() == number) {
+                return hex;
+            }
+        }
+        throw new AssertionError("Missing number token");
+    }
+
     private static Player[] table(int count) {
         Player[] players = new Player[count];
         PlayerColor[] colors = PlayerColor.values();

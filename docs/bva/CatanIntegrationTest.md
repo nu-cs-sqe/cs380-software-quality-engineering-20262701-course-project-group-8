@@ -110,7 +110,7 @@ The only win is a continuous road of at least 5, measured by `Game.longestRoadLe
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 4 | One player has a settlement on the 2 hex and the 12 hex. The dice roll 2, then 12, then 7 | Rolls of 2 and 12 pay that player only. A roll of 7 pays nobody | :x: |
+| Test Case 4 | One player has a settlement on the 2 hex and the 12 hex. The dice roll 2, then 12, then 7 | Rolls of 2 and 12 pay that player only. A roll of 7 pays nobody | :white_check_mark: |
 
 ### Feature under test: F5
 
