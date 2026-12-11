@@ -29,6 +29,10 @@ final class SetupRounds {
         return round == SECOND_ROUND;
     }
 
+    boolean isAwaitingRoad() {
+        return false;
+    }
+
     void settlementPlaced(Vertex vertex) {
     }
 

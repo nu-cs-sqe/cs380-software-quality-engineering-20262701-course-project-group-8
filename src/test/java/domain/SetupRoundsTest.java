@@ -104,6 +104,12 @@ public class SetupRoundsTest {
         assertTrue(rounds.isSecondRound());
     }
 
+    // TC11
+    @Test
+    public void isAwaitingRoad_noPlacements_returnsFalse() {
+        assertFalse(rounds.isAwaitingRoad());
+    }
+
     private static void place(SetupRounds rounds, int placements) {
         for (int i = 0; i < placements; i++) {
             rounds.settlementPlaced(vertex(i));

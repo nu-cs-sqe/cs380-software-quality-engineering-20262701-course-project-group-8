@@ -72,6 +72,6 @@ final class SetupRounds {
 ### Method under test: `isAwaitingRoad()` / `pendingSettlement()` / `settlementPlaced(Vertex)` / `roadPlaced()`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 11 | No placements | `isAwaitingRoad()` is `false` |:x:|
+| Test Case 11 | No placements | `isAwaitingRoad()` is `false` |:white_check_mark:|
 | Test Case 12 | `settlementPlaced(v)` called | `isAwaitingRoad()` is `true`; `pendingSettlement()` returns `v`; `currentPlayer()` is still `A` |:x:|
 | Test Case 13 | `settlementPlaced(v)` then `roadPlaced()` | `isAwaitingRoad()` is `false`; `currentPlayer()` is `B` |:x:|
