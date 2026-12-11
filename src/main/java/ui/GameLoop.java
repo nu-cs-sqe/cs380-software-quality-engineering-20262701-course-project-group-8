@@ -208,15 +208,15 @@ public final class GameLoop {
 
     private boolean handleBuild(Game game, Messages messages, String choice) {
         if (BUILD_ROAD.equals(choice)) {
-            choosePlayRoad(game, messages);
+            chooseBuildRoad(game, messages);
             return true;
         }
         if (BUILD_SETTLEMENT.equals(choice)) {
-            choosePlaySettlement(game, messages);
+            chooseBuildSettlement(game, messages);
             return true;
         }
         if (BUILD_CITY.equals(choice)) {
-            choosePlayCity(game, messages);
+            chooseBuildCity(game, messages);
             return true;
         }
         return false;
@@ -407,7 +407,7 @@ public final class GameLoop {
         out.println(messages.format("setup.option", number, text));
     }
 
-    private void choosePlayRoad(Game game, Messages messages) {
+    private void chooseBuildRoad(Game game, Messages messages) {
         List<Edge> sites = game.legalRoads();
         if (sites.isEmpty()) {
             out.println(messages.get(CANNOT_BUILD));
@@ -431,7 +431,7 @@ public final class GameLoop {
         printStatus(messages, player);
     }
 
-    private void choosePlaySettlement(Game game, Messages messages) {
+    private void chooseBuildSettlement(Game game, Messages messages) {
         List<Vertex> sites = game.legalSettlements();
         if (sites.isEmpty()) {
             out.println(messages.get(CANNOT_BUILD));
@@ -444,7 +444,7 @@ public final class GameLoop {
         tryBuild(messages, player, () -> game.buildSettlement(vertex));
     }
 
-    private void choosePlayCity(Game game, Messages messages) {
+    private void chooseBuildCity(Game game, Messages messages) {
         Player player = game.getCurrentPlayer();
         List<Vertex> sites = player.getSettlementLocations();
         if (sites.isEmpty()) {

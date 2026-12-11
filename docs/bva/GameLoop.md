@@ -16,9 +16,9 @@ public final class GameLoop {
     private void chooseSetupSettlement(Game game, Messages messages)
     private void chooseSetupRoad(Game game, Messages messages)
     private boolean handleBuild(Game game, Messages messages, String choice)
-    private void choosePlayRoad(Game game, Messages messages)
-    private void choosePlaySettlement(Game game, Messages messages)
-    private void choosePlayCity(Game game, Messages messages)
+    private void chooseBuildRoad(Game game, Messages messages)
+    private void chooseBuildSettlement(Game game, Messages messages)
+    private void chooseBuildCity(Game game, Messages messages)
     private void tryBuild(Messages messages, Player player, Runnable build)
     private boolean handleTrade(Game game, Messages messages, String choice)
     private void choosePlayerTrade(Game game, Messages messages)
@@ -68,7 +68,7 @@ Rules:
 - `chooseSetupSettlement()` prints `setup.settlement` and one `setup.option` per `legalSetupSettlements()` entry, reads a listed choice, places that settlement, then prints `turn.status`.
 - `chooseSetupRoad()` does the same for `legalSetupRoads()` with `setup.road`, then places that road.
 - `readListedChoice()` accepts an integer in [`1`, `optionCount`]. `0`, a number past the list, and a non-numeric line print `setup.invalid` and ask again. A non-numeric line parses as `-1`.
-- `handleBuild()` returns `true` for `3`, `4`, and `5` and dispatches to the matching `choosePlay*` method. Any other choice returns `false`.
+- `handleBuild()` returns `true` for `3`, `4`, and `5` and dispatches to the matching `chooseBuild*` method. Any other choice returns `false`.
 - `handleTrade()` returns `true` for `6` and `7`. `6` calls `choosePlayerTrade()`. `7` calls `chooseBankTrade()`. Any other choice returns `false`. `playTurn()` prints `turn.invalid` only when `handleBuild()` and `handleTrade()` both return `false`. `turn.menu` lists both trades after the three builds.
 - `choosePlayerTrade()` lists the other players in list order, then asks for the resource to give, a positive amount, the resource to receive, and a positive amount. Resources are listed in `ResourceType` order: `1` `BRICK`, `2` `LUMBER`, `3` `ORE`, `4` `GRAIN`, `5` `WOOL`. It calls `game.trade(current, give, giveAmount, receiver, receive, receiveAmount)` through `tryTrade()`.
 - `chooseBankTrade()` asks for the offered resource and the requested resource, using that same list. The rate is fixed at 4 for 1, so it does not ask for an amount. It calls `game.tradeWithBank(current, offer, request)` through `tryTrade()`.
@@ -79,7 +79,7 @@ Rules:
 - `discardOneCard()` uses `readResource()`. A resource the player does not hold prints `setup.invalid` and does not count. An accepted card leaves the player and returns to the bank.
 - `chooseRobberHex()` lists every board hex except the hex that currently holds the robber. Each option is `TERRAIN number`, numbered from 1. `readListedChoice()` selects one, and `Board.moveRobber` moves the robber there. The previous hex no longer has it.
 - `stealFromNeighbor()` lists the other players who have a settlement or city on the new robber hex and at least one card, in player-list order. An empty list skips the prompt. Otherwise `readListedChoice()` selects one victim. The loop's `random` picks one of that player's cards the same way `ResourceHand.removeRandom` does: `nextInt(hand size)` indexes `ResourceType` order. The test random returns `n - 1`, so the stolen card is the last resource type the victim holds. That card moves to the current player.
-- `choosePlayRoad()`, `choosePlaySettlement()`, and `choosePlayCity()` use `legalRoads()`, `legalSettlements()`, and the current player's `getSettlementLocations()` (any own settlement can become a city). An empty list prints `turn.cannot` and does not read a spot. Otherwise they print the same prompts and options as setup, read a listed choice, and call `tryBuild()`.
+- `chooseBuildRoad()`, `chooseBuildSettlement()`, and `chooseBuildCity()` use `legalRoads()`, `legalSettlements()`, and the current player's `getSettlementLocations()` (any own settlement can become a city). An empty list prints `turn.cannot` and does not read a spot. Otherwise they print the same prompts and options as setup, read a listed choice, and call `tryBuild()`.
 - `chooseBuyDevelopmentCard()` calls `game.buyDevelopmentCard()`. On success it prints `turn.boughtCard` without revealing the card type, then `turn.status`. `IllegalStateException` prints `turn.cannot`. `turn.menu` lists the purchase as option 8.
 - `tryBuild()` runs the build. On success it prints `turn.built` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves the pieces unchanged.
 - `printVertices()` and `printEdges()` number each site from 1. `describeVertex()` joins each adjacent hex as `TERRAIN number`, separated by `, `. A vertex with no hexes is an empty description. `describeEdge()` joins the two endpoint descriptions with ` | `.
@@ -151,7 +151,7 @@ Rules:
 | Input | `choice` | Cases | `3`, `4`, `5`, `1`, `2`, `6`, `7`, other text |
 | Output | whether the choice was a build | Boolean | `true` for `3`/`4`/`5`; `false` otherwise |
 
-### Method: `choosePlayRoad(Game game, Messages messages)`
+### Method: `chooseBuildRoad(Game game, Messages messages)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | `legalRoads()` | Collection | empty, one road, several roads |
@@ -159,7 +159,7 @@ Rules:
 | Input | payment | Cases | player can pay 1 brick and 1 lumber, player cannot |
 | Output | | Cases | road added and `turn.built`; `turn.cannot` and the road count unchanged |
 
-### Method: `choosePlaySettlement(Game game, Messages messages)`
+### Method: `chooseBuildSettlement(Game game, Messages messages)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | `legalSettlements()` | Collection | empty, one vertex, several vertices |
@@ -167,7 +167,7 @@ Rules:
 | Input | payment | Cases | player can pay brick, lumber, wool, and grain; player cannot |
 | Output | | Cases | settlement added and `turn.built`; `turn.cannot` and the settlement count unchanged |
 
-### Method: `choosePlayCity(Game game, Messages messages)`
+### Method: `chooseBuildCity(Game game, Messages messages)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | `getSettlementLocations()` | Collection | empty, one settlement, several settlements |
@@ -379,21 +379,21 @@ All cases: game with players `A, B, C`, already in `PLAYING`, current player `A`
 | Test Case 27 | No player has any pieces; menu input is `3`, then `4`, then `5`, then `1` | `turn.invalid` is never printed; `turn.cannot` is printed three times; the turn advances | :white_check_mark: |
 | Test Case 28 | Menu input is `9` | `turn.invalid` is printed; no build prompt is shown | implemented in Test Case 15 |
 
-### Method under test: `choosePlayRoad(Game game, Messages messages)`
+### Method under test: `chooseBuildRoad(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 29 | `legalRoads()` is empty; input `3` then `1` | `turn.cannot` is printed; no road option is read; ending the turn still advances | :white_check_mark: |
 | Test Case 30 | Same board as Test Case 40 after setup with every choice `1`; `A` has a legal road and is given 1 brick and 1 lumber; input `3` then `1` then `1` | The first listed road is added, `turn.built` and then `turn.status` are printed, and the turn advances only after the last `1` | :white_check_mark: |
 | Test Case 31 | A legal road exists, and the player cannot pay; input `3` then `1` | `turn.cannot` is printed; the road count is unchanged | :white_check_mark: |
 
-### Method under test: `choosePlaySettlement(Game game, Messages messages)`
+### Method under test: `chooseBuildSettlement(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 32 | `legalSettlements()` is empty; input `4` then `2` | `turn.cannot` is printed; the game quits on `2` | :white_check_mark: |
 | Test Case 33 | Same board as Test Case 40 after setup; `A`'s roads are extended until a legal vertex exists, and `A` is given 1 brick, lumber, wool, and grain; input `4`, then `1`, then `2` | The first listed vertex gets a settlement and `turn.built` is printed | :white_check_mark: |
 | Test Case 34 | A legal vertex exists, and the player cannot pay; input `4` then `1` | `turn.cannot` is printed; the settlement count is unchanged | :white_check_mark: |
 
-### Method under test: `choosePlayCity(Game game, Messages messages)`
+### Method under test: `chooseBuildCity(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 35 | The current player has no settlements; input `5` then `2` | `turn.cannot` is printed; the game quits on `2` | :white_check_mark: |
