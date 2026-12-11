@@ -10,8 +10,6 @@ import java.util.Set;
 
 public final class Game {
 
-    private static final int MIN_PLAYERS = 3;
-    private static final int MAX_PLAYERS = 4;
     private static final int SECOND_SETUP_ROUND = 1;
     private static final int SETUP_ROUNDS = 2;
     private static final int NO_PRODUCTION_ROLL = 7;
@@ -53,13 +51,13 @@ public final class Game {
     }
 
     private static void validatePlayerCount(List<Player> players) {
-        if (players.size() < MIN_PLAYERS) {
+        if (players.size() < GameRules.MIN_PLAYERS) {
             throw new IllegalArgumentException(
-                "Error: Game must have at least " + MIN_PLAYERS + " players");
+                "Error: Game must have at least " + GameRules.MIN_PLAYERS + " players");
         }
-        if (players.size() > MAX_PLAYERS) {
+        if (players.size() > GameRules.MAX_PLAYERS) {
             throw new IllegalArgumentException(
-                "Error: Game cannot have more than " + MAX_PLAYERS + " players");
+                "Error: Game cannot have more than " + GameRules.MAX_PLAYERS + " players");
         }
     }
 
