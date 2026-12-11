@@ -170,32 +170,32 @@ the `Location` class; those IDs now refer only to the road test cases below.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 13 | `building` is `null` | `NullPointerException` is thrown | :arrows_counterclockwise: |
-| Test Case 24 | `building` is `ROAD` | `IllegalArgumentException` is thrown | :arrows_counterclockwise: |
-| Test Case 25 | `building` is `CITY`, player has 0 cities | 0 is returned | :arrows_counterclockwise: |
-| Test Case 26 | `building` is `CITY`, player has 1 city | 1 is returned | :arrows_counterclockwise: |
-| Test Case 42 | `building` is `CITY`, player has 3 cities | 3 is returned | :arrows_counterclockwise: |
-| Test Case 43 | `building` is `CITY`, player has 4 cities | 4 is returned | :arrows_counterclockwise: |
-| Test Case 27 | `building` is `SETTLEMENT`, player has 0 settlements | 0 is returned | :arrows_counterclockwise: |
-| Test Case 28 | `building` is `SETTLEMENT`, player has 1 settlement | 1 is returned | :arrows_counterclockwise: |
-| Test Case 44 | `building` is `SETTLEMENT`, player has 4 settlements | 4 is returned | :arrows_counterclockwise: |
-| Test Case 45 | `building` is `SETTLEMENT`, player has 5 settlements | 5 is returned | :arrows_counterclockwise: |
-| Test Case 46 | Player has 1 city and 1 settlement at distinct vertices | Each building type has a count of 1 | :arrows_counterclockwise: |
+| Test Case 13 | `building` is `null` | `NullPointerException` is thrown | :white_check_mark: |
+| Test Case 24 | `building` is `ROAD` | `IllegalArgumentException` is thrown | :white_check_mark: |
+| Test Case 25 | `building` is `CITY`, player has 0 cities | 0 is returned | :white_check_mark: |
+| Test Case 26 | `building` is `CITY`, player has 1 city | 1 is returned | :white_check_mark: |
+| Test Case 42 | `building` is `CITY`, player has 3 cities | 3 is returned | :white_check_mark: |
+| Test Case 43 | `building` is `CITY`, player has 4 cities | 4 is returned | :white_check_mark: |
+| Test Case 27 | `building` is `SETTLEMENT`, player has 0 settlements | 0 is returned | :white_check_mark: |
+| Test Case 28 | `building` is `SETTLEMENT`, player has 1 settlement | 1 is returned | :white_check_mark: |
+| Test Case 44 | `building` is `SETTLEMENT`, player has 4 settlements | 4 is returned | :white_check_mark: |
+| Test Case 45 | `building` is `SETTLEMENT`, player has 5 settlements | 5 is returned | :white_check_mark: |
+| Test Case 46 | Player has 1 city and 1 settlement at distinct vertices | Each building type has a count of 1 | :white_check_mark: |
 
 ### Method under test: `getBuildingLocations(Building building)`
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 16 | `building` is `null` | `NullPointerException` is thrown | :arrows_counterclockwise: |
-| Test Case 29 | `building` is `ROAD` | `IllegalArgumentException` is thrown | :arrows_counterclockwise: |
-| Test Case 30 | `building` is `CITY`, player has 0 cities | An empty `List<Vertex>` is returned | :arrows_counterclockwise: |
-| Test Case 31 | `building` is `CITY`, player has 1 city | A list containing the city vertex is returned | :arrows_counterclockwise: |
-| Test Case 47 | `building` is `CITY`, player has 2 cities | A list containing both city vertices is returned | :arrows_counterclockwise: |
-| Test Case 32 | `building` is `SETTLEMENT`, player has 0 settlements | An empty `List<Vertex>` is returned | :arrows_counterclockwise: |
-| Test Case 33 | `building` is `SETTLEMENT`, player has 1 settlement | A list containing the settlement vertex is returned | :arrows_counterclockwise: |
-| Test Case 48 | `building` is `SETTLEMENT`, player has 2 settlements | A list containing both settlement vertices is returned | :arrows_counterclockwise: |
-| Test Case 49 | Player has 1 city and 1 settlement; city locations are requested | Only the city vertex is returned | :arrows_counterclockwise: |
-| Test Case 34 | Caller clears the returned list of building locations | Internal building collection remains unchanged | :arrows_counterclockwise: |
+| Test Case 16 | `building` is `null` | `NullPointerException` is thrown | :white_check_mark: |
+| Test Case 29 | `building` is `ROAD` | `IllegalArgumentException` is thrown | :white_check_mark: |
+| Test Case 30 | `building` is `CITY`, player has 0 cities | An empty `List<Vertex>` is returned | :white_check_mark: |
+| Test Case 31 | `building` is `CITY`, player has 1 city | A list containing the city vertex is returned | :white_check_mark: |
+| Test Case 47 | `building` is `CITY`, player has 2 cities | A list containing both city vertices is returned | :white_check_mark: |
+| Test Case 32 | `building` is `SETTLEMENT`, player has 0 settlements | An empty `List<Vertex>` is returned | :white_check_mark: |
+| Test Case 33 | `building` is `SETTLEMENT`, player has 1 settlement | A list containing the settlement vertex is returned | :white_check_mark: |
+| Test Case 48 | `building` is `SETTLEMENT`, player has 2 settlements | A list containing both settlement vertices is returned | :white_check_mark: |
+| Test Case 49 | Player has 1 city and 1 settlement; city locations are requested | Only the city vertex is returned | :white_check_mark: |
+| Test Case 34 | Caller clears the returned list of building locations | Internal building collection remains unchanged | :white_check_mark: |
 
 ### Method under test: `getRoadCount()`
 

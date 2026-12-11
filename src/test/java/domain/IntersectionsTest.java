@@ -96,10 +96,10 @@ public class IntersectionsTest {
 
     // TC 13
     @Test
-    public void getVertexBuildingCount_buildingIsNull_throwsNullPointerException() {
+    public void getBuildingCount_buildingIsNull_throwsNullPointerException() {
         NullPointerException exception = assertThrows(
             NullPointerException.class,
-            () -> intersections.getVertexBuildingCount(null)
+            () -> intersections.getBuildingCount(null)
         );
 
         assertEquals(
@@ -110,10 +110,10 @@ public class IntersectionsTest {
 
     // TC 16
     @Test
-    public void getVertexBuildingLocations_buildingIsNull_throwsNullPointerException() {
+    public void getBuildingLocations_buildingIsNull_throwsNullPointerException() {
         NullPointerException exception = assertThrows(
             NullPointerException.class,
-            () -> intersections.getVertexBuildingLocations(null)
+            () -> intersections.getBuildingLocations(null)
         );
 
         assertEquals(
@@ -305,10 +305,10 @@ public class IntersectionsTest {
 
     // TC 24
     @Test
-    public void getVertexBuildingCount_buildingIsRoad_throwsIllegalArgumentException() {
+    public void getBuildingCount_buildingIsRoad_throwsIllegalArgumentException() {
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> intersections.getVertexBuildingCount(Building.ROAD)
+            () -> intersections.getBuildingCount(Building.ROAD)
         );
 
         assertEquals(
@@ -319,32 +319,32 @@ public class IntersectionsTest {
 
     // TC 25
     @Test
-    public void getVertexBuildingCount_playerHasZeroCities_returnsZero() {
+    public void getBuildingCount_playerHasZeroCities_returnsZero() {
         int expected = 0;
-        int actual = intersections.getVertexBuildingCount(Building.CITY);
+        int actual = intersections.getBuildingCount(Building.CITY);
 
         assertEquals(expected, actual);
     }
 
     // TC 26
     @Test
-    public void getVertexBuildingCount_playerHasOneCity_returnsOne() {
+    public void getBuildingCount_playerHasOneCity_returnsOne() {
         Vertex vertex = board.getVertices().get(0);
         intersections.addBuilding(vertex, Building.CITY);
 
         int expected = 1;
-        int actual = intersections.getVertexBuildingCount(Building.CITY);
+        int actual = intersections.getBuildingCount(Building.CITY);
 
         assertEquals(expected, actual);
     }
 
     // TC 43
     @Test
-    public void getVertexBuildingCount_playerHasFourCities_returnsFour() {
+    public void getBuildingCount_playerHasFourCities_returnsFour() {
         addBuildings(Building.CITY, 4);
 
         int expected = 4;
-        int actual = intersections.getVertexBuildingCount(Building.CITY);
+        int actual = intersections.getBuildingCount(Building.CITY);
 
         assertEquals(expected, actual);
     }
@@ -358,53 +358,53 @@ public class IntersectionsTest {
 
     // TC 27
     @Test
-    public void getVertexBuildingCount_playerHasZeroSettlements_returnsZero() {
+    public void getBuildingCount_playerHasZeroSettlements_returnsZero() {
         int expected = 0;
         int actual =
-                intersections.getVertexBuildingCount(Building.SETTLEMENT);
+                intersections.getBuildingCount(Building.SETTLEMENT);
 
         assertEquals(expected, actual);
     }
 
     // TC 28
     @Test
-    public void getVertexBuildingCount_playerHasOneSettlement_returnsOne() {
+    public void getBuildingCount_playerHasOneSettlement_returnsOne() {
         addBuildings(Building.SETTLEMENT, 1);
 
         int expected = 1;
         int actual =
-                intersections.getVertexBuildingCount(Building.SETTLEMENT);
+                intersections.getBuildingCount(Building.SETTLEMENT);
 
         assertEquals(expected, actual);
     }
 
     // TC 44
     @Test
-    public void getVertexBuildingCount_playerHasFourSettlements_returnsFour() {
+    public void getBuildingCount_playerHasFourSettlements_returnsFour() {
         addBuildings(Building.SETTLEMENT, 4);
 
         int expected = 4;
         int actual =
-                intersections.getVertexBuildingCount(Building.SETTLEMENT);
+                intersections.getBuildingCount(Building.SETTLEMENT);
 
         assertEquals(expected, actual);
     }
 
     // TC 45
     @Test
-    public void getVertexBuildingCount_playerHasFiveSettlements_returnsFive() {
+    public void getBuildingCount_playerHasFiveSettlements_returnsFive() {
         addBuildings(Building.SETTLEMENT, 5);
 
         int expected = 5;
         int actual =
-                intersections.getVertexBuildingCount(Building.SETTLEMENT);
+                intersections.getBuildingCount(Building.SETTLEMENT);
 
         assertEquals(expected, actual);
     }
 
     // TC 46
     @Test
-    public void getVertexBuildingCount_playerHasOneCityAndOneSettlement_returnsOneForEach() {
+    public void getBuildingCount_playerHasOneCityAndOneSettlement_returnsOneForEach() {
         Vertex cityVertex = board.getVertices().get(0);
         Vertex settlementVertex = board.getVertices().get(1);
 
@@ -412,10 +412,10 @@ public class IntersectionsTest {
         intersections.addBuilding(settlementVertex, Building.SETTLEMENT);
 
         int cityCount =
-                intersections.getVertexBuildingCount(Building.CITY);
+                intersections.getBuildingCount(Building.CITY);
 
         int settlementCount =
-                intersections.getVertexBuildingCount(Building.SETTLEMENT);
+                intersections.getBuildingCount(Building.SETTLEMENT);
 
         assertEquals(1, cityCount);
         assertEquals(1, settlementCount);
@@ -433,12 +433,12 @@ public class IntersectionsTest {
 
         assertEquals(
             0,
-            intersections.getVertexBuildingCount(Building.SETTLEMENT)
+            intersections.getBuildingCount(Building.SETTLEMENT)
         );
 
         assertEquals(
             1,
-            intersections.getVertexBuildingCount(Building.CITY)
+            intersections.getBuildingCount(Building.CITY)
         );
     }
 
@@ -451,17 +451,17 @@ public class IntersectionsTest {
         intersections.addBuilding(vertex, Building.CITY);
 
         int expected = 1;
-        int actual = intersections.getVertexBuildingCount(Building.CITY);
+        int actual = intersections.getBuildingCount(Building.CITY);
 
         assertEquals(expected, actual);
     }
 
     // TC 29
     @Test
-    public void getVertexBuildingLocations_buildingIsRoad_throwsIllegalArgumentException() {
+    public void getBuildingLocations_buildingIsRoad_throwsIllegalArgumentException() {
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> intersections.getVertexBuildingLocations(Building.ROAD)
+            () -> intersections.getBuildingLocations(Building.ROAD)
         );
 
         assertEquals(
@@ -472,29 +472,29 @@ public class IntersectionsTest {
 
     // TC 30
     @Test
-    public void getVertexBuildingLocations_playerHasZeroCities_returnsEmptyList() {
+    public void getBuildingLocations_playerHasZeroCities_returnsEmptyList() {
         List<Vertex> actual =
-                intersections.getVertexBuildingLocations(Building.CITY);
+                intersections.getBuildingLocations(Building.CITY);
 
         assertTrue(actual.isEmpty());
     }
 
     // TC 31
     @Test
-    public void getVertexBuildingLocations_playerHasOneCity_returnsListContainingOneVertex() {
+    public void getBuildingLocations_playerHasOneCity_returnsListContainingOneVertex() {
         Vertex vertex = board.getVertices().get(0);
         intersections.addBuilding(vertex, Building.CITY);
 
         List<Vertex> expected = List.of(vertex);
         List<Vertex> actual =
-                intersections.getVertexBuildingLocations(Building.CITY);
+                intersections.getBuildingLocations(Building.CITY);
 
         assertEquals(expected, actual);
     }
 
     // TC 47
     @Test
-    public void getVertexBuildingLocations_playerHasTwoCities_returnsBothVertices() {
+    public void getBuildingLocations_playerHasTwoCities_returnsBothVertices() {
         Vertex vertex1 = board.getVertices().get(0);
         Vertex vertex2 = board.getVertices().get(1);
 
@@ -502,7 +502,7 @@ public class IntersectionsTest {
         intersections.addBuilding(vertex2, Building.CITY);
 
         List<Vertex> actual =
-                intersections.getVertexBuildingLocations(Building.CITY);
+                intersections.getBuildingLocations(Building.CITY);
 
         assertEquals(2, actual.size());
         assertTrue(actual.contains(vertex1));
@@ -511,29 +511,29 @@ public class IntersectionsTest {
 
     // TC 32
     @Test
-    public void getVertexBuildingLocations_playerHasZeroSettlements_returnsEmptyList() {
+    public void getBuildingLocations_playerHasZeroSettlements_returnsEmptyList() {
         List<Vertex> actual =
-                intersections.getVertexBuildingLocations(Building.SETTLEMENT);
+                intersections.getBuildingLocations(Building.SETTLEMENT);
 
         assertTrue(actual.isEmpty());
     }
 
     // TC 33
     @Test
-    public void getVertexBuildingLocations_playerHasOneSettlement_returnsListContainingOneVertex() {
+    public void getBuildingLocations_playerHasOneSettlement_returnsListContainingOneVertex() {
         Vertex vertex = board.getVertices().get(0);
         intersections.addBuilding(vertex, Building.SETTLEMENT);
 
         List<Vertex> expected = List.of(vertex);
         List<Vertex> actual =
-                intersections.getVertexBuildingLocations(Building.SETTLEMENT);
+                intersections.getBuildingLocations(Building.SETTLEMENT);
 
         assertEquals(expected, actual);
     }
 
     // TC 48
     @Test
-    public void getVertexBuildingLocations_playerHasTwoSettlements_returnsBothVertices() {
+    public void getBuildingLocations_playerHasTwoSettlements_returnsBothVertices() {
         Vertex vertex1 = board.getVertices().get(0);
         Vertex vertex2 = board.getVertices().get(1);
 
@@ -541,7 +541,7 @@ public class IntersectionsTest {
         intersections.addBuilding(vertex2, Building.SETTLEMENT);
 
         List<Vertex> actual =
-                intersections.getVertexBuildingLocations(Building.SETTLEMENT);
+                intersections.getBuildingLocations(Building.SETTLEMENT);
 
         assertEquals(2, actual.size());
         assertTrue(actual.contains(vertex1));
@@ -550,7 +550,7 @@ public class IntersectionsTest {
 
     // TC 49
     @Test
-    public void getVertexBuildingLocations_playerHasCityAndSettlement_returnsOnlyCity() {
+    public void getBuildingLocations_playerHasCityAndSettlement_returnsOnlyCity() {
         Vertex cityVertex = board.getVertices().get(0);
         Vertex settlementVertex = board.getVertices().get(1);
 
@@ -559,31 +559,31 @@ public class IntersectionsTest {
 
         List<Vertex> expected = List.of(cityVertex);
         List<Vertex> actual =
-                intersections.getVertexBuildingLocations(Building.CITY);
+                intersections.getBuildingLocations(Building.CITY);
 
         assertEquals(expected, actual);
     }
 
     // TC 34
     @Test
-    public void getVertexBuildingLocations_callerModifiesReturnedList_internalStateRemainsUnchanged() {
+    public void getBuildingLocations_callerModifiesReturnedList_internalStateRemainsUnchanged() {
         Vertex vertex = board.getVertices().get(0);
         intersections.addBuilding(vertex, Building.CITY);
 
         List<Vertex> locations =
-                intersections.getVertexBuildingLocations(Building.CITY);
+                intersections.getBuildingLocations(Building.CITY);
 
         locations.clear();
 
         List<Vertex> expected = List.of(vertex);
         List<Vertex> actual =
-                intersections.getVertexBuildingLocations(Building.CITY);
+                intersections.getBuildingLocations(Building.CITY);
 
         assertEquals(expected, actual);
 
         assertEquals(
             1,
-            intersections.getVertexBuildingCount(Building.CITY)
+            intersections.getBuildingCount(Building.CITY)
         );
     }
 
@@ -594,12 +594,12 @@ public class IntersectionsTest {
 
         assertEquals(
             0,
-            newIntersections.getVertexBuildingCount(Building.CITY)
+            newIntersections.getBuildingCount(Building.CITY)
         );
 
         assertEquals(
             0,
-            newIntersections.getVertexBuildingCount(Building.SETTLEMENT)
+            newIntersections.getBuildingCount(Building.SETTLEMENT)
         );
 
         assertEquals(0, newIntersections.getRoadCount());
@@ -618,19 +618,19 @@ public class IntersectionsTest {
 
         assertEquals(
             1,
-            intersections.getVertexBuildingCount(Building.CITY)
+            intersections.getBuildingCount(Building.CITY)
         );
 
         assertEquals(1, intersections.getRoadCount());
 
         assertEquals(
             0,
-            otherIntersections.getVertexBuildingCount(Building.CITY)
+            otherIntersections.getBuildingCount(Building.CITY)
         );
 
         assertEquals(
             0,
-            otherIntersections.getVertexBuildingCount(Building.SETTLEMENT)
+            otherIntersections.getBuildingCount(Building.SETTLEMENT)
         );
 
         assertEquals(0, otherIntersections.getRoadCount());
@@ -638,14 +638,14 @@ public class IntersectionsTest {
 
     // TC 42
     @Test
-    public void getVertexBuildingCount_playerHasThreeCities_returnsThree() {
+    public void getBuildingCount_playerHasThreeCities_returnsThree() {
         for (int i = 0; i < 3; i++) {
             Vertex vertex = board.getVertices().get(i);
             intersections.addBuilding(vertex, Building.CITY);
         }
 
         int expected = 3;
-        int actual = intersections.getVertexBuildingCount(Building.CITY);
+        int actual = intersections.getBuildingCount(Building.CITY);
 
         assertEquals(expected, actual);
     }

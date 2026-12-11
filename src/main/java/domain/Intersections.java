@@ -48,12 +48,12 @@ public class Intersections {
         }
     }
 
-    public int getVertexBuildingCount(Building building) {
+    public int getBuildingCount(Building building) {
         validateBuilding(building);
-        return getVertexBuildingLocations(building).size();
+        return getBuildingLocations(building).size();
     }
 
-    public List<Vertex> getVertexBuildingLocations(Building building) {
+    public List<Vertex> getBuildingLocations(Building building) {
         validateBuilding(building);
         List<Vertex> locations = new ArrayList<>();
 
