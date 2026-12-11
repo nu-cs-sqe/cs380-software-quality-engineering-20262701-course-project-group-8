@@ -69,6 +69,74 @@ public class ResourceProductionTest {
         assertEquals(17, bank.getResourceCount(ResourceType.LUMBER));
     }
 
+    // TC3
+    @Test
+    public void distribute_settlementOnUnrolledHex_paysNothing() {
+        Board realBoard = new Board(new Random(0));
+        Vertex site = isolatedSite(realBoard, productiveHex(realBoard));
+        alice.addIntersection(site, Building.SETTLEMENT);
+
+        new ResourceProduction(realBoard, bank, List.of(alice, bob, cara))
+            .distribute(unrolledNumber(realBoard, site));
+
+        assertEquals(0, alice.getResourceTotal());
+        assertBankFull();
+    }
+
+    private static Hex productiveHex(Board realBoard) {
+        for (Hex tile : realBoard.getHexes()) {
+            if (tile.getTerrainType().producesResource()) {
+                return tile;
+            }
+        }
+        throw new IllegalStateException("No productive hex");
+    }
+
+    private static Vertex isolatedSite(Board realBoard, Hex target) {
+        for (Vertex site : realBoard.getVerticesAt(target)) {
+            if (onlyHexWithItsNumber(realBoard, site, target)) {
+                return site;
+            }
+        }
+        throw new IllegalStateException("No isolated site");
+    }
+
+    private static boolean onlyHexWithItsNumber(
+            Board realBoard, Vertex site, Hex target) {
+        for (Hex tile : realBoard.getHexesAt(site)) {
+            if (tile != target
+                    && tile.getNumberDisc() == target.getNumberDisc()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static int unrolledNumber(Board realBoard, Vertex site) {
+        for (int roll = 2; roll <= 12; roll++) {
+            if (roll != 7 && !touchesNumber(realBoard, site, roll)) {
+                return roll;
+            }
+        }
+        throw new IllegalStateException("Every number touches the site");
+    }
+
+    private static boolean touchesNumber(
+            Board realBoard, Vertex site, int roll) {
+        for (Hex tile : realBoard.getHexesAt(site)) {
+            if (tile.getNumberDisc() == roll) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void assertBankFull() {
+        for (ResourceType type : ResourceType.values()) {
+            assertEquals(Bank.RESOURCE_SUPPLY, bank.getResourceCount(type));
+        }
+    }
+
     private static Hex hex(TerrainType type, int number) {
         return new Hex(type, number, new HexCoordinate(0, 0));
     }
