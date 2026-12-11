@@ -79,3 +79,18 @@
 12. [done] Stephi Lyou: Added integration testing for classes using thread testing and included features like building a board to winning a game [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/73]
 13. [done] Stephi Lyou: Updated README with our exceptions and dependencies [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/115]
 14. [done] Stephi Lyou: Finalized use case document [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/110]
+15. [done] Jiadong Li: Implemented legal road and settlement placement checks in Game with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/77]
+16. [done] Jiadong Li: Implemented GameLoop setup rounds and build menu (shuffled player order, reverse setup round, affordability checks) with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/78]
+17. [done] Jiadong Li: Implemented Victory Point Card with BVA and unit tests [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/81]
+
+
+# Week 11 (12/07/2026-12/13/2026)
+**Planning and Progress Tracking**:
+1. [done] Jiadong Li: Implemented Use Case 10 (development cards) in Game and GameLoop, updated i18n and the use case document [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/100]
+2. [done] Jiadong Li: Implemented Use Case 5 in GameLoop and updated i18n [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/104]
+3. [done] Jiadong Li: Refactored robber logic out of GameLoop into the Robber class [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/105]
+4. [done] Jiadong Li: Refactored Game to use TerrainType resources [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/106]
+5. [done] Jiadong Li: Extracted ResourceProduction from Game and cleaned up formatting and magic numbers [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/107]
+6. [done] Jiadong Li: Removed dead code (unused tradeWithBank overload) and renamed Intersections vertex queries [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/108]
+7. [done] Jiadong Li: Extracted SetupRounds from Game and reordered Game methods by feature [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/111]
+8. [done] Jiadong Li: Removed unnecessary null checks and their tests (Vertex, Player) [https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-8/pull/114]
