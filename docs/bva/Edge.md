@@ -49,7 +49,7 @@ public final class Edge {
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 9 | `vertex` is the lower endpoint | `true` |:x:|
+| Test Case 9 | `vertex` is the lower endpoint | `true` |:white_check_mark:|
 | Test Case 10 | `vertex` is the higher endpoint | `true` |:x:|
 | Test Case 11 | `vertex` is not an endpoint | `false` |:x:|
 

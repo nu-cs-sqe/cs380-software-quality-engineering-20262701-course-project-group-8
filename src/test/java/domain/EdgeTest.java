@@ -93,4 +93,14 @@ public class EdgeTest {
 
         assertThrows(UnsupportedOperationException.class, () -> edge.getEndpoints().clear());
     }
+
+    // TC9
+    @Test
+    public void touches_lowerEndpoint_returnsTrue() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+        Edge edge = new Edge(lower, higher);
+
+        assertTrue(edge.touches(lower));
+    }
 }

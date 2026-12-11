@@ -30,6 +30,10 @@ public final class Edge {
         return List.of(first, second);
     }
 
+    public boolean touches(Vertex vertex) {
+        return first.equals(vertex);
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
