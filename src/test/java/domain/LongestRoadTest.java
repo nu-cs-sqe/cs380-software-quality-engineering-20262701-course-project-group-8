@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class LongestRoadTest {
@@ -142,7 +141,7 @@ public class LongestRoadTest {
         game.buildRoad(new Edge(path.get(3), path.get(4)));
 
         assertEquals(GamePhase.PLAYING, game.getPhase());
-        assertNull(game.getWinner());
+        assertThrows(IllegalStateException.class, game::getWinner);
         assertEquals(4, alice.getRoadCount());
     }
 
@@ -160,7 +159,7 @@ public class LongestRoadTest {
         assertEquals(5, alice.getRoadCount());
         assertEquals(3, game.longestRoadLength(alice));
         assertEquals(GamePhase.PLAYING, game.getPhase());
-        assertNull(game.getWinner());
+        assertThrows(IllegalStateException.class, game::getWinner);
     }
 
     private void startPlaying() {

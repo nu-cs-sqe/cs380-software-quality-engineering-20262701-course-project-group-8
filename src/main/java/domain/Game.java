@@ -90,7 +90,8 @@ public final class Game {
 
     public Player getCurrentPlayer() {
         if (phase == GamePhase.NOT_STARTED || phase == GamePhase.SETUP) {
-            return null;
+            throw new IllegalStateException(
+                "Error: No current player before setup is complete");
         }
         return this.players.get(this.currentPlayerIndex);
     }
@@ -126,11 +127,11 @@ public final class Game {
     }
 
     public Player getWinner() {
-        if (phase == GamePhase.FINISHED) {
-            return this.players.get(this.currentPlayerIndex);
-        } else {
-            return null;
+        if (phase != GamePhase.FINISHED) {
+            throw new IllegalStateException(
+                "Error: No winner before the game ends");
         }
+        return this.players.get(this.currentPlayerIndex);
     }
 
     public Player getSetupPlayer() {
@@ -206,7 +207,7 @@ public final class Game {
                 "Error: Place a road before placing another settlement");
         }
 
-        if (vertex == null || !board.getVertices().contains(vertex)) {
+        if (!board.getVertices().contains(vertex)) {
             throw new IllegalArgumentException(
                 "Error: Vertex does not belong to this board");
         }
@@ -233,7 +234,7 @@ public final class Game {
                 "Error: Place a settlement before placing a road");
         }
 
-        if (edge == null || !board.getEdges().contains(edge)) {
+        if (!board.getEdges().contains(edge)) {
             throw new IllegalArgumentException(
                 "Error: Edge does not belong to this board");
         }
@@ -278,31 +279,12 @@ public final class Game {
             return;
         }
         for (Hex hex : board.getHexesAt(vertex)) {
-            ResourceType type = resourceOf(hex.getTerrainType());
-            if (type != null) {
-                bank.giveResource(type, 1);
-                player.addResource(type, 1);
+            TerrainType terrain = hex.getTerrainType();
+            if (terrain.producesResource()) {
+                bank.giveResource(terrain.getResource(), 1);
+                player.addResource(terrain.getResource(), 1);
             }
         }
-    }
-
-    private static ResourceType resourceOf(TerrainType terrain) {
-        if (terrain == TerrainType.FORESTS) {
-            return ResourceType.LUMBER;
-        }
-        if (terrain == TerrainType.HILLS) {
-            return ResourceType.BRICK;
-        }
-        if (terrain == TerrainType.MOUNTAINS) {
-            return ResourceType.ORE;
-        }
-        if (terrain == TerrainType.FIELDS) {
-            return ResourceType.GRAIN;
-        }
-        if (terrain == TerrainType.PASTURES) {
-            return ResourceType.WOOL;
-        }
-        return null;
     }
 
     private boolean tooClose(Vertex vertex) {
@@ -357,12 +339,13 @@ public final class Game {
 
     private void collectHexClaims(Hex hex,
         Map<ResourceType, Map<Player, Integer>> claims) {
-        ResourceType type = resourceOf(hex.getTerrainType());
+        TerrainType terrain = hex.getTerrainType();
 
-        if (type == null) {
+        if (!terrain.producesResource()) {
             return;
         }
 
+        ResourceType type = terrain.getResource();
         for (Vertex vertex : board.getVerticesAt(hex)) {
             collectVertexClaim(vertex, type, claims);
         }
@@ -615,8 +598,7 @@ public final class Game {
 
         Player player = getCurrentPlayer();
 
-        if (vertex == null
-                || !player.getSettlementLocations().contains(vertex)) {
+        if (!player.getSettlementLocations().contains(vertex)) {
             throw new IllegalArgumentException(
                 "Error: Player must own a settlement at this vertex");
         }
