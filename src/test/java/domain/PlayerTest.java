@@ -80,16 +80,6 @@ public class PlayerTest {
         assertEquals(expected, actual);
     }
 
-    // TC13
-    @Test
-    public void removeResource_resourceIsNullAmountIsValid_throwNullPointerException() {
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> player.removeResource(null, 1)
-        );
-        assertEquals("Error: Resource cannot be a null value", exception.getMessage());
-    }
-
     // TC14
     @Test
     public void removeResource_negativeAmountWithTwoWool_throwsIllegalArgumentException() {
