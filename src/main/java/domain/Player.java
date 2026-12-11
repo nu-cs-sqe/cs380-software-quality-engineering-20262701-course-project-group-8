@@ -70,7 +70,7 @@ public class Player {
         }
         
         if (amount > getResourceCount(resource)) {
-            throw new IllegalStateException("Not enough " + ResourceType.WOOL + " to remove");
+            throw new IllegalStateException("Not enough " + resource + " to remove");
         }
         resourceHand.remove(resource, amount);
     }
