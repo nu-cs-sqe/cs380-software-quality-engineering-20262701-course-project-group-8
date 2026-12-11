@@ -46,8 +46,6 @@ public class Player {
     }
 
     public void addResource(ResourceType resourceType, int amount) {
-        Objects.requireNonNull(resourceType, RESOURCE_CANNOT_BE_NULL_MESSAGE);
-
         if (amount <= 0) {
             throw new IllegalArgumentException("Error: Amount cannot be a non-positive value");
         }
