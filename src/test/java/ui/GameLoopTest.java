@@ -10,13 +10,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import domain.Bank;
+import domain.Building;
 import domain.Dice;
 import domain.Game;
 import domain.GamePhase;
 import domain.GameRules;
+import domain.Harbor;
+import domain.HarborType;
+import domain.Hex;
 import domain.Player;
 import domain.PlayerColor;
 import domain.ResourceType;
+import domain.TerrainType;
 import domain.Vertex;
 import localization.LanguageCatalog;
 import localization.LanguageSelector;
@@ -31,6 +37,11 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.Scanner;
 import java.util.stream.Collectors;
+
+import static domain.GameTestFixtures.addRoadChain;
+import static domain.GameTestFixtures.boardPath;
+import static domain.GameTestFixtures.completeSetupForTest;
+import static domain.GameTestFixtures.pathRoad;
 
 public class GameLoopTest {
 
@@ -73,6 +84,13 @@ public class GameLoopTest {
         return new Dice(random);
     }
 
+    private static Dice diceRollingSeven() {
+        Random random = mock(Random.class);
+        expect(random.nextInt(6)).andReturn(0).andReturn(5);
+        replay(random);
+        return new Dice(random);
+    }
+
     private static int countOccurrences(String text, String target) {
         int count = 0;
         int index = text.indexOf(target);
@@ -90,7 +108,7 @@ public class GameLoopTest {
     private static Game playingGame(Player... players) {
         Game game = new Game(List.of(players));
         game.startGame();
-        game.completeSetup();
+        completeSetupForTest(game);
         return game;
     }
 
@@ -358,20 +376,20 @@ public class GameLoopTest {
 
     // TC18
     @Test
-    public void playTurn_endTurnAtWinningPoints_printsWinnerAndFinishesGame() {
+    public void playTurn_endTurnAtWinningPoints_gameContinues() {
         Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
         a.addVictoryPoints(GameRules.WINNING_POINTS);
-        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
-            new Player("C", PlayerColor.ORANGE));
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
         GameLoop loop = loopWithInput("1\n");
 
         boolean keepPlaying = loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertTrue(output.contains("A wins with 10 points!"));
-        assertFalse(keepPlaying);
-        assertEquals(GamePhase.FINISHED, game.getPhase());
-        assertEquals(a, game.getWinner());
+        assertFalse(output.contains("A wins"));
+        assertTrue(keepPlaying);
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertEquals(b, game.getCurrentPlayer());
     }
 
     // TC47
@@ -522,7 +540,10 @@ public class GameLoopTest {
         String block = output.substring(
             output.indexOf("A, choose a corner for your settlement:"),
             output.indexOf("A, choose a road:"));
-        assertTrue(block.lines().anyMatch(line -> line.equals("3. FORESTS 3")));
+
+        assertTrue(block.lines()
+            .map(line -> line.split(" \\[", 2)[0])
+            .anyMatch(line -> line.equals("3. FORESTS 3")));
     }
 
     // TC51
@@ -543,6 +564,50 @@ public class GameLoopTest {
         assertTrue(afterRoll.indexOf(status) < afterRoll.indexOf("1. End turn"));
     }
 
+    // TC94
+    @Test
+    public void playTurn_buildFifthRoadInChain_printsWinnerAndFinishesGame() {
+        Player a = new Player("A", PlayerColor.RED);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        List<Vertex> path = boardPath(game.getBoard(), 5);
+        addRoadChain(a, path.subList(0, 5));
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        int choice = game.legalRoads().indexOf(pathRoad(path, 5)) + 1;
+        GameLoop loop = loopWithInput("3\n" + choice + "\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("A wins with a Longest Road of 5!"));
+        assertFalse(keepPlaying);
+        assertEquals(GamePhase.FINISHED, game.getPhase());
+        assertEquals(a, game.getWinner());
+    }
+
+    // TC95
+    @Test
+    public void playTurn_buildFourthRoadInChain_turnContinues() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        List<Vertex> path = boardPath(game.getBoard(), 4);
+        addRoadChain(a, path.subList(0, 4));
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        int choice = game.legalRoads().indexOf(pathRoad(path, 4)) + 1;
+        GameLoop loop = loopWithInput("3\n" + choice + "\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertFalse(output.contains("Longest Road"));
+        assertEquals(4, a.getRoadCount());
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
     // TC27
     @Test
     public void playTurn_buildChoicesWithNoPieces_printCannotNotInvalid() {
@@ -558,6 +623,525 @@ public class GameLoopTest {
         assertEquals(3, countOccurrences(output, "That build is not allowed."));
         assertTrue(keepPlaying);
         assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC53
+    @Test
+    public void playTurn_rejectedTrades_printCannotNotInvalidAndAdvance() {
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(new Player("A", PlayerColor.RED), b,
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n1\n1\n1\n1\n7\n2\n4\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(0, countOccurrences(output, "Invalid menu choice, try again."));
+        assertEquals(2, countOccurrences(output, "That build is not allowed."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC55
+    @Test
+    public void playTurn_twoWoolForOneBrick_swapsHandsAndLeavesBankUnchanged() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 2);
+        b.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int traded = output.indexOf("Traded.");
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, b.getResourceCount(ResourceType.BRICK));
+        assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.WOOL));
+        assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.BRICK));
+        assertTrue(traded >= 0);
+        assertTrue(output.indexOf("A: ", traded) > traded);
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC56
+    @Test
+    public void playTurn_tradeWithLastPlayerThenQuit_swapsHandsAndQuits() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        a.addResource(ResourceType.WOOL, 2);
+        c.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE), c);
+        GameLoop loop = loopWithInput("6\n2\n5\n2\n1\n1\n1\n2\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, c.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, c.getResourceCount(ResourceType.BRICK));
+        assertTrue(output.contains("Traded."));
+        assertTrue(output.contains("Goodbye!"));
+        assertFalse(keepPlaying);
+        assertEquals(a, game.getCurrentPlayer());
+    }
+
+    // TC57
+    @Test
+    public void playTurn_tradeWithFourthPlayer_givesWoolToD() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player d = new Player("D", PlayerColor.WHITE);
+        a.addResource(ResourceType.WOOL, 2);
+        d.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE), d);
+        GameLoop loop = loopWithInput("6\n3\n5\n2\n1\n1\n1\n1\n");
+
+        loop.playTurn(game, english());
+
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, d.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, d.getResourceCount(ResourceType.BRICK));
+    }
+
+    // TC58
+    @Test
+    public void playTurn_offerTwoWoolWithOnlyOne_printsCannotAndKeepsHands() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 1);
+        b.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Traded."));
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, b.getResourceCount(ResourceType.BRICK));
+    }
+
+    // TC59
+    @Test
+    public void playTurn_askForBrickWhenPartnerHasNone_printsCannotAndKeepsHands() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 2);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Traded."));
+        assertEquals(2, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, b.getResourceCount(ResourceType.BRICK));
+    }
+
+    // TC60
+    @Test
+    public void playTurn_invalidPlayerThenTrade_printsInvalidTwiceAndSwapsHands() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 2);
+        b.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n0\nabc\n1\n5\n2\n1\n1\n1\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(2, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, b.getResourceCount(ResourceType.BRICK));
+        assertTrue(output.contains("Traded."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC61
+    @Test
+    public void playTurn_fourLumberForOneGrain_updatesHandAndBank() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.LUMBER, 4);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        game.getBank().giveResource(ResourceType.LUMBER, 4);
+        GameLoop loop = loopWithInput("7\n2\n4\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(0, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, a.getResourceCount(ResourceType.GRAIN));
+        assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.LUMBER));
+        assertEquals(Bank.RESOURCE_SUPPLY - 1, game.getBank().getResourceCount(ResourceType.GRAIN));
+        assertTrue(output.contains("Traded."));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC62
+    @Test
+    public void playTurn_threeLumberForGrain_printsCannotAndLeavesBankUnchanged() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addResource(ResourceType.LUMBER, 3);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        game.getBank().giveResource(ResourceType.LUMBER, 4);
+        GameLoop loop = loopWithInput("7\n2\n4\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Traded."));
+        assertEquals(3, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, a.getResourceCount(ResourceType.GRAIN));
+        assertEquals(Bank.RESOURCE_SUPPLY - 4, game.getBank().getResourceCount(ResourceType.LUMBER));
+        assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.GRAIN));
+    }
+
+    // TC63
+    @Test
+    public void playTurn_bankHasNoGrain_printsCannotAndLeavesHandAndBankUnchanged() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addResource(ResourceType.LUMBER, 4);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        game.getBank().giveResource(ResourceType.LUMBER, 4);
+        game.getBank().giveResource(ResourceType.GRAIN, Bank.RESOURCE_SUPPLY);
+        GameLoop loop = loopWithInput("7\n2\n4\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Traded."));
+        assertEquals(4, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, a.getResourceCount(ResourceType.GRAIN));
+        assertEquals(Bank.RESOURCE_SUPPLY - 4, game.getBank().getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, game.getBank().getResourceCount(ResourceType.GRAIN));
+    }
+
+    // TC64
+    @Test
+    public void playTurn_bankAlreadyFullOfLumber_printsCannotAndLeavesHandAndBankUnchanged() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addResource(ResourceType.LUMBER, 4);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("7\n2\n4\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "That build is not allowed."));
+        assertFalse(output.contains("Traded."));
+        assertEquals(4, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, a.getResourceCount(ResourceType.GRAIN));
+        assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.LUMBER));
+        assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.GRAIN));
+    }
+
+    // TC70
+    @Test
+    public void playTurn_invalidResourceThenLumber_printsInvalidThreeTimesAndTradesLumber() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addResource(ResourceType.LUMBER, 4);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        game.getBank().giveResource(ResourceType.LUMBER, 4);
+        GameLoop loop = loopWithInput("7\n0\n6\nabc\n2\n4\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(3, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(0, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(1, a.getResourceCount(ResourceType.GRAIN));
+        assertEquals(Bank.RESOURCE_SUPPLY, game.getBank().getResourceCount(ResourceType.LUMBER));
+        assertEquals(Bank.RESOURCE_SUPPLY - 1, game.getBank().getResourceCount(ResourceType.GRAIN));
+    }
+
+    // TC71
+    @Test
+    public void playTurn_invalidAmountThenTwo_printsInvalidThreeTimesAndGivesTwoWool() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 2);
+        b.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n0\n-1\nabc\n2\n1\n1\n1\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(3, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, b.getResourceCount(ResourceType.BRICK));
+    }
+
+    // TC72
+    @Test
+    public void playTurn_amountOne_givesOneWool() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 2);
+        b.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n1\n1\n1\n1\n1\n");
+
+        loop.playTurn(game, english());
+
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, b.getResourceCount(ResourceType.BRICK));
+    }
+
+    // TC73
+    @Test
+    public void playTurn_rollEightWithEightLumber_keepsHandAndRobber() {
+        Player a = new Player("A", PlayerColor.RED);
+        a.addResource(ResourceType.LUMBER, 8);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        Hex robber = game.getBoard().getRobberHex();
+        assertEquals(8, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(TerrainType.DESERTS, robber.getTerrainType());
+        assertFalse(output.contains("Discard a card:"));
+    }
+
+    // TC74
+    @Test
+    public void playTurn_rollSevenWithSevenLumber_movesRobberAndAdvances() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        a.addResource(ResourceType.LUMBER, 7);
+        Game game = playingGame(a, b, c);
+        Hex chosen = firstOpenHex(game);
+        GameLoop loop = loopWithInput("1\n1\n", diceRollingSeven());
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+        assertEquals(7, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, b.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, c.getResourceCount(ResourceType.LUMBER));
+        assertEquals(chosen, game.getBoard().getRobberHex());
+        assertFalse(desert(game).hasRobber());
+    }
+
+    // TC75
+    @Test
+    public void playTurn_rollSevenWithEightLumber_discardsHalfToBank() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        Game game = playingGame(a, b, c);
+        giveFromBank(game, a, ResourceType.LUMBER, 8);
+        GameLoop loop = loopWithInput("2\n2\n2\n2\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(4, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(Bank.RESOURCE_SUPPLY - 4,
+            game.getBank().getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, b.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, c.getResourceCount(ResourceType.LUMBER));
+        assertEquals(4, countOccurrences(output, "Discard a card:"));
+    }
+
+    // TC77
+    @Test
+    public void playTurn_discardBrickWhenHoldingLumber_printsInvalidThenDiscardsLumber() {
+        Player a = new Player("A", PlayerColor.RED);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        giveFromBank(game, a, ResourceType.LUMBER, 8);
+        GameLoop loop = loopWithInput("1\n2\n2\n2\n2\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(1, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(4, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(Bank.RESOURCE_SUPPLY - 4,
+            game.getBank().getResourceCount(ResourceType.LUMBER));
+    }
+
+    // TC78
+    @Test
+    public void playTurn_invalidHexThenFirst_printsInvalidThreeTimesAndMovesRobber() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        Hex chosen = firstOpenHex(game);
+        GameLoop loop = loopWithInput("0\nabc\n19\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(3, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(chosen, game.getBoard().getRobberHex());
+    }
+
+    // TC80
+    @Test
+    public void playTurn_stealLastCardFromNeighbor_givesWoolToCurrentPlayer() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        Hex chosen = firstOpenHex(game);
+        b.addIntersection(game.getBoard().getVerticesAt(chosen).get(0),
+            Building.SETTLEMENT);
+        b.addResource(ResourceType.BRICK, 1);
+        b.addResource(ResourceType.WOOL, 1);
+        GameLoop loop = loopWithInput("1\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        assertEquals(0, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, b.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, b.getResourceCount(ResourceType.WOOL));
+    }
+
+    // TC81
+    @Test
+    public void playTurn_neighborOnHexWithNoCards_skipsStealPrompt() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        Hex chosen = firstOpenHex(game);
+        b.addIntersection(game.getBoard().getVerticesAt(chosen).get(0),
+            Building.SETTLEMENT);
+        GameLoop loop = loopWithInput("1\n1\n", diceRollingSeven());
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+        assertFalse(output.contains("choose a player:"));
+        for (ResourceType type : ResourceType.values()) {
+            assertEquals(0, a.getResourceCount(type));
+            assertEquals(0, b.getResourceCount(type));
+        }
+    }
+
+    // TC82
+    @Test
+    public void playTurn_stealFromSecondNeighbor_takesWoolFromC() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Player c = new Player("C", PlayerColor.ORANGE);
+        Game game = playingGame(a, b, c);
+        Hex chosen = firstOpenHex(game);
+        List<Vertex> vertices = game.getBoard().getVerticesAt(chosen);
+        b.addIntersection(vertices.get(0), Building.SETTLEMENT);
+        c.addIntersection(vertices.get(1), Building.SETTLEMENT);
+        b.addResource(ResourceType.WOOL, 1);
+        c.addResource(ResourceType.WOOL, 1);
+        GameLoop loop = loopWithInput("1\n2\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, b.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, c.getResourceCount(ResourceType.WOOL));
+    }
+
+    // TC83
+    @Test
+    public void playTurn_buyDevelopmentCard_hidesCardTypeAndPrintsStatus() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = new Game(List.of(a, b, new Player("C", PlayerColor.ORANGE)),
+            keepOrderRandom());
+        game.startGame();
+        completeSetupForTest(game);
+        giveFromBank(game, a, ResourceType.ORE, 1);
+        giveFromBank(game, a, ResourceType.GRAIN, 1);
+        giveFromBank(game, a, ResourceType.WOOL, 1);
+        GameLoop loop = loopWithInput("8\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int bought = output.indexOf("Bought a development card.");
+
+        assertTrue(bought >= 0);
+        assertFalse(output.contains("MONOPOLY"));
+        assertTrue(output.indexOf("A: ", bought) > bought);
+        assertFalse(output.contains("Invalid menu choice"));
+        assertEquals(1, a.getDevelopmentCards().size());
+        assertEquals(0, a.getResourceCount(ResourceType.ORE));
+        assertEquals(0, a.getResourceCount(ResourceType.GRAIN));
+        assertEquals(0, a.getResourceCount(ResourceType.WOOL));
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    // TC84
+    @Test
+    public void playTurn_buyDevelopmentCardWithoutResources_printsCannot() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("8\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("That build is not allowed."));
+        assertTrue(a.getDevelopmentCards().isEmpty());
+        assertTrue(keepPlaying);
+        assertEquals(b, game.getCurrentPlayer());
+    }
+
+    private static Hex firstOpenHex(Game game) {
+        for (Hex hex : game.getBoard().getHexes()) {
+            if (!hex.hasRobber()) {
+                return hex;
+            }
+        }
+        return null;
+    }
+
+    private static Hex desert(Game game) {
+        for (Hex hex : game.getBoard().getHexes()) {
+            if (hex.getTerrainType() == TerrainType.DESERTS) {
+                return hex;
+            }
+        }
+        return null;
     }
 
     // TC29
@@ -780,5 +1364,266 @@ public class GameLoopTest {
         int turn = output.indexOf("さんの番です。");
         assertTrue(output.lastIndexOf("、道を選んでください：") < turn);
         assertTrue(output.contains("さようなら！"));
+    }
+
+    // TC85
+    @Test
+    public void runSetup_generalHarbor_printsThreeToOneRate() {
+        Game game = seededSetupGame();
+
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == HarborType.GENERAL)
+            .findFirst()
+            .orElseThrow();
+
+        Vertex vertex = harbor.getEdge().getEndpoints().get(0);
+
+        int option = game.legalSetupSettlements().indexOf(vertex) + 1;
+
+        assertTrue(option > 0);
+
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        String block = output.substring(
+            output.indexOf("A, choose a corner for your settlement:"),
+            output.indexOf("A, choose a road:"));
+
+        assertTrue(block.lines().anyMatch(line ->
+            line.startsWith(option + ". ")
+                && line.endsWith("[Harbor 3:1]")));
+    }
+
+    // TC86
+    @Test
+    public void runSetup_resourceSpecificHarbor_printsTwoToOneRate() {
+        Game game = seededSetupGame();
+
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == HarborType.LUMBER)
+            .findFirst()
+            .orElseThrow();
+
+        Vertex vertex = harbor.getEdge().getEndpoints().get(0);
+
+        int option = game.legalSetupSettlements().indexOf(vertex) + 1;
+
+        assertTrue(option > 0);
+
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        String block = output.substring(
+            output.indexOf("A, choose a corner for your settlement:"),
+            output.indexOf("A, choose a road:"));
+
+        assertTrue(block.lines().anyMatch(line ->
+            line.startsWith(option + ". ")
+                && line.endsWith("[LUMBER Harbor 2:1]")));
+    }
+
+    // TC87
+    @Test
+    public void runSetup_vertexWithoutHarbor_printsNoHarborInformation() {
+        Game game = seededSetupGame();
+
+        Vertex vertex = game.legalSetupSettlements().stream()
+            .filter(v -> game.getBoard().getHarbors().stream()
+                .noneMatch(h -> h.getEdge().getEndpoints().contains(v)))
+            .findFirst()
+            .orElseThrow();
+
+        int option = game.legalSetupSettlements().indexOf(vertex) + 1;
+
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        String block = output.substring(
+            output.indexOf("A, choose a corner for your settlement:"),
+            output.indexOf("A, choose a road:"));
+
+        String description = block.lines()
+            .filter(line -> line.startsWith(option + ". "))
+            .findFirst()
+            .orElseThrow();
+
+        assertFalse(description.contains("Harbor"));
+    }
+
+    // TC88
+    @Test
+    public void playTurn_generalHarbor_displaysThreeToOneRate() {
+        Player alice = new Player("A", PlayerColor.RED);
+        Player bob = new Player("B", PlayerColor.BLUE);
+        Player cara = new Player("C", PlayerColor.ORANGE);
+
+        Game game = playingGame(alice, bob, cara);
+
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == HarborType.GENERAL)
+            .findFirst()
+            .orElseThrow();
+
+        alice.addIntersection(
+            harbor.getEdge().getEndpoints().get(0),
+            Building.SETTLEMENT);
+
+        giveFromBank(game, alice, ResourceType.LUMBER, 3);
+
+        GameLoop loop = loopWithInput("7\n2\n4\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains("Exchange rate: 3:1"));
+    }
+
+    // TC89
+    @Test
+    public void playTurn_matchingResourceHarbor_displaysTwoToOneRate() {
+        Player alice = new Player("A", PlayerColor.RED);
+        Player bob = new Player("B", PlayerColor.BLUE);
+        Player cara = new Player("C", PlayerColor.ORANGE);
+
+        Game game = playingGame(alice, bob, cara);
+
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == HarborType.LUMBER)
+            .findFirst()
+            .orElseThrow();
+
+        alice.addIntersection(
+            harbor.getEdge().getEndpoints().get(0),
+            Building.SETTLEMENT);
+
+        giveFromBank(game, alice, ResourceType.LUMBER, 2);
+
+        GameLoop loop = loopWithInput("7\n2\n4\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains("Exchange rate: 2:1"));
+    }
+
+    // TC90
+    @Test
+    public void playTurn_noAccessibleHarbor_displaysFourToOneRate() {
+        Player alice = new Player("A", PlayerColor.RED);
+        Player bob = new Player("B", PlayerColor.BLUE);
+        Player cara = new Player("C", PlayerColor.ORANGE);
+
+        Game game = playingGame(alice, bob, cara);
+
+        giveFromBank(game, alice, ResourceType.LUMBER, 4);
+
+        GameLoop loop = loopWithInput("7\n2\n4\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains("Exchange rate: 4:1"));
+    }
+
+    // TC91
+    @Test
+    public void playTurn_receiverAcceptsTrade_exchangesResources() {
+        Player alice = new Player("A", PlayerColor.RED);
+        Player bob = new Player("B", PlayerColor.BLUE);
+        Player cara = new Player("C", PlayerColor.ORANGE);
+
+        Game game = playingGame(alice, bob, cara);
+
+        giveFromBank(game, alice, ResourceType.WOOL, 2);
+        giveFromBank(game, bob, ResourceType.BRICK, 1);
+
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains(
+            "A offers B 2 WOOL for 1 BRICK."));
+        assertTrue(output.contains("B, do you accept this trade?"));
+        assertTrue(output.contains("Traded."));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, bob.getResourceCount(ResourceType.BRICK));
+    }
+
+   // TC92
+    @Test
+    public void playTurn_receiverRejectsTrade_keepsHandsUnchanged() {
+        Player alice = new Player("A", PlayerColor.RED);
+        Player bob = new Player("B", PlayerColor.BLUE);
+        Player cara = new Player("C", PlayerColor.ORANGE);
+
+        Game game = playingGame(alice, bob, cara);
+
+        giveFromBank(game, alice, ResourceType.WOOL, 2);
+        giveFromBank(game, bob, ResourceType.BRICK, 1);
+
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n2\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains("B, do you accept this trade?"));
+        assertTrue(output.contains("Trade rejected."));
+        assertFalse(output.contains("Traded."));
+
+        assertEquals(2, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(0, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, bob.getResourceCount(ResourceType.BRICK));
+
+        assertEquals(alice, game.getCurrentPlayer());
+    }
+
+    // TC93
+    @Test
+    public void playTurn_invalidConsentThenAccept_exchangesResources() {
+        Player alice = new Player("A", PlayerColor.RED);
+        Player bob = new Player("B", PlayerColor.BLUE);
+        Player cara = new Player("C", PlayerColor.ORANGE);
+
+        Game game = playingGame(alice, bob, cara);
+
+        giveFromBank(game, alice, ResourceType.WOOL, 2);
+        giveFromBank(game, bob, ResourceType.BRICK, 1);
+
+        GameLoop loop = loopWithInput(
+            "6\n1\n5\n2\n1\n1\n0\n3\nabc\n1\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+
+        assertEquals(3, countOccurrences(
+            output, "Enter a number from the list."));
+
+        assertEquals(1, countOccurrences(output, "Traded."));
+        assertFalse(output.contains("Trade rejected."));
+
+        assertEquals(0, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(1, alice.getResourceCount(ResourceType.BRICK));
+        assertEquals(2, bob.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, bob.getResourceCount(ResourceType.BRICK));
     }
 }

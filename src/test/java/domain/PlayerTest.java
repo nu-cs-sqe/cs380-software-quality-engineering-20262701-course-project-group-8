@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 import java.util.Random;
+import org.easymock.EasyMock;
 
 
 public class PlayerTest {
@@ -170,6 +171,18 @@ public class PlayerTest {
             () -> player.removeResource(ResourceType.WOOL, 3)
         );
         assertEquals("Not enough " + ResourceType.WOOL + " to remove", exception.getMessage());
+    }
+
+    // TC68
+    @Test
+    public void removeResource_threeBrickFromTwo_throwsWithBrickMessage() {
+        player.addResource(ResourceType.BRICK, 2);
+        IllegalStateException exception = assertThrows(
+            IllegalStateException.class,
+            () -> player.removeResource(ResourceType.BRICK, 3)
+        );
+        assertEquals("Not enough " + ResourceType.BRICK + " to remove", exception.getMessage());
+        assertEquals(2, player.getResourceCount(ResourceType.BRICK));
     }
 
     // TC19
@@ -624,5 +637,92 @@ public class PlayerTest {
 
         assertEquals(1, player.getRoadCount());
         assertEquals(List.of(edge), player.getRoadLocations());
+    }
+
+    // TC59
+    @Test
+    public void getDevelopmentCards_newPlayer_returnsEmptyList() {
+        assertTrue(player.getDevelopmentCards().isEmpty());
+    }
+
+    // TC60
+    @Test
+    public void addDevelopmentCard_noCards_listContainsOnlyThatCard() {
+        DevelopmentCard knight = new DevelopmentCard(DevelopmentCardType.KNIGHT, 0);
+
+        player.addDevelopmentCard(knight);
+
+        assertEquals(List.of(knight), player.getDevelopmentCards());
+    }
+
+    // TC61
+    @Test
+    public void addDevelopmentCard_oneCard_keepsBothInOrder() {
+        DevelopmentCard knight = new DevelopmentCard(DevelopmentCardType.KNIGHT, 0);
+        DevelopmentCard monopoly = new DevelopmentCard(DevelopmentCardType.MONOPOLY, 0);
+
+        player.addDevelopmentCard(knight);
+        player.addDevelopmentCard(monopoly);
+
+        assertEquals(List.of(knight, monopoly), player.getDevelopmentCards());
+    }
+
+    // TC62
+    @Test
+    public void getDevelopmentCards_modifyReturnedList_doesNotModifyPlayer() {
+        DevelopmentCard knight = new DevelopmentCard(DevelopmentCardType.KNIGHT, 0);
+        player.addDevelopmentCard(knight);
+
+        List<DevelopmentCard> cards = player.getDevelopmentCards();
+        cards.clear();
+
+        assertEquals(List.of(knight), player.getDevelopmentCards());
+    }
+
+    // TC63
+    @Test
+    public void getResourceTotal_newPlayer_returnsZero() {
+        assertEquals(0, player.getResourceTotal());
+    }
+
+    // TC64
+    @Test
+    public void getResourceTotal_oneOre_returnsOne() {
+        player.addResource(ResourceType.ORE, 1);
+
+        assertEquals(1, player.getResourceTotal());
+    }
+
+    // TC65
+    @Test
+    public void getResourceTotal_twoBrickThreeWool_returnsFive() {
+        player.addResource(ResourceType.BRICK, 2);
+        player.addResource(ResourceType.WOOL, 3);
+
+        assertEquals(5, player.getResourceTotal());
+    }
+
+    // TC66
+    @Test
+    public void removeRandomResource_oneGrain_returnsGrainAndEmptiesHand() {
+        player.addResource(ResourceType.GRAIN, 1);
+        Random random = EasyMock.createMock(Random.class);
+        EasyMock.expect(random.nextInt(1)).andReturn(0);
+        EasyMock.replay(random);
+
+        assertEquals(ResourceType.GRAIN, player.removeRandomResource(random));
+        assertEquals(0, player.getResourceTotal());
+        EasyMock.verify(random);
+    }
+
+    // TC67
+    @Test
+    public void removeRandomResource_newPlayer_throwsIllegalStateException() {
+        Random random = EasyMock.createMock(Random.class);
+        EasyMock.replay(random);
+
+        assertThrows(IllegalStateException.class,
+            () -> player.removeRandomResource(random));
+        assertEquals(0, player.getResourceTotal());
     }
 }

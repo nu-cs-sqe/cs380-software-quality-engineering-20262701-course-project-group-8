@@ -1,7 +1,9 @@
 package domain;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 
 public class Player {
     private final String name;
@@ -9,6 +11,7 @@ public class Player {
     private final ResourceHand resourceHand;
     private int victoryPoints;
     private final Intersections intersections;
+    private final List<DevelopmentCard> developmentCards = new ArrayList<>();
     private static final String NAME_CANNOT_BE_NULL_MESSAGE = 
                         "Error: Name cannot be a null value";
     private static final String COLOR_CANNOT_BE_NULL_MESSAGE = 
@@ -41,6 +44,14 @@ public class Player {
         return resourceHand.getCount(resource);
     }
 
+    public int getResourceTotal() {
+        return resourceHand.getTotal();
+    }
+
+    public ResourceType removeRandomResource(Random random) {
+        return resourceHand.removeRandom(random);
+    }
+
     public void addResource(ResourceType resourceType, int amount) {
         Objects.requireNonNull(resourceType, RESOURCE_CANNOT_BE_NULL_MESSAGE);
 
@@ -59,7 +70,7 @@ public class Player {
         }
         
         if (amount > getResourceCount(resource)) {
-            throw new IllegalStateException("Not enough " + ResourceType.WOOL + " to remove");
+            throw new IllegalStateException("Not enough " + resource + " to remove");
         }
         resourceHand.remove(resource, amount);
     }
@@ -81,19 +92,19 @@ public class Player {
     }
     
     public int getCityCount() {
-        return intersections.getVertexBuildingCount(Building.CITY);
+        return intersections.getBuildingCount(Building.CITY);
     }
 
     public List<Vertex> getCityLocations() {
-        return intersections.getVertexBuildingLocations(Building.CITY);
+        return intersections.getBuildingLocations(Building.CITY);
     }
 
     public int getSettlementCount() {
-        return intersections.getVertexBuildingCount(Building.SETTLEMENT);
+        return intersections.getBuildingCount(Building.SETTLEMENT);
     }
 
     public List<Vertex> getSettlementLocations() {
-        return intersections.getVertexBuildingLocations(Building.SETTLEMENT);
+        return intersections.getBuildingLocations(Building.SETTLEMENT);
     }
 
     public int getRoadCount() {
@@ -106,5 +117,13 @@ public class Player {
 
     public void addIntersection(Vertex vertex, Building building) {
         intersections.addBuilding(vertex, building);
+    }
+
+    public void addDevelopmentCard(DevelopmentCard card) {
+        developmentCards.add(card);
+    }
+
+    public List<DevelopmentCard> getDevelopmentCards() {
+        return new ArrayList<>(developmentCards);
     }
 }

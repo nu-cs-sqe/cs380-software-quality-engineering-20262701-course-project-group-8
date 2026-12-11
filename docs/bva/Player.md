@@ -20,6 +20,10 @@ public class Player {
     public List<Edge> getRoadLocations();
     public void addIntersection(Vertex vertex, Building building);
     public void addRoad(Edge edge);
+    public void addDevelopmentCard(DevelopmentCard card);
+    public List<DevelopmentCard> getDevelopmentCards();
+    public int getResourceTotal();
+    public ResourceType removeRandomResource(Random random);
 }
 ```
 
@@ -36,6 +40,10 @@ public class Player {
 - `getRoadLocations()` returns a defensive copy of the list of edges occupied by the player's roads, or an empty list if none exist.
 - `addIntersection(Vertex vertex, Building building)` delegates to `Intersections` to associate a city or settlement with a vertex. Rejects null vertices and buildings with `NullPointerException` and `Building.ROAD` with `IllegalArgumentException`. A building at the same vertex is replaced rather than counted twice.
 - `addRoad(Edge edge)` delegates to `Intersections` to record a road. Rejects null edges with `NullPointerException`. Duplicate edges do not increase the road count.
+- `addDevelopmentCard(DevelopmentCard card)` adds a bought development card to the player.
+- `getDevelopmentCards()` returns a copy of the player's development cards in the order they were added, or an empty list if the player has none.
+- `getResourceTotal()` returns the number of resource cards of all types in the player's hand.
+- `removeRandomResource(Random random)` delegates to `ResourceHand.removeRandom`: removes one random card and returns its type. An empty hand throws `IllegalStateException`. The detailed index boundaries are tested in `ResourceHand.md`.
 
 ## Current Project Assumptions
 
@@ -49,6 +57,7 @@ public class Player {
 - Returned location lists are non-null defensive copies. Their order is unspecified.
 - Replacing a settlement with a city at the same vertex changes ownership counts but does not itself award victory points or charge resources.
 - Ten victory points is a winning threshold, not a maximum score.
+- Players start with no development cards. `Player` only stores cards; paying for them and checking whether one can be played happen elsewhere.
 - Resource and point tests assume arithmetic stays within the representable integer range. Blank-name validation and overflow handling appeared in the previous BVA but are not established by the current `Player` implementation; retain them as separate follow-up requirements rather than implementing them during this coordinate migration.
 
 ## Step 1-3: Analysis
@@ -170,6 +179,27 @@ public class Player {
 | Input | Edge ownership | Cases | Unoccupied by player, already owned by player |
 | Output | Ownership updated or exception | Cases | Road added, duplicate ignored, `NullPointerException` |
 
+### Method: `addDevelopmentCard(DevelopmentCard card)` and `getDevelopmentCards()`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | Number of owned cards | Integer | 0, 1, 2 |
+| Output | Development cards | Collection | Empty `List<DevelopmentCard>`, singleton list, two cards in the order added |
+
+### Method: `getResourceTotal()`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | Cards in hand | Interval [0, ∞) | 0, 1, several types |
+| Output | Total | Integer | 0, 1, sum of all types |
+
+### Method: `removeRandomResource(Random random)`
+
+| | Description | Category | Boundary Values |
+|---|---|---|---|
+| Input | Cards in hand | Interval [1, ∞) | 0, 1 |
+| Output | Removed type or exception | Cases | That type and the hand loses 1; `IllegalStateException` |
+
 ## Step 4: Test Cases
 
 ### Implementation Status
@@ -221,6 +251,7 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | Test Case 16 | Player has 2 wool; remove 1 wool | Wool quantity becomes 1 | :white_check_mark: |
 | Test Case 17 | Player has 2 wool; remove 2 wool | Wool quantity becomes 0 | :white_check_mark: |
 | Test Case 18 | Player has 2 wool; remove 3 wool | `IllegalStateException` | :white_check_mark: |
+| Test Case 68 | Player has 2 brick; remove 3 brick | `IllegalStateException` with message "Not enough BRICK to remove" | :white_check_mark: |
 
 ### Method under test: `getResourceCount(ResourceType resource)`
 
@@ -313,6 +344,14 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | Test Case 47 | `edge = null` | `NullPointerException` | :white_check_mark: |
 | Test Case 54 | Same edge added twice | Road count remains 1 | :white_check_mark: |
 
+### Method under test: `addDevelopmentCard(DevelopmentCard card)` and `getDevelopmentCards()`
+
+| | State of the System | Expected Output | Implemented? |
+|---|---|---|---|
+| Test Case 59 | Newly constructed player | Empty list | :white_check_mark: |
+| Test Case 60 | Player has no cards; add a `KNIGHT` card | List contains only that card | :white_check_mark: |
+| Test Case 61 | Player has a `KNIGHT` card; add a `MONOPOLY` card | List contains the `KNIGHT` card, then the `MONOPOLY` card | :white_check_mark: |
+
 ## Deferred Requirements
 
 - Blank and empty player-name rejection: previously specified, but not implemented by the current constructor. Confirm the requirement separately.
@@ -329,3 +368,19 @@ This document describes the final public API. Temporary method names used during
 | Test Case 56 | Player owns one city; caller clears returned city locations list | Player still owns one city at the original vertex | :white_check_mark: |
 | Test Case 57 | Player owns one settlement; caller clears returned settlement locations list | Player still owns one settlement at the original vertex | :white_check_mark: |
 | Test Case 58 | Player owns one road; caller clears returned road locations list | Player still owns one road at the original edge | :white_check_mark: |
+| Test Case 62 | Player owns one development card; caller clears returned card list | Player still owns that card | :white_check_mark: |
+
+### Method under test: `getResourceTotal()`
+
+| | State of the System | Expected Output | Implemented? |
+|---|---|---|---|
+| Test Case 63 | New player | Returns 0 | :white_check_mark: |
+| Test Case 64 | Player has 1 ore | Returns 1 | :white_check_mark: |
+| Test Case 65 | Player has 2 brick and 3 wool | Returns 5 | :white_check_mark: |
+
+### Method under test: `removeRandomResource(Random random)`
+
+| | State of the System | Expected Output | Implemented? |
+|---|---|---|---|
+| Test Case 66 | Player has 1 grain; mock `nextInt(1)` returns 0 | Returns `GRAIN`; total is 0 | :white_check_mark: |
+| Test Case 67 | New player | `IllegalStateException`; total stays 0 | :white_check_mark: |

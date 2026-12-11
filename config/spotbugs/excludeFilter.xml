@@ -56,12 +56,22 @@
     <Field name="bank"/>
   </Match>
 
+  <!--
+      Domain: Robber acts on the game's shared Board and Bank and uses an
+      injected Random, so storing the caller's objects is intentional.
+  -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+    <Class name="domain.Robber"/>
+  </Match>
+
   <Match>
     <Bug pattern="EI_EXPOSE_REP"/>
     <Class name="domain.Game"/>
     <Or>
       <Method name="getBoard"/>
       <Method name="getBank"/>
+      <Method name="getPlayers"/>
     </Or>
   </Match>
   <Match>
