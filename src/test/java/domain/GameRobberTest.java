@@ -83,4 +83,17 @@ public class GameRobberTest {
         assertEquals(1, a.getResourceCount(ResourceType.WOOL));
         assertEquals(0, b.getResourceTotal());
     }
+
+    // TC163
+    @Test
+    public void discardToBank_oneLumberFromBank_returnsLumberToBank() {
+        Bank bank = game.getBank();
+        bank.giveResource(ResourceType.LUMBER, 1);
+        a.addResource(ResourceType.LUMBER, 1);
+
+        game.discardToBank(a, ResourceType.LUMBER);
+
+        assertEquals(0, a.getResourceCount(ResourceType.LUMBER));
+        assertEquals(19, bank.getResourceCount(ResourceType.LUMBER));
+    }
 }

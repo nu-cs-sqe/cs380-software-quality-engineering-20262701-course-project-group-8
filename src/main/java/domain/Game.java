@@ -456,6 +456,10 @@ public final class Game {
         return robber.steal(getCurrentPlayer(), victim);
     }
 
+    public void discardToBank(Player player, ResourceType type) {
+        robber.discard(player, type);
+    }
+
     private void validateTradingPlayer(Player player) {
         validatePlayingPhase();
         validateCurrentPlayer(player);
