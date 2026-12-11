@@ -1554,7 +1554,26 @@ public class GameLoopTest {
 
         assertTrue(block.lines().anyMatch(line ->
             line.startsWith(option + ". ")
-                && line.endsWith("[LUMBER Harbor 2:1]")));
+                && line.endsWith("[Lumber Harbor 2:1]")));
+    }
+
+    // TC133
+    @Test
+    public void runSetup_japaneseLumberHarbor_printsJapaneseResourceName() {
+        Game game = seededSetupGame();
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == HarborType.LUMBER)
+            .findFirst()
+            .orElseThrow();
+        Vertex vertex = harbor.getEdge().getEndpoints().get(0);
+        int option = game.legalSetupSettlements().indexOf(vertex) + 1;
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, japanese());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.lines().anyMatch(line ->
+            line.startsWith(option + ". ") && line.endsWith("[木材 港 2:1]")));
     }
 
     // TC87
