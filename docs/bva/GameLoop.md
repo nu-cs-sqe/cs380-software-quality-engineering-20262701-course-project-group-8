@@ -25,11 +25,11 @@ public final class GameLoop {
     private void chooseBankTrade(Game game, Messages messages)
     private void tryTrade(Messages messages, Player player, Runnable trade)
     private Player readOtherPlayer(Game game, Messages messages)
-    private ResourceType readResource(Messages messages)
+    private ResourceType readResource(Messages messages, String promptKey)
     private int readPositiveAmount(Messages messages)
     private void resolveRobber(Game game, Messages messages)
     private void discardExtraCards(Game game, Messages messages)
-    private void discardOneCard(Game game, Messages messages, Player player)
+    private void discardOneCard(Game game, Messages messages, Player player, int left)
     private void chooseRobberHex(Game game, Messages messages)
     private void stealFromNeighbor(Game game, Messages messages)
     private void chooseBuyDevelopmentCard(Game game, Messages messages)
@@ -59,8 +59,8 @@ Rules:
   - `1` (end turn): `advanceTurn()` and return `true`. Victory points do not end the game.
   - `2` (quit): print `game.goodbye`, return `false`.
   - `3` / `4` / `5`: build a road, settlement, or city from the legal list. An empty list or an unaffordable build prints `turn.cannot` and stays on the menu. If a road build makes `Game` finish, print `game.longestRoadWinner` with the winner's name and road length, and return `false`.
-  - `6`: trade with another player in this game. The current player gives some of one resource and receives some of another. `Game.trade` moves those cards. The bank is unchanged. A short hand prints `turn.cannot` and stays on the menu.
-  - `7`: trade 4 of one resource to the bank for 1 of another. `Game.tradeWithBank` moves those cards. A hand of fewer than 4, a bank with none of the requested resource, or a bank that already holds 19 of the offered resource prints `turn.cannot` and stays on the menu.
+  - `6`: trade with another player in this game. The current player gives some of one resource and receives some of another. `Game.trade` moves those cards. The bank is unchanged. A short hand prints `trade.failed` and stays on the menu.
+  - `7`: trade 4 of one resource to the bank for 1 of another. `Game.tradeWithBank` moves those cards. A hand of fewer than 4, a bank with none of the requested resource, or a bank that already holds 19 of the offered resource prints `trade.failed` and stays on the menu.
   - `8`: buy a development card through `chooseBuyDevelopmentCard()`.
   - Anything else -> print `turn.invalid`, show the menu again.
 - `run()` = `chooseLanguage` -> `readPlayers` -> shuffle that list with `random` -> `new Game` -> `startGame` -> `runSetup` -> `completeSetup` -> call `playTurn` until it returns `false`.
@@ -70,17 +70,17 @@ Rules:
 - `readListedChoice()` accepts an integer in [`1`, `optionCount`]. `0`, a number past the list, and a non-numeric line print `setup.invalid` and ask again. A non-numeric line parses as `-1`.
 - `handleBuild()` returns `true` for `3`, `4`, and `5` and dispatches to the matching `chooseBuild*` method. Any other choice returns `false`.
 - `handleTrade()` returns `true` for `6` and `7`. `6` calls `choosePlayerTrade()`. `7` calls `chooseBankTrade()`. Any other choice returns `false`. `playTurn()` prints `turn.invalid` only when `handleBuild()` and `handleTrade()` both return `false`. `turn.menu` lists both trades after the three builds.
-- `choosePlayerTrade()` lists the other players in list order, then asks for the resource to give, a positive amount, the resource to receive, and a positive amount. Resources are listed in `ResourceType` order: `1` `BRICK`, `2` `LUMBER`, `3` `ORE`, `4` `GRAIN`, `5` `WOOL`. It calls `game.trade(current, give, giveAmount, receiver, receive, receiveAmount)` through `tryTrade()`.
-- `chooseBankTrade()` asks for the offered resource and the requested resource, using that same list. The rate is fixed at 4 for 1, so it does not ask for an amount. It calls `game.tradeWithBank(current, offer, request)` through `tryTrade()`.
+- `choosePlayerTrade()` lists the other players in list order, then asks for the resource to give (`trade.give`), a positive amount, the resource to receive (`trade.receive`), and a positive amount. Resources are listed in `ResourceType` order: `1` `BRICK`, `2` `LUMBER`, `3` `ORE`, `4` `GRAIN`, `5` `WOOL`. It calls `game.trade(current, give, giveAmount, receiver, receive, receiveAmount)` through `tryTrade()`.
+- `chooseBankTrade()` asks for the offered resource with `trade.give` and the requested resource with `trade.receive`, using that same list. The rate is fixed at 4 for 1, so it does not ask for an amount. It calls `game.tradeWithBank(current, offer, request)` through `tryTrade()`.
 - `readOtherPlayer()` and `readResource()` use `readListedChoice()`. `readPositiveAmount()` accepts an integer of at least 1. `0`, a negative number, and a non-numeric line print `setup.invalid` and ask again.
-- `tryTrade()` runs the trade. On success it prints `turn.traded` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves both hands and the bank unchanged.
+- `tryTrade()` runs the trade. On success it prints `turn.traded` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `trade.failed` and leaves both hands and the bank unchanged.
 - `resolveRobber()` runs only after a roll of 7, and it runs before the turn menu. It discards, moves the robber, then steals. `GameLoop` only prints and reads input; every change to hands, the bank and the robber goes through the `Game` robber methods, which delegate to the `Robber` the game owns (see `Game.md` and `Robber.md`).
 - `discardExtraCards()` walks the players in list order. `GameRules.getDiscardCount` is 0 for a hand of `DISCARD_THRESHOLD` (7) or fewer, and that player is not prompted. A larger hand discards half its cards, rounded down, one card at a time through `discardOneCard()`.
-- `discardOneCard()` uses `readResource()`. A resource the player does not hold prints `setup.invalid` and does not count. An accepted card leaves the player and returns to the bank.
+- `discardOneCard()` prints `robber.discard` with the discarding player's name and the number of cards that player still has to discard, then reads a listed resource. A resource the player does not hold prints `setup.invalid` and does not count. An accepted card leaves the player and returns to the bank.
 - `chooseRobberHex()` lists every board hex except the hex that currently holds the robber. Each option is `TERRAIN number`, numbered from 1. `readListedChoice()` selects one, and `Game.moveRobber` moves the robber there. The previous hex no longer has it.
-- `stealFromNeighbor()` lists the other players who have a settlement or city on the new robber hex and at least one card, in player-list order. An empty list skips the prompt. Otherwise `readListedChoice()` selects one victim. The game's `Random` picks one of that player's cards the same way `ResourceHand.removeRandom` does: `nextInt(hand size)` indexes `ResourceType` order. The test random returns `n - 1`, so the stolen card is the last resource type the victim holds. That card moves to the current player.
+- `stealFromNeighbor()` lists the other players who have a settlement or city on the new robber hex and at least one card, in player-list order. An empty list skips the prompt. Otherwise `readListedChoice()` selects one victim. The game's `Random` picks one of that player's cards the same way `ResourceHand.removeRandom` does: `nextInt(hand size)` indexes `ResourceType` order. The test random returns `n - 1`, so the stolen card is the last resource type the victim holds. That card moves to the current player, and `robber.stole` prints the current player, the stolen resource, and the victim.
 - `chooseBuildRoad()`, `chooseBuildSettlement()`, and `chooseBuildCity()` use `legalRoads()`, `legalSettlements()`, and the current player's `getSettlementLocations()` (any own settlement can become a city). An empty list prints `turn.cannot` and does not read a spot. Otherwise they print the same prompts and options as setup, read a listed choice, and call `tryBuild()`.
-- `chooseBuyDevelopmentCard()` calls `game.buyDevelopmentCard()`. On success it prints `turn.boughtCard` without revealing the card type, then `turn.status`. `IllegalStateException` prints `turn.cannot`. `turn.menu` lists the purchase as option 8.
+- `chooseBuyDevelopmentCard()` calls `game.buyDevelopmentCard()`. On success it prints `turn.boughtCard` without revealing the card type, then `turn.status`. `IllegalStateException` prints `card.failed`. `turn.menu` lists the purchase as option 8.
 - `tryBuild()` runs the build. On success it prints `turn.built` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves the pieces unchanged.
 - `printVertices()` and `printEdges()` number each site from 1. `describeVertex()` joins each adjacent hex as `TERRAIN number`, separated by `, `. A vertex with no hexes is an empty description. `describeEdge()` joins the two endpoint descriptions with ` | `.
 - `printStatus()` prints `turn.status` with the player name, victory points, and the counts of brick, lumber, ore, grain, and wool.
@@ -195,7 +195,8 @@ Rules:
 | Input | give and receive resources | Enum | `BRICK` through `WOOL`, the first and last list entries |
 | Input | each amount | Interval [1, that player's hand] | 0, 1, exact hand size, hand size + 1 |
 | Input | each hand | Cases | both can pay, giver is one short, receiver has none of the requested card |
-| Output | both hands and the bank | Cases | the amounts swap and the bank is unchanged; `turn.cannot` and both hands stay unchanged |
+| Output | both hands and the bank | Cases | the amounts swap and the bank is unchanged; `trade.failed` and both hands stay unchanged |
+| Output | resource prompts | Cases | `trade.give` before the give amount, `trade.receive` before the receive amount |
 
 ### Method: `chooseBankTrade(Game game, Messages messages)`
 | | Description | Category | Boundary Values |
@@ -204,13 +205,14 @@ Rules:
 | Input | bank stock of the request | Interval [0, 19] | 0, 1 |
 | Input | bank stock of the offer | Interval; room for 4 more, up to 19 | 15, 19 |
 | Input | offered and requested resources | Enum | `LUMBER` offered, `GRAIN` requested |
-| Output | the hand and the bank | Cases | 4 given and 1 received; `turn.cannot` and both unchanged |
+| Output | the hand and the bank | Cases | 4 given and 1 received; `trade.failed` and both unchanged |
+| Output | resource prompts | Cases | `trade.give` before the rate, `trade.receive` after it |
 
 ### Method: `tryTrade(Messages messages, Player player, Runnable trade)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | trade result | Cases | returns normally, `IllegalArgumentException`, `IllegalStateException` |
-| Output | console text | Cases | `turn.traded` and `turn.status`; `turn.cannot` |
+| Output | console text | Cases | `turn.traded` and `turn.status`; `trade.failed` |
 
 ### Method: `readOtherPlayer(Game game, Messages messages)`
 | | Description | Category | Boundary Values |
@@ -219,7 +221,7 @@ Rules:
 | Input | line read | Interval [1, list size] | 0, 1, last index, last index + 1 |
 | Output | chosen player | Cases | the player at that index; `setup.invalid` once per rejected line |
 
-### Method: `readResource(Messages messages)`
+### Method: `readResource(Messages messages, String promptKey)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | line read | Interval [1, 5] | 0, 1, 5, 6, non-numeric |
@@ -244,11 +246,14 @@ Rules:
 | Input | `getDiscardCount` | Cases | 0, half the hand rounded down |
 | Output | hands and bank | Cases | a hand of 7 is unchanged and is not prompted; a hand of 8 loses 4 cards and the bank receives those cards |
 
-### Method: `discardOneCard(Game game, Messages messages, Player player)`
+### Method: `discardOneCard(Game game, Messages messages, Player player, int left)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | chosen resource | Cases | a resource the player holds, a resource the player does not hold |
+| Input | discarding player | Cases | the current player, another player |
+| Input | cards still to discard | Interval [1, half the hand] | 4 (first prompt of a hand of 8), 1 (last prompt) |
 | Output | one card, or another prompt | Cases | that card returns to the bank; `setup.invalid` and the hand stays unchanged |
+| Output | prompt | Cases | `robber.discard` with the player's name and the cards still to discard |
 
 ### Method: `chooseRobberHex(Game game, Messages messages)`
 | | Description | Category | Boundary Values |
@@ -263,12 +268,13 @@ Rules:
 | Input | eligible opponents | Collection | none, one, both other players |
 | Input | victim's hand | Cases | one resource type, the last type in `ResourceType` order when several are held |
 | Output | one stolen card, or no prompt | Cases | the current player gains that card and the victim loses it; an empty list skips the prompt |
+| Output | console text | Cases | `robber.stole` with the thief, the stolen resource, and the victim |
 
 ### Method: `chooseBuyDevelopmentCard(Game game, Messages messages)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | current player's hand | Cases | can pay 1 ore, 1 grain, 1 wool; cannot pay |
-| Output | console and state | Cases | `turn.boughtCard` and `turn.status`, the player owns 1 card; `turn.cannot`, the player owns no card |
+| Output | console and state | Cases | `turn.boughtCard` and `turn.status`, the player owns 1 card; `card.failed`, the player owns no card |
 
 ### Method: `printVertices(Game game, Messages messages, List<Vertex> sites)`
 | | Description | Category | Boundary Values |
@@ -411,7 +417,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 53 | `A` has no cards. Input is `6`, player `1`, wool `5`, amount `1`, brick `1`, amount `1`, then `7`, lumber `2`, grain `4`, then `1` | `turn.invalid` is never printed; `turn.cannot` is printed twice; the turn advances to `B` | :white_check_mark: |
+| Test Case 53 | `A` has no cards. Input is `6`, player `1`, wool `5`, amount `1`, brick `1`, amount `1`, then `7`, lumber `2`, grain `4`, then `1` | `turn.invalid` is never printed; `trade.failed` is printed twice and `turn.cannot` is not; the turn advances to `B` | :white_check_mark: |
 | Test Case 54 | Menu input is `9` | `turn.invalid` is printed; no trade prompt is shown | implemented in Test Case 15 |
 
 ### Method under test: `choosePlayerTrade(Game game, Messages messages)`
@@ -420,23 +426,26 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 | Test Case 55 | `A` has 2 wool and `B` has 1 brick. Input is `6`, player `1` (`B`), wool `5`, amount `2`, brick `1`, amount `1`, then `1` | `A` has 0 wool and 1 brick. `B` has 2 wool and 0 brick. The bank still holds 19 wool and 19 brick. `turn.traded` and `turn.status` are printed, and the turn advances only after the last `1` | :white_check_mark: |
 | Test Case 56 | `A` has 2 wool and `C` has 1 brick. Input is `6`, player `2` (`C`, the last other player), wool `5`, amount `2`, brick `1`, amount `1`, then `2` | `A` has 0 wool and 1 brick. `C` has 2 wool and 0 brick. The game quits on `2` | :white_check_mark: |
 | Test Case 57 | Four players `A`, `B`, `C`, `D`; `D` has 1 brick and `A` has 2 wool. Input chooses player `3` (`D`) | `D` receives the 2 wool and gives 1 brick | :white_check_mark: |
-| Test Case 58 | `A` has 1 wool and offers 2; `B` has 1 brick. Input is `6`, `1`, `5`, `2`, `1`, `1` | `turn.cannot` is printed. `A` still has 1 wool and `B` still has 1 brick | :white_check_mark: |
-| Test Case 59 | `A` has 2 wool and `B` has 0 brick. Input asks `B` for 1 brick | `turn.cannot` is printed. Both hands stay unchanged | :white_check_mark: |
+| Test Case 58 | `A` has 1 wool and offers 2; `B` has 1 brick. Input is `6`, `1`, `5`, `2`, `1`, `1` | `trade.failed` is printed. `A` still has 1 wool and `B` still has 1 brick | :white_check_mark: |
+| Test Case 59 | `A` has 2 wool and `B` has 0 brick. Input asks `B` for 1 brick | `trade.failed` is printed. Both hands stay unchanged | :white_check_mark: |
 | Test Case 60 | Input for the player list is `0`, then `abc`, then `1`, followed by the rest of Test Case 55 | `setup.invalid` is printed twice; the trade with `B` completes | :white_check_mark: |
+| Test Case 101 | Same hands and input as Test Case 55 | `trade.give` ("Choose a resource to give:") is printed once, before `trade.receive` ("Choose a resource to receive:"), which is printed once | :white_check_mark: |
 
 ### Method under test: `chooseBankTrade(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 61 | `A` has 4 lumber. The bank is given away 4 lumber first, so it holds 15 lumber and 19 grain. Input is `7`, lumber `2`, grain `4`, then `1` | `A` has 0 lumber and 1 grain. The bank has 19 lumber and 18 grain. `turn.traded` is printed | :white_check_mark: |
-| Test Case 62 | `A` has 3 lumber. The bank holds 15 lumber and has grain. Input is `7`, `2`, `4` | `turn.cannot` is printed. `A` still has 3 lumber and the bank is unchanged | :white_check_mark: |
-| Test Case 63 | `A` has 4 lumber. The bank has 0 grain and room for lumber. Input is `7`, `2`, `4` | `turn.cannot` is printed. `A` still has 4 lumber and the bank still has 0 grain | :white_check_mark: |
-| Test Case 64 | `A` has 4 lumber. The bank still holds 19 lumber and has grain. Input is `7`, `2`, `4` | `turn.cannot` is printed. `A` still has 4 lumber and the bank still holds 19 lumber | :white_check_mark: |
+| Test Case 62 | `A` has 3 lumber. The bank holds 15 lumber and has grain. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 3 lumber and the bank is unchanged | :white_check_mark: |
+| Test Case 63 | `A` has 4 lumber. The bank has 0 grain and room for lumber. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 4 lumber and the bank still has 0 grain | :white_check_mark: |
+| Test Case 64 | `A` has 4 lumber. The bank still holds 19 lumber and has grain. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 4 lumber and the bank still holds 19 lumber | :white_check_mark: |
+| Test Case 100 | `A` has 4 lumber and the bank has room for lumber. Input is `7`, lumber `2`, grain `4`, then `1` | `trade.give` ("Choose a resource to give:") is printed before the exchange rate and `trade.receive` ("Choose a resource to receive:") after it, once each | :white_check_mark: |
 
 ### Method under test: `tryTrade(Messages messages, Player player, Runnable trade)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 65 | The trade returns normally | `turn.traded` and then `turn.status` are printed | covered by Test Case 55 |
-| Test Case 66 | The trade throws `IllegalStateException` | `turn.cannot` is printed and `turn.traded` is not | covered by Test Case 58 |
+| Test Case 66 | The trade throws `IllegalStateException` | `trade.failed` is printed and `turn.traded` is not | covered by Test Case 58 |
+| Test Case 99 | `A` has 1 wool and offers 2 to `B`, who has 1 brick. Input is `6`, `1`, `5`, `2`, `1`, `1`, accept `1`, then `1` | `trade.failed` ("That trade is not possible.") is printed once. `turn.cannot` and `turn.traded` are not printed | :white_check_mark: |
 
 ### Method under test: `readOtherPlayer(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
@@ -444,7 +453,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 | Test Case 67 | Three players; input `1` | `B`, the first other player, is the receiver | covered by Test Case 55 |
 | Test Case 68 | Four players; input `3` | `D`, the last other player, is the receiver | covered by Test Case 57 |
 
-### Method under test: `readResource(Messages messages)`
+### Method under test: `readResource(Messages messages, String promptKey)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 69 | Input `5`, then later `1` | The offered resource is wool and the requested resource is brick | covered by Test Case 55 |
@@ -470,10 +479,13 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 | Test Case 75 | `A` has 8 lumber, so the bank holds 11. `B` and `C` have none. Input is lumber `2` four times, then hex `1`, then `1` | `A` has 4 lumber. The bank has 15 lumber. `B` and `C` are not prompted to discard | :white_check_mark: |
 | Test Case 76 | `A` has 7 cards | `A` is not prompted, and the hand and the bank stay unchanged | covered by Test Case 74 |
 
-### Method under test: `discardOneCard(Game game, Messages messages, Player player)`
+### Method under test: `discardOneCard(Game game, Messages messages, Player player, int left)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 77 | `A` has 8 lumber and no brick. The first discard line is brick `1`, then lumber `2` four times | `setup.invalid` is printed once. `A` has 4 lumber and the bank received those 4 | :white_check_mark: |
+| Test Case 96 | `A` has 8 lumber. `B` and `C` have none. Input is lumber `2` four times, then hex `1`, then `1` | `robber.discard` is printed four times, naming `A` with 4, 3, 2, then 1 cards left, in that order ("A, discard a card (4 left):" ... "A, discard a card (1 left):") | :white_check_mark: |
+| Test Case 97 | `A` has 7 lumber and `B` has 8 wool. `C` has none. Input is wool `5` four times, then hex `1`, then `1` | `robber.discard` names `B` ("B, discard a card (4 left):" first). No discard prompt names `A`. `B` has 4 wool and `A` still has 7 lumber | :white_check_mark: |
+| Test Case 98 | `A` has 8 lumber and no brick. The first discard line is brick `1`, then lumber `2` four times | The rejected card does not count: "A, discard a card (4 left):" is printed twice and "A, discard a card (3 left):" once | :white_check_mark: |
 
 ### Method under test: `chooseRobberHex(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
@@ -487,6 +499,7 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 | Test Case 80 | `B` has a settlement on the chosen hex and holds 1 brick and 1 wool. Input chooses `B`, and the game's `random.nextInt` returns `n - 1` | `A` gains 1 wool. `B` has 1 brick and 0 wool | :white_check_mark: |
 | Test Case 81 | `B` has a settlement on the chosen hex and holds no cards | No steal prompt is shown. `B` still has no cards | :white_check_mark: |
 | Test Case 82 | `B` and `C` both have a settlement on the chosen hex and each holds 1 wool. Input chooses player `2` (`C`) | `C` has 0 wool. `A` has 1 wool. `B` still has 1 wool | :white_check_mark: |
+| Test Case 102 | Same state and input as Test Case 80 | `robber.stole` is printed as "A stole 1 WOOL from B." | :white_check_mark: |
 
 ### Method under test: `chooseBuyDevelopmentCard(Game game, Messages messages)`
 The game is built with `keepOrderRandom()`, so the top development card is `MONOPOLY`. Cards a player holds were taken from the bank first.
@@ -494,7 +507,7 @@ The game is built with `keepOrderRandom()`, so the top development card is `MONO
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 83 | `A` has 1 ore, 1 grain, and 1 wool. Input is `8`, then `1` | `turn.boughtCard` and `turn.status` are printed without revealing the purchased card type. `A` owns 1 development card and has 0 ore, grain, and wool. The turn advances to `B` | :white_check_mark: |
-| Test Case 84 | `A` has no cards. Input is `8`, then `1` | `turn.cannot` is printed. `A` owns no development cards. The turn advances to `B` | :white_check_mark: |
+| Test Case 84 | `A` has no cards. Input is `8`, then `1` | `card.failed` ("You cannot buy a development card.") is printed and `turn.cannot` is not. `A` owns no development cards. The turn advances to `B` | :white_check_mark: |
 
 ### Method under test: `printVertices(Game game, Messages messages, List<Vertex> sites)`
 |              | State of the System | Expected output | Implemented? |

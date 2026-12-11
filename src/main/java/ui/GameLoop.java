@@ -33,6 +33,8 @@ public final class GameLoop {
     private static final String CANNOT_BUILD = "turn.cannot";
     private static final String SETTLEMENT_PROMPT = "setup.settlement";
     private static final String INVALID_CHOICE = "setup.invalid";
+    private static final String GIVE_PROMPT = "trade.give";
+    private static final String RECEIVE_PROMPT = "trade.receive";
 
     private final Scanner in;
     private final PrintStream out;
@@ -236,10 +238,10 @@ public final class GameLoop {
         Player giver = game.getCurrentPlayer();
         Player receiver = readOtherPlayer(game, messages);
 
-        ResourceType give = readResource(messages);
+        ResourceType give = readResource(messages, GIVE_PROMPT);
         int giveAmount = readPositiveAmount(messages);
 
-        ResourceType receive = readResource(messages);
+        ResourceType receive = readResource(messages, RECEIVE_PROMPT);
         int receiveAmount = readPositiveAmount(messages);
 
         out.println(messages.format("trade.offer",
@@ -269,13 +271,13 @@ public final class GameLoop {
     private void chooseBankTrade(Game game, Messages messages) {
         Player player = game.getCurrentPlayer();
 
-        ResourceType offer = readResource(messages);
+        ResourceType offer = readResource(messages, GIVE_PROMPT);
 
         int rate = game.getBankTradeRate(player, offer);
 
         out.println(messages.format("trade.rate", rate));
 
-        ResourceType request = readResource(messages);
+        ResourceType request = readResource(messages, RECEIVE_PROMPT);
 
         tryTrade(messages, player,
             () -> game.tradeWithBank(player, offer, request));
@@ -286,7 +288,7 @@ public final class GameLoop {
         try {
             game.buyDevelopmentCard();
         } catch (IllegalStateException e) {
-            out.println(messages.get(CANNOT_BUILD));
+            out.println(messages.get("card.failed"));
             return;
         }
         out.println(messages.get("turn.boughtCard"));
@@ -297,7 +299,7 @@ public final class GameLoop {
         try {
             trade.run();
         } catch (IllegalArgumentException | IllegalStateException e) {
-            out.println(messages.get(CANNOT_BUILD));
+            out.println(messages.get("trade.failed"));
             return;
         }
         out.println(messages.get("turn.traded"));
@@ -319,13 +321,8 @@ public final class GameLoop {
         return others.get(readListedChoice(messages, others.size()) - 1);
     }
 
-    private ResourceType readResource(Messages messages) {
-        out.println(messages.get("trade.resource"));
-        return readListedResource(messages);
-    }
-
-    private ResourceType readDiscard(Messages messages) {
-        out.println(messages.get("robber.discard"));
+    private ResourceType readResource(Messages messages, String promptKey) {
+        out.println(messages.get(promptKey));
         return readListedResource(messages);
     }
 
@@ -365,21 +362,24 @@ public final class GameLoop {
             printOption(messages, i + 1, victims.get(i).getName());
         }
         Player victim = victims.get(readListedChoice(messages, victims.size()) - 1);
-        game.stealFrom(victim);
+        ResourceType stolen = game.stealFrom(victim);
+        out.println(messages.format("robber.stole",
+            current.getName(), stolen, victim.getName()));
     }
 
     private void discardExtraCards(Game game, Messages messages) {
         for (Player player : game.getPlayers()) {
             int discards = rules.getDiscardCount(player.getResourceTotal());
-            for (int i = 0; i < discards; i++) {
-                discardOneCard(game, messages, player);
+            for (int left = discards; left > 0; left--) {
+                discardOneCard(game, messages, player, left);
             }
         }
     }
 
-    private void discardOneCard(Game game, Messages messages, Player player) {
+    private void discardOneCard(Game game, Messages messages, Player player, int left) {
         while (true) {
-            ResourceType type = readDiscard(messages);
+            out.println(messages.format("robber.discard", player.getName(), left));
+            ResourceType type = readListedResource(messages);
             if (player.getResourceCount(type) > 0) {
                 game.discardToBank(player, type);
                 return;
