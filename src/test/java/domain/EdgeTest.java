@@ -113,4 +113,15 @@ public class EdgeTest {
 
         assertTrue(edge.touches(higher));
     }
+
+    // TC11
+    @Test
+    public void touches_vertexNotOnEdge_returnsFalse() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+        Vertex elsewhere = vertex(0, 0, 0, 1, -1, 1);
+        Edge edge = new Edge(lower, higher);
+
+        assertFalse(edge.touches(elsewhere));
+    }
 }
