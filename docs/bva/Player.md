@@ -24,6 +24,7 @@ public class Player {
     public List<DevelopmentCard> getDevelopmentCards();
     public int getResourceTotal();
     public ResourceType removeRandomResource(Random random);
+    public boolean hasBuildingAt(Vertex vertex);
 }
 ```
 
@@ -44,6 +45,7 @@ public class Player {
 - `getDevelopmentCards()` returns a copy of the player's development cards in the order they were added, or an empty list if the player has none.
 - `getResourceTotal()` returns the number of resource cards of all types in the player's hand.
 - `removeRandomResource(Random random)` delegates to `ResourceHand.removeRandom`: removes one random card and returns its type. An empty hand throws `IllegalStateException`. The detailed index boundaries are tested in `ResourceHand.md`.
+- `hasBuildingAt(Vertex vertex)` returns true when the player owns a settlement or a city at `vertex`. `Game`, `Robber`, and `HarborTradeRates` each repeated this check on the two location lists; they now ask `Player` (Clean Code ch. 17, G5 Duplication).
 
 ## Current Project Assumptions
 
@@ -383,3 +385,13 @@ This document describes the final public API. Temporary method names used during
 |---|---|---|---|
 | Test Case 66 | Player has 1 grain; mock `nextInt(1)` returns 0 | Returns `GRAIN`; total is 0 | :white_check_mark: |
 | Test Case 67 | New player | `IllegalStateException`; total stays 0 | :white_check_mark: |
+
+### Method under test: `hasBuildingAt(Vertex vertex)`
+
+TC 68 is used by the dead code refactor (PR #108), so this section starts at TC 69.
+
+| | State of the System | Expected Output | Implemented? |
+|---|---|---|---|
+| Test Case 69 | Player owns a settlement at a different vertex | `false` |:x:|
+| Test Case 70 | Player owns a settlement at `vertex` | `true` |:x:|
+| Test Case 71 | Player owns a city at `vertex` | `true` |:x:|
