@@ -204,6 +204,25 @@ public class ResourceProductionTest {
         assertEquals(18, bank.getResourceCount(ResourceType.ORE));
     }
 
+    // TC12
+    @Test
+    public void grantStartingResources_desertAndTwoProductiveHexes_skipsDesert() {
+        Vertex site = vertex(0);
+        expect(board.getHexesAt(site)).andReturn(List.of(
+            hex(TerrainType.DESERTS, 0),
+            hex(TerrainType.FIELDS, ROLL),
+            hex(TerrainType.PASTURES, ROLL)));
+        replay(board);
+
+        production.grantStartingResources(alice, site);
+
+        assertEquals(1, alice.getResourceCount(ResourceType.GRAIN));
+        assertEquals(1, alice.getResourceCount(ResourceType.WOOL));
+        assertEquals(2, alice.getResourceTotal());
+        assertEquals(18, bank.getResourceCount(ResourceType.GRAIN));
+        assertEquals(18, bank.getResourceCount(ResourceType.WOOL));
+    }
+
     // TC3
     @Test
     public void distribute_settlementOnUnrolledHex_paysNothing() {
