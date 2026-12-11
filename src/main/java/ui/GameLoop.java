@@ -238,10 +238,10 @@ public final class GameLoop {
         Player giver = game.getCurrentPlayer();
         Player receiver = readOtherPlayer(game, messages);
 
-        ResourceType give = readResource(messages, "trade.resource");
+        ResourceType give = readResource(messages, GIVE_PROMPT);
         int giveAmount = readPositiveAmount(messages);
 
-        ResourceType receive = readResource(messages, "trade.resource");
+        ResourceType receive = readResource(messages, RECEIVE_PROMPT);
         int receiveAmount = readPositiveAmount(messages);
 
         out.println(messages.format("trade.offer",

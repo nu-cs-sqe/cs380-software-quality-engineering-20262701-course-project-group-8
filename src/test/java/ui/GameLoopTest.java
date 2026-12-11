@@ -781,6 +781,28 @@ public class GameLoopTest {
         assertEquals(b, game.getCurrentPlayer());
     }
 
+    // TC101
+    @Test
+    public void playTurn_playerTrade_asksGiveThenReceiveResource() {
+        Player a = new Player("A", PlayerColor.RED);
+        Player b = new Player("B", PlayerColor.BLUE);
+        a.addResource(ResourceType.WOOL, 2);
+        b.addResource(ResourceType.BRICK, 1);
+        Game game = playingGame(a, b, new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("6\n1\n5\n2\n1\n1\n1\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int give = output.indexOf("Choose a resource to give:");
+        int receive = output.indexOf("Choose a resource to receive:");
+        assertTrue(give >= 0);
+        assertTrue(receive > give);
+        assertEquals(1, countOccurrences(output, "Choose a resource to give:"));
+        assertEquals(1, countOccurrences(output, "Choose a resource to receive:"));
+        assertFalse(output.contains("Choose a resource:"));
+    }
+
     // TC61
     @Test
     public void playTurn_fourLumberForOneGrain_updatesHandAndBank() {
