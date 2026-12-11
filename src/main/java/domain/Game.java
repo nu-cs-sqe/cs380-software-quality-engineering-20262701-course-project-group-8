@@ -49,14 +49,6 @@ public final class Game {
         }
     }
 
-    public void startGame() {
-        if (phase == GamePhase.NOT_STARTED) {
-            this.phase = GamePhase.SETUP;
-        } else {
-            throw new IllegalStateException("Error: Game has already started");
-        }
-    }
-
     public GamePhase getPhase() {
         return this.phase;
     }
@@ -73,50 +65,16 @@ public final class Game {
         return players;
     }
 
-    public Player getCurrentPlayer() {
-        if (phase == GamePhase.NOT_STARTED || phase == GamePhase.SETUP) {
-            throw new IllegalStateException(
-                "Error: No current player before setup is complete");
-        }
-        return this.players.get(this.currentPlayerIndex);
-    }
-
     public int getTurnNumber() {
         return turnNumber;
     }
 
-    public void advanceTurn() {
-        if (phase == GamePhase.PLAYING) {
-            currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
-            turnNumber++;
+    public void startGame() {
+        if (phase == GamePhase.NOT_STARTED) {
+            this.phase = GamePhase.SETUP;
         } else {
-            throw new IllegalStateException("Error: Cannot advance turn in current phase");
+            throw new IllegalStateException("Error: Game has already started");
         }
-    }
-
-    public void endGame(Player winner) {
-        validateWinner(winner);
-
-        if (phase == GamePhase.PLAYING) {
-            this.phase = GamePhase.FINISHED;
-            this.currentPlayerIndex = players.indexOf(winner);
-        } else {
-            throw new IllegalStateException("Error: Cannot end game in current phase");
-        }
-    }
-
-    private void validateWinner(Player winner) {
-        if (!players.contains(winner)) {
-            throw new IllegalArgumentException("Error: Winner must be a player in this game");
-        }
-    }
-
-    public Player getWinner() {
-        if (phase != GamePhase.FINISHED) {
-            throw new IllegalStateException(
-                "Error: No winner before the game ends");
-        }
-        return this.players.get(this.currentPlayerIndex);
     }
 
     public Player getSetupPlayer() {
@@ -143,23 +101,6 @@ public final class Game {
         return sites;
     }
 
-    public void trade(Player giver, ResourceType give,
-        int giveAmount, Player receiver,
-        ResourceType receive, int receiveAmount) {
-
-        validateTradingPlayer(giver);
-        tradeActions.trade(
-            giver, give, giveAmount,
-            receiver, receive, receiveAmount);
-    }
-
-    public void tradeWithBank(Player player,
-            ResourceType offer, ResourceType request) {
-
-        validateTradingPlayer(player);
-        tradeActions.tradeWithBank(player, offer, request, bank, board.getHarbors());
-    }
-
     public List<Edge> legalSetupRoads() {
         if (!canPlaceSetupPieces() || !setup.isAwaitingRoad()) {
             return List.of();
@@ -176,6 +117,10 @@ public final class Game {
         return sites;
     }
 
+    private boolean canPlaceSetupPieces() {
+        return phase == GamePhase.SETUP && !isSetupFinished();
+    }
+
     public void placeSettlement(Vertex vertex) {
         validateSettlementTurn();
         validateSetupSettlementSite(vertex);
@@ -188,15 +133,6 @@ public final class Game {
         grantStartingResources(player, vertex);
 
         setup.settlementPlaced(vertex);
-    }
-
-    public void placeRoad(Edge edge) {
-        validateRoadTurn();
-        validateSetupRoadSite(edge);
-
-        getSetupPlayer().addRoad(edge);
-
-        setup.roadPlaced();
     }
 
     private void validateSettlementTurn() {
@@ -228,6 +164,21 @@ public final class Game {
         }
     }
 
+    private void grantStartingResources(Player player, Vertex vertex) {
+        if (setup.isSecondRound()) {
+            production.grantStartingResources(player, vertex);
+        }
+    }
+
+    public void placeRoad(Edge edge) {
+        validateRoadTurn();
+        validateSetupRoadSite(edge);
+
+        getSetupPlayer().addRoad(edge);
+
+        setup.roadPlaced();
+    }
+
     private void validateRoadTurn() {
         if (!setup.isAwaitingRoad()) {
             throw new IllegalStateException(
@@ -252,32 +203,30 @@ public final class Game {
         }
     }
 
-    private void grantStartingResources(Player player, Vertex vertex) {
-        if (setup.isSecondRound()) {
-            production.grantStartingResources(player, vertex);
+    public void completeSetup() {
+        if (!isSetupFinished()) {
+            throw new IllegalStateException(
+                "Error: Cannot complete setup before all placements are finished");
         }
+
+        this.phase = GamePhase.PLAYING;
     }
 
-    private boolean tooClose(Vertex vertex) {
-        if (occupied(vertex)) {
-            return true;
+    public Player getCurrentPlayer() {
+        if (phase == GamePhase.NOT_STARTED || phase == GamePhase.SETUP) {
+            throw new IllegalStateException(
+                "Error: No current player before setup is complete");
         }
-        for (Vertex neighbor : board.getAdjacentVertices(vertex)) {
-            if (occupied(neighbor)) {
-                return true;
-            }
-        }
-        return false;
+        return this.players.get(this.currentPlayerIndex);
     }
 
-    private boolean occupied(Vertex vertex) {
-        for (Player player : players) {
-            if (player.hasBuildingAt(vertex)) {
-                return true;
-            }
+    public void advanceTurn() {
+        if (phase == GamePhase.PLAYING) {
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+            turnNumber++;
+        } else {
+            throw new IllegalStateException("Error: Cannot advance turn in current phase");
         }
-
-        return false;
     }
 
     public void distributeResources(int roll) {
@@ -314,6 +263,27 @@ public final class Game {
         return anchors;
     }
 
+    private boolean blockedByOpponentBuilding(
+            Player player, Vertex vertex) {
+
+        for (Player opponent : players) {
+            if (opponent != player && opponent.hasBuildingAt(vertex)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean touchesAny(Edge edge, List<Vertex> vertices) {
+        for (Vertex vertex : vertices) {
+            if (edge.touches(vertex)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public List<Vertex> legalSettlements() {
         List<Vertex> sites = new ArrayList<>();
         List<Vertex> boardVertices = board.getVertices();
@@ -331,18 +301,31 @@ public final class Game {
         return sites;
     }
 
-    private boolean roadTaken(Edge edge) {
-        for (Player player : players) {
-            if (player.getRoadLocations().contains(edge)) {
+    private boolean tooClose(Vertex vertex) {
+        if (occupied(vertex)) {
+            return true;
+        }
+        for (Vertex neighbor : board.getAdjacentVertices(vertex)) {
+            if (occupied(neighbor)) {
                 return true;
             }
         }
         return false;
     }
 
-    private static boolean touchesAny(Edge edge, List<Vertex> vertices) {
-        for (Vertex vertex : vertices) {
-            if (edge.touches(vertex)) {
+    private boolean occupied(Vertex vertex) {
+        for (Player player : players) {
+            if (player.hasBuildingAt(vertex)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean roadTaken(Edge edge) {
+        for (Player player : players) {
+            if (player.getRoadLocations().contains(edge)) {
                 return true;
             }
         }
@@ -395,18 +378,6 @@ public final class Game {
         player.addVictoryPoints(GameRules.BUILDING_VICTORY_POINTS);
     }
 
-    private boolean blockedByOpponentBuilding(
-            Player player, Vertex vertex) {
-
-        for (Player opponent : players) {
-            if (opponent != player && opponent.hasBuildingAt(vertex)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     public void buildCity(Vertex vertex) {
         validatePlayingPhase();
 
@@ -429,13 +400,6 @@ public final class Game {
         if (owned >= limit) {
             throw new IllegalStateException(
                 "Error: Player has reached maximum " + piece + " count");
-        }
-    }
-
-    private void validatePlayingPhase() {
-        if (phase != GamePhase.PLAYING) {
-            throw new IllegalStateException(
-                "Error: Game is not in the playing phase");
         }
     }
 
@@ -485,17 +449,26 @@ public final class Game {
         bank.receiveResource(type, amount);
     }
 
-    public void completeSetup() {
-        if (!isSetupFinished()) {
-            throw new IllegalStateException(
-                "Error: Cannot complete setup before all placements are finished");
-        }
+    public void trade(Player giver, ResourceType give,
+        int giveAmount, Player receiver,
+        ResourceType receive, int receiveAmount) {
 
-        this.phase = GamePhase.PLAYING;
+        validateTradingPlayer(giver);
+        tradeActions.trade(
+            giver, give, giveAmount,
+            receiver, receive, receiveAmount);
     }
 
-    private boolean canPlaceSetupPieces() {
-        return phase == GamePhase.SETUP && !isSetupFinished();
+    public void tradeWithBank(Player player,
+            ResourceType offer, ResourceType request) {
+
+        validateTradingPlayer(player);
+        tradeActions.tradeWithBank(player, offer, request, bank, board.getHarbors());
+    }
+
+    private void validateTradingPlayer(Player player) {
+        validatePlayingPhase();
+        validateCurrentPlayer(player);
     }
 
     private void validateCurrentPlayer(Player player) {
@@ -505,8 +478,35 @@ public final class Game {
         }
     }
 
-    private void validateTradingPlayer(Player player) {
-        validatePlayingPhase();
-        validateCurrentPlayer(player);
+    private void validatePlayingPhase() {
+        if (phase != GamePhase.PLAYING) {
+            throw new IllegalStateException(
+                "Error: Game is not in the playing phase");
+        }
+    }
+
+    public void endGame(Player winner) {
+        validateWinner(winner);
+
+        if (phase == GamePhase.PLAYING) {
+            this.phase = GamePhase.FINISHED;
+            this.currentPlayerIndex = players.indexOf(winner);
+        } else {
+            throw new IllegalStateException("Error: Cannot end game in current phase");
+        }
+    }
+
+    private void validateWinner(Player winner) {
+        if (!players.contains(winner)) {
+            throw new IllegalArgumentException("Error: Winner must be a player in this game");
+        }
+    }
+
+    public Player getWinner() {
+        if (phase != GamePhase.FINISHED) {
+            throw new IllegalStateException(
+                "Error: No winner before the game ends");
+        }
+        return this.players.get(this.currentPlayerIndex);
     }
 }
