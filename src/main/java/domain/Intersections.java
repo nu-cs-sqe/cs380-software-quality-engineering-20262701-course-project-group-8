@@ -17,8 +17,6 @@ public class Intersections {
                             "Error: Roads must be placed on edges";
     private static final String EDGE_CANNOT_BE_NULL_MESSAGE = 
                             "Error: Edge cannot be a null value";
-    private static final String VERTEX_CANNOT_BE_NULL_MESSAGE =
-                            "Error: Vertex cannot be a null value";
 
     public Intersections() {
         this.roads = new HashSet<>();
@@ -32,8 +30,6 @@ public class Intersections {
     }
 
     public Building getBuilding(Vertex vertex) {
-        Objects.requireNonNull(vertex, VERTEX_CANNOT_BE_NULL_MESSAGE);
-
         return vertexToBuilding.get(vertex);
     }
 

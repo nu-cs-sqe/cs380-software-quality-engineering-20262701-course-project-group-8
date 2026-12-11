@@ -49,22 +49,6 @@ public class IntersectionsTest {
         );
     }
 
-    // TC 4
-    @Test
-    public void getBuilding_vertexIsNull_throwsNullPointerException() {
-        Vertex vertex = null;
-
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> intersections.getBuilding(vertex)
-        );
-
-        assertEquals(
-            "Error: Vertex cannot be a null value",
-            exception.getMessage()
-        );
-    }
-
     // TC 5
     @Test
     public void getBuilding_vertexContainsCity_returnsCity() {
