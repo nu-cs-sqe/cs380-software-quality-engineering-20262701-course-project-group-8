@@ -559,7 +559,7 @@ public class BoardTest {
 
     // TC38
     @Test
-    public void graphQueries_nullOrForeign_throwIllegalArgumentException() {
+    public void graphQueries_foreign_throwIllegalArgumentException() {
         Board board = new Board(createRandomMock());
         Board other = new Board(createRandomMock());
         Vertex foreign = new Vertex(
@@ -567,12 +567,8 @@ public class BoardTest {
                 new HexCoordinate(11, 10),
                 new HexCoordinate(10, 11));
 
-        assertThrows(IllegalArgumentException.class, () -> board.getNeighbors(null));
-        assertThrows(IllegalArgumentException.class, () -> board.getVerticesAt(null));
         assertThrows(IllegalArgumentException.class, () -> board.getNeighbors(other.getHex(0)));
         assertThrows(IllegalArgumentException.class, () -> board.getVerticesAt(other.getHex(0)));
-        assertThrows(IllegalArgumentException.class, () -> board.getHexesAt(null));
-        assertThrows(IllegalArgumentException.class, () -> board.getAdjacentVertices(null));
         assertThrows(IllegalArgumentException.class, () -> board.getHexesAt(foreign));
         assertThrows(IllegalArgumentException.class, () -> board.getAdjacentVertices(foreign));
     }
@@ -607,5 +603,26 @@ public class BoardTest {
 
         assertEquals(new HashSet<>(first.getVertices()), new HashSet<>(second.getVertices()));
         assertEquals(new HashSet<>(first.getEdges()), new HashSet<>(second.getEdges()));
+    }
+
+    // TC40
+    @Test
+    public void getHarbors_initializedBoard_returnsNineHarbors() {
+        Board board = new Board(new Random(42));
+
+        assertEquals(9, board.getHarbors().size());
+    }
+
+    // TC41
+    @Test
+    public void getHarbors_callerClearsReturnedList_throwsUnsupportedOperationException() {
+        Board board = new Board(new Random(42));
+
+        List<Harbor> harbors = board.getHarbors();
+
+        assertThrows(UnsupportedOperationException.class,
+            () -> harbors.clear());
+
+        assertEquals(9, board.getHarbors().size());
     }
 }

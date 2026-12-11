@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -507,6 +508,68 @@ public class DevelopmentCardActionsTest {
         assertTrue(target.hasRobber());
         assertFalse(desert.hasRobber());
         assertTrue(card.isPlayed());
+    }
+
+    // TC31
+    @Test
+    public void countVictoryPoints_nullCards_throwsNullPointerException() {
+        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
+        assertThrows(NullPointerException.class, () -> actions.countVictoryPoints(null));
+    }
+
+    // TC32
+    @Test
+    public void countVictoryPoints_emptyCards_returnsZero() {
+        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
+        assertEquals(0, actions.countVictoryPoints(List.of()));
+    }
+
+    // TC33
+    @Test
+    public void countVictoryPoints_oneVictoryPointCard_returnsOne() {
+        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
+        List<DevelopmentCard> cards = List.of(
+            new DevelopmentCard(DevelopmentCardType.VICTORY_POINT, 3));
+
+        assertEquals(1, actions.countVictoryPoints(cards));
+    }
+
+    // TC34
+    @Test
+    public void countVictoryPoints_noVictoryPointCards_returnsZero() {
+        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
+        List<DevelopmentCard> cards = List.of(
+            new DevelopmentCard(DevelopmentCardType.KNIGHT, 3),
+            new DevelopmentCard(DevelopmentCardType.MONOPOLY, 3));
+
+        assertEquals(0, actions.countVictoryPoints(cards));
+    }
+
+    // TC35
+    @Test
+    public void countVictoryPoints_mixedCards_countsOnlyVictoryPoints() {
+        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
+        DevelopmentCard playedKnight = new DevelopmentCard(DevelopmentCardType.KNIGHT, 3);
+        playedKnight.play(4);
+        List<DevelopmentCard> cards = List.of(
+            new DevelopmentCard(DevelopmentCardType.VICTORY_POINT, 3),
+            playedKnight,
+            new DevelopmentCard(DevelopmentCardType.VICTORY_POINT, 3),
+            new DevelopmentCard(DevelopmentCardType.YEAR_OF_PLENTY, 3));
+
+        assertEquals(2, actions.countVictoryPoints(cards));
+    }
+
+    // TC36
+    @Test
+    public void countVictoryPoints_allFiveVictoryPointCards_returnsFive() {
+        DevelopmentCardActions actions = new DevelopmentCardActions(new GameRules(), new Bank());
+        List<DevelopmentCard> cards = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            cards.add(new DevelopmentCard(DevelopmentCardType.VICTORY_POINT, 3));
+        }
+
+        assertEquals(5, actions.countVictoryPoints(cards));
     }
 
     private static void moveFromBank(Bank bank, ResourceHand hand, ResourceType type, int amount) {
