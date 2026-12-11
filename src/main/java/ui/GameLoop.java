@@ -33,6 +33,8 @@ public final class GameLoop {
     private static final String CANNOT_BUILD = "turn.cannot";
     private static final String SETTLEMENT_PROMPT = "setup.settlement";
     private static final String INVALID_CHOICE = "setup.invalid";
+    private static final String GIVE_PROMPT = "trade.give";
+    private static final String RECEIVE_PROMPT = "trade.receive";
 
     private final Scanner in;
     private final PrintStream out;
@@ -236,10 +238,10 @@ public final class GameLoop {
         Player giver = game.getCurrentPlayer();
         Player receiver = readOtherPlayer(game, messages);
 
-        ResourceType give = readResource(messages);
+        ResourceType give = readResource(messages, "trade.resource");
         int giveAmount = readPositiveAmount(messages);
 
-        ResourceType receive = readResource(messages);
+        ResourceType receive = readResource(messages, "trade.resource");
         int receiveAmount = readPositiveAmount(messages);
 
         out.println(messages.format("trade.offer",
@@ -269,13 +271,13 @@ public final class GameLoop {
     private void chooseBankTrade(Game game, Messages messages) {
         Player player = game.getCurrentPlayer();
 
-        ResourceType offer = readResource(messages);
+        ResourceType offer = readResource(messages, GIVE_PROMPT);
 
         int rate = game.getBankTradeRate(player, offer);
 
         out.println(messages.format("trade.rate", rate));
 
-        ResourceType request = readResource(messages);
+        ResourceType request = readResource(messages, RECEIVE_PROMPT);
 
         tryTrade(messages, player,
             () -> game.tradeWithBank(player, offer, request));
@@ -319,8 +321,8 @@ public final class GameLoop {
         return others.get(readListedChoice(messages, others.size()) - 1);
     }
 
-    private ResourceType readResource(Messages messages) {
-        out.println(messages.get("trade.resource"));
+    private ResourceType readResource(Messages messages, String promptKey) {
+        out.println(messages.get(promptKey));
         return readListedResource(messages);
     }
 

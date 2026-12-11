@@ -803,6 +803,28 @@ public class GameLoopTest {
         assertEquals(b, game.getCurrentPlayer());
     }
 
+    // TC100
+    @Test
+    public void playTurn_bankTrade_asksGiveBeforeRateAndReceiveAfter() {
+        Player a = new Player("A", PlayerColor.RED);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        giveFromBank(game, a, ResourceType.LUMBER, 4);
+        GameLoop loop = loopWithInput("7\n2\n4\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int give = output.indexOf("Choose a resource to give:");
+        int rate = output.indexOf("Exchange rate: 4:1");
+        int receive = output.indexOf("Choose a resource to receive:");
+        assertTrue(give >= 0);
+        assertTrue(rate > give);
+        assertTrue(receive > rate);
+        assertEquals(1, countOccurrences(output, "Choose a resource to give:"));
+        assertEquals(1, countOccurrences(output, "Choose a resource to receive:"));
+    }
+
     // TC62
     @Test
     public void playTurn_threeLumberForGrain_printsCannotAndLeavesBankUnchanged() {

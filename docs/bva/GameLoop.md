@@ -25,7 +25,7 @@ public final class GameLoop {
     private void chooseBankTrade(Game game, Messages messages)
     private void tryTrade(Messages messages, Player player, Runnable trade)
     private Player readOtherPlayer(Game game, Messages messages)
-    private ResourceType readResource(Messages messages)
+    private ResourceType readResource(Messages messages, String promptKey)
     private int readPositiveAmount(Messages messages)
     private void resolveRobber(Game game, Messages messages)
     private void discardExtraCards(Game game, Messages messages)
@@ -221,7 +221,7 @@ Rules:
 | Input | line read | Interval [1, list size] | 0, 1, last index, last index + 1 |
 | Output | chosen player | Cases | the player at that index; `setup.invalid` once per rejected line |
 
-### Method: `readResource(Messages messages)`
+### Method: `readResource(Messages messages, String promptKey)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
 | Input | line read | Interval [1, 5] | 0, 1, 5, 6, non-numeric |
@@ -438,7 +438,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 | Test Case 62 | `A` has 3 lumber. The bank holds 15 lumber and has grain. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 3 lumber and the bank is unchanged | :white_check_mark: |
 | Test Case 63 | `A` has 4 lumber. The bank has 0 grain and room for lumber. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 4 lumber and the bank still has 0 grain | :white_check_mark: |
 | Test Case 64 | `A` has 4 lumber. The bank still holds 19 lumber and has grain. Input is `7`, `2`, `4` | `trade.failed` is printed. `A` still has 4 lumber and the bank still holds 19 lumber | :white_check_mark: |
-| Test Case 100 | `A` has 4 lumber and the bank has room for lumber. Input is `7`, lumber `2`, grain `4`, then `1` | `trade.give` ("Choose a resource to give:") is printed before the exchange rate and `trade.receive` ("Choose a resource to receive:") after it, once each | :x: |
+| Test Case 100 | `A` has 4 lumber and the bank has room for lumber. Input is `7`, lumber `2`, grain `4`, then `1` | `trade.give` ("Choose a resource to give:") is printed before the exchange rate and `trade.receive` ("Choose a resource to receive:") after it, once each | :white_check_mark: |
 
 ### Method under test: `tryTrade(Messages messages, Player player, Runnable trade)`
 |              | State of the System | Expected output | Implemented? |
@@ -453,7 +453,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 | Test Case 67 | Three players; input `1` | `B`, the first other player, is the receiver | covered by Test Case 55 |
 | Test Case 68 | Four players; input `3` | `D`, the last other player, is the receiver | covered by Test Case 57 |
 
-### Method under test: `readResource(Messages messages)`
+### Method under test: `readResource(Messages messages, String promptKey)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 69 | Input `5`, then later `1` | The offered resource is wool and the requested resource is brick | covered by Test Case 55 |
