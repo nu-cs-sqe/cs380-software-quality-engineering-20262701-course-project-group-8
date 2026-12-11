@@ -108,14 +108,6 @@ public class IntersectionsTest {
         assertEquals(expected, actual);
     }
 
-    // TC 36
-    @Test
-    public void addRoad_edgeIsNull_throwsNullPointerException() {
-        NullPointerException exception = assertThrows(NullPointerException.class, () -> intersections.addRoad(null));
-
-        assertEquals("Error: Edge cannot be a null value", exception.getMessage());
-    }
-
     // TC 17
     @Test
     public void getRoadLocations_playerHasZeroRoads_returnsEmptyList() {

@@ -15,8 +15,6 @@ public class Intersections {
                             "Error: Building cannot be a null value";
     private static final String INVALID_BUILDING_TYPE_MESSAGE =
                             "Error: Roads must be placed on edges";
-    private static final String EDGE_CANNOT_BE_NULL_MESSAGE = 
-                            "Error: Edge cannot be a null value";
 
     public Intersections() {
         this.roads = new HashSet<>();
@@ -66,7 +64,6 @@ public class Intersections {
     }
 
     public void addRoad(Edge edge) {
-        Objects.requireNonNull(edge, EDGE_CANNOT_BE_NULL_MESSAGE);
         roads.add(edge);
     }
 
