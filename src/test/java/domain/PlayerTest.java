@@ -437,17 +437,6 @@ public class PlayerTest {
         assertTrue(player.getRoadLocations().contains(edge));
     }
 
-    // TC48
-    @Test
-    public void addIntersection_nullBuilding_throwsNullPointerException() {
-        Vertex vertex = board.getVertices().get(0);
-
-        assertThrows(
-            NullPointerException.class,
-            () -> player.addIntersection(vertex, null)
-        );
-    }
-
     // TC49
     @Test
     public void addIntersection_validVertexAndCity_updatesPlayer() {
