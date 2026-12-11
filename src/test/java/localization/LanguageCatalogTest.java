@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Locale;
 
@@ -116,5 +119,20 @@ public class LanguageCatalogTest {
 
         assertThrows(IndexOutOfBoundsException.class,
             () -> catalog.getLocale(2));
+    }
+
+    @Test
+    public void readProperties_unreadableStream_throwsUncheckedIOException() {
+        InputStream broken = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("unreadable");
+            }
+        };
+
+        UncheckedIOException exception = assertThrows(UncheckedIOException.class,
+            () -> LanguageCatalog.readProperties(broken, "broken.properties"));
+
+        assertEquals("Failed to read broken.properties", exception.getMessage());
     }
 }
