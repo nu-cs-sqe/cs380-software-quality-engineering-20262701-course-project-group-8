@@ -30,8 +30,7 @@ public class Player {
 
 - `Player(String name, PlayerColor color)` constructs a player with the supplied name and color.
 - `getName()` and `getColor()` return the stored name and color.
-- `addResource(ResourceType resource, int amount)` adds resources. Rejects nonpositive amounts with `IllegalArgumentException`.
-- `removeResource(ResourceType resource, int amount)` removes resources. Rejects nonpositive amounts with `IllegalArgumentException`, and insufficient resources with `IllegalStateException`.
+- `addResource(ResourceType resource, int amount)` and `removeResource(ResourceType resource, int amount)` pass the call to `ResourceHand`. An amount below 1 throws `IllegalArgumentException` with `Error: Amount must be at least 1`. Removing more than the hand holds throws `IllegalStateException` with `Error: Not enough ` plus the resource type.
 - `getResourceCount(ResourceType resource)` returns the number of resources of the specified type.
 - `addVictoryPoints(int points)` increases the player's victory points. Rejects nonpositive amounts with `IllegalArgumentException`.
 - `getVictoryPoints()` returns the current victory point total.
@@ -237,8 +236,8 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
 | Test Case 8 | Removed: callers never pass `null` | — | — |
-| Test Case 9 | `resource = WOOL`, `amount = -1` | `IllegalArgumentException` | :white_check_mark: |
-| Test Case 10 | `resource = WOOL`, `amount = 0` | `IllegalArgumentException` | :white_check_mark: |
+| Test Case 9 | `resource = WOOL`, `amount = -1` | `IllegalArgumentException` with message "Error: Amount must be at least 1" | :white_check_mark: |
+| Test Case 10 | `resource = WOOL`, `amount = 0` | `IllegalArgumentException` with message "Error: Amount must be at least 1" | :white_check_mark: |
 | Test Case 11 | Player has 0 wool; add 1 wool | Wool quantity becomes 1 | :white_check_mark: |
 | Test Case 12 | Player has 1 wool; add 1 wool | Wool quantity becomes 2 | :white_check_mark: |
 
@@ -247,8 +246,8 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
 | Test Case 13 | Removed: callers never pass `null` | — | — |
-| Test Case 14 | Player has 2 wool; remove -1 wool | `IllegalArgumentException` | :white_check_mark: |
-| Test Case 15 | Player has 2 wool; remove 0 wool | `IllegalArgumentException` | :white_check_mark: |
+| Test Case 14 | Player has 2 wool; remove -1 wool | `IllegalArgumentException` with message "Error: Amount must be at least 1" | :white_check_mark: |
+| Test Case 15 | Player has 2 wool; remove 0 wool | `IllegalArgumentException` with message "Error: Amount must be at least 1" | :white_check_mark: |
 | Test Case 16 | Player has 2 wool; remove 1 wool | Wool quantity becomes 1 | :white_check_mark: |
 | Test Case 17 | Player has 2 wool; remove 2 wool | Wool quantity becomes 0 | :white_check_mark: |
 | Test Case 18 | Player has 2 wool; remove 3 wool | `IllegalStateException` | :white_check_mark: |
