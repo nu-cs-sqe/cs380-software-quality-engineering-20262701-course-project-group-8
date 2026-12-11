@@ -11,7 +11,8 @@ public class TradeActions {
         ResourceType receive, int receiveAmount)
 
     public void tradeWithBank(Player player,
-        ResourceType offer, ResourceType request, Bank bank)
+        ResourceType offer, ResourceType request, Bank bank,
+        List<Harbor> harbors)
 }
 ​```
 
@@ -66,16 +67,17 @@ public class TradeActions {
 | Test Case 10 | Both players have exactly the required resources | Resources are exchanged successfully | :white_check_mark: |
 | Test Case 11 | Giver has one more resource than offered amount | Trade succeeds; giver retains one offered resource | :white_check_mark: |
 | Test Case 12 | Receiver has one more resource than requested amount | Trade succeeds; receiver retains one requested resource | :white_check_mark: |
+| Test Case 25 | Giver belongs to the game; receiver does not belong to the game | IllegalArgumentException with message "Error: Receiver must be a player in this game"; both hands remain unchanged | :x: |
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 13 | Player does not belong to the game; otherwise valid trade | IllegalArgumentException; hand and bank remain unchanged | :white_check_mark: |
-| Test Case 14 | Player has 3 LUMBER; bank has 15 LUMBER and 1 GRAIN | IllegalStateException; hand and bank remain unchanged | :white_check_mark: |
-| Test Case 15 | Player has 4 LUMBER and 0 GRAIN; bank has 15 LUMBER and 1 GRAIN | Player has 0 LUMBER and 1 GRAIN; bank has 19 LUMBER and 0 GRAIN | :white_check_mark: |
-| Test Case 16 | Player has 5 LUMBER and 0 GRAIN; bank has 14 LUMBER and 2 GRAIN | Player has 1 LUMBER and 1 GRAIN; bank has 18 LUMBER and 1 GRAIN | :white_check_mark: |
-| Test Case 17 | Player has 4 LUMBER; bank has 15 LUMBER and 0 GRAIN | IllegalStateException; hand and bank remain unchanged | :white_check_mark: |
-| Test Case 18 | Player has 4 LUMBER; bank has 16 LUMBER and 1 GRAIN | IllegalStateException; hand and bank remain unchanged | :white_check_mark: |
-| Test Case 19 | Player offers LUMBER and requests LUMBER; player has 4 LUMBER and bank has 15 LUMBER | IllegalArgumentException; hand and bank remain unchanged | :white_check_mark: |
+| Test Case 13 | Player does not belong to the game; otherwise valid trade | IllegalArgumentException; hand and bank remain unchanged | :arrows_counterclockwise: |
+| Test Case 14 | Player has 3 LUMBER; bank has 15 LUMBER and 1 GRAIN | IllegalStateException; hand and bank remain unchanged | :arrows_counterclockwise: |
+| Test Case 15 | Player has 4 LUMBER and 0 GRAIN; bank has 15 LUMBER and 1 GRAIN | Player has 0 LUMBER and 1 GRAIN; bank has 19 LUMBER and 0 GRAIN | :arrows_counterclockwise: |
+| Test Case 16 | Player has 5 LUMBER and 0 GRAIN; bank has 14 LUMBER and 2 GRAIN | Player has 1 LUMBER and 1 GRAIN; bank has 18 LUMBER and 1 GRAIN | :arrows_counterclockwise: |
+| Test Case 17 | Player has 4 LUMBER; bank has 15 LUMBER and 0 GRAIN | IllegalStateException; hand and bank remain unchanged | :arrows_counterclockwise: |
+| Test Case 18 | Player has 4 LUMBER; bank has 16 LUMBER and 1 GRAIN | IllegalStateException; hand and bank remain unchanged | :arrows_counterclockwise: |
+| Test Case 19 | Player offers LUMBER and requests LUMBER; player has 4 LUMBER and bank has 15 LUMBER | IllegalArgumentException; hand and bank remain unchanged | :arrows_counterclockwise: |
 | Test Case 20 | Player owns a general harbor and has 3 offered resources | Exchanges 3 resources for 1 requested resource | :white_check_mark: |
 | Test Case 21 | Player owns a general harbor and has 2 offered resources | IllegalStateException; balances remain unchanged | :white_check_mark: |
 | Test Case 22 | Player owns a matching resource-specific harbor and has 2 offered resources | Exchanges 2 resources for 1 requested resource | :white_check_mark: |
