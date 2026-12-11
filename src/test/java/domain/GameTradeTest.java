@@ -293,4 +293,23 @@ public class GameTradeTest {
 
         assertEquals(4, game.getBankTradeRate(alice, ResourceType.LUMBER));
     }
+
+    private static void settleOnHarbor(Game game, Player player, HarborType type) {
+        Harbor harbor = game.getBoard().getHarbors().stream()
+            .filter(h -> h.getType() == type)
+            .findFirst()
+            .orElseThrow();
+        player.addIntersection(
+            harbor.getEdge().getEndpoints().get(0), Building.SETTLEMENT);
+    }
+
+    // TC157
+    @Test
+    public void getBankTradeRate_generalHarbor_returnsThree() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Game game = playingTradeGame(alice);
+        settleOnHarbor(game, alice, HarborType.GENERAL);
+
+        assertEquals(3, game.getBankTradeRate(alice, ResourceType.LUMBER));
+    }
 }
