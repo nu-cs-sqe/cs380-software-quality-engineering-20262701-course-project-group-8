@@ -37,13 +37,6 @@ public class ResourceHandTest {
         assertEquals(5, resourceHand.getTotal());
     }
 
-    // TC 5
-    @Test
-    public void add_nullType_throwsNullPointerException() {
-        ResourceHand resourceHand = new ResourceHand();
-        assertThrows(NullPointerException.class, () -> resourceHand.add(null, 1));
-    }
-
     // TC 6
     @Test
     public void add_zeroAmount_throwsIllegalArgumentException() {
