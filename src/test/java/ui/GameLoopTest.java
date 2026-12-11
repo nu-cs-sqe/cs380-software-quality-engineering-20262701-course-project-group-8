@@ -1207,6 +1207,34 @@ public class GameLoopTest {
         assertTrue(keepPlaying);
     }
 
+    // TC110
+    @Test
+    public void playTurn_cancelRoadBuild_keepsRoadsAndHandAndReturnsToMenu() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        int brick = a.getResourceCount(ResourceType.BRICK);
+        int lumber = a.getResourceCount(ResourceType.LUMBER);
+        int lastOption = game.legalRoads().size();
+        GameLoop loop = loopWithInput("3\n0\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int lastRoad = output.indexOf("\n" + lastOption + ". ", output.indexOf("A, choose a road:"));
+        assertTrue(lastRoad > 0);
+        assertTrue(output.indexOf("0. Cancel") > lastRoad);
+        assertEquals(2, a.getRoadCount());
+        assertEquals(brick, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(lumber, a.getResourceCount(ResourceType.LUMBER));
+        assertFalse(output.contains("Built."));
+        assertFalse(output.contains("That build is not allowed."));
+        assertEquals(2, countOccurrences(output, "1. End turn"));
+        assertTrue(keepPlaying);
+        assertEquals("B", game.getCurrentPlayer().getName());
+    }
+
     // TC32
     @Test
     public void playTurn_buildSettlementWithNoLegalSpots_printsCannotThenQuits() {
@@ -1261,6 +1289,30 @@ public class GameLoopTest {
         assertEquals(2, a.getSettlementCount());
     }
 
+    // TC111
+    @Test
+    public void playTurn_cancelSettlementBuild_keepsSettlementsAndHand() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        extendRoadsToSettlementSpot(game, a);
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        giveFromBank(game, a, ResourceType.WOOL, 1);
+        giveFromBank(game, a, ResourceType.GRAIN, 1);
+        int handSize = a.getResourceTotal();
+        GameLoop loop = loopWithInput("4\n0\n2\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.indexOf("0. Cancel") > output.indexOf("A, choose a corner for your settlement:"));
+        assertEquals(2, a.getSettlementCount());
+        assertEquals(handSize, a.getResourceTotal());
+        assertFalse(output.contains("Built."));
+        assertTrue(output.contains("Goodbye!"));
+        assertFalse(keepPlaying);
+    }
+
     // TC35
     @Test
     public void playTurn_buildCityWithNoSettlements_printsCannotThenQuits() {
@@ -1289,7 +1341,8 @@ public class GameLoopTest {
         loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertTrue(output.contains("A, choose a corner for your settlement:"));
+        assertTrue(output.contains("A, choose a settlement to upgrade to a city:"));
+        assertFalse(output.contains("choose a corner for your settlement:"));
         assertTrue(output.contains("Built."));
         assertEquals(1, a.getCityCount());
         assertEquals(1, a.getSettlementCount());
@@ -1310,6 +1363,61 @@ public class GameLoopTest {
         assertFalse(output.contains("Built."));
         assertEquals(0, a.getCityCount());
         assertEquals(2, a.getSettlementCount());
+    }
+
+    // TC112
+    @Test
+    public void playTurn_cancelCityBuild_keepsSettlementsAndHand() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        giveFromBank(game, a, ResourceType.ORE, 3);
+        giveFromBank(game, a, ResourceType.GRAIN, 2);
+        int handSize = a.getResourceTotal();
+        GameLoop loop = loopWithInput("5\n0\n2\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.indexOf("0. Cancel") > output.indexOf("A, choose a settlement to upgrade to a city:"));
+        assertEquals(0, a.getCityCount());
+        assertEquals(2, a.getSettlementCount());
+        assertEquals(handSize, a.getResourceTotal());
+        assertFalse(output.contains("Built."));
+    }
+
+    // TC113
+    @Test
+    public void playTurn_invalidCancellableChoicesThenCancel_printsInvalidThreeTimesAndKeepsRoads() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        int pastList = game.legalRoads().size() + 1;
+        GameLoop loop = loopWithInput("3\n-1\n" + pastList + "\nabc\n0\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(3, countOccurrences(output, "Enter a number from the list."));
+        assertEquals(2, a.getRoadCount());
+        assertFalse(output.contains("Built."));
+        assertTrue(keepPlaying);
+    }
+
+    // TC114
+    @Test
+    public void playTurn_buildCityLastListedSettlement_upgradesOnlyThatSettlement() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        giveFromBank(game, a, ResourceType.ORE, 3);
+        giveFromBank(game, a, ResourceType.GRAIN, 2);
+        List<Vertex> settlements = a.getSettlementLocations();
+        GameLoop loop = loopWithInput("5\n2\n2\n");
+
+        loop.playTurn(game, english());
+
+        assertEquals(List.of(settlements.get(1)), a.getCityLocations());
+        assertEquals(List.of(settlements.get(0)), a.getSettlementLocations());
     }
 
     // TC52
