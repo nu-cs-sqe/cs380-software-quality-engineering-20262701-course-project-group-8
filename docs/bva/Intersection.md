@@ -17,13 +17,14 @@ public class Intersections {
 ```
 
 - `Intersections()` constructs an empty collection of buildings and roads.
-- `addBuilding(Vertex vertex, Building building)` rejects `null` vertices and buildings with `NullPointerException`. Rejects `Building.ROAD` with `IllegalArgumentException`. Associates a settlement or city with the specified vertex. If a building already exists at the vertex, the existing building is replaced.
-- `getBuilding(Vertex vertex)` rejects `null` vertices with `NullPointerException`. Returns the building at the specified vertex, or `null` if no building exists.
-- `addRoad(Edge edge)` rejects `null` edges with `NullPointerException`. Adds a road at the specified edge. Adding a duplicate edge does not increase the road count.
-- `getBuildingCount(Building building)` rejects `null` buildings with `NullPointerException`. Rejects `Building.ROAD` with `IllegalArgumentException`. Returns the number of buildings of the specified type.
-- `getBuildingLocations(Building building)` rejects `null` buildings with `NullPointerException`. Rejects `Building.ROAD` with `IllegalArgumentException`. Returns a defensive copy of the list of vertices occupied by buildings of the specified type, or an empty list if none exist.
+- `addBuilding(Vertex vertex, Building building)` rejects `Building.ROAD` with `IllegalArgumentException`. Associates a settlement or city with the specified vertex. If a building already exists at the vertex, the existing building is replaced.
+- `getBuilding(Vertex vertex)` returns the building at the specified vertex, or `null` if no building exists.
+- `addRoad(Edge edge)` adds a road at the specified edge. Adding a duplicate edge does not increase the road count.
+- `getBuildingCount(Building building)` rejects `Building.ROAD` with `IllegalArgumentException`. Returns the number of buildings of the specified type.
+- `getBuildingLocations(Building building)` rejects `Building.ROAD` with `IllegalArgumentException`. Returns a defensive copy of the list of vertices occupied by buildings of the specified type, or an empty list if none exist.
 - `getRoadCount()` returns the number of unique edges occupied by roads.
 - `getRoadLocations()` returns a defensive copy of the list of edges occupied by roads, or an empty list if none exist.
+- Callers never pass `null` to these methods, so they have no null checks (Clean Code ch. 7).
 
 ### Current Project Assumptions
 
@@ -55,51 +56,43 @@ public class Intersections {
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `vertex` | Pointer | `null`, non-null |
-| Input | `building` | Pointer | `null`, non-null |
 | Input | `building` | Enumeration | `CITY`, `SETTLEMENT`, `ROAD` |
 | Input | Existing vertex occupancy | Cases | Unoccupied, occupied by the same building type, occupied by a different building type |
 | Output | Entry in the vertex-building mapping | Cases | Building added, existing building replaced, duplicate does not increase count |
-| Output | Exception | Cases | `NullPointerException`, `IllegalArgumentException` |
+| Output | Exception | Cases | `IllegalArgumentException` |
 
 ### Method: `getBuilding(Vertex vertex)`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `vertex` | Pointer | `null`, non-null |
 | Input | Vertex occupancy | Cases | Unoccupied, occupied by `CITY`, occupied by `SETTLEMENT` |
 | Output | Building at the specified vertex | Cases | `null`, `CITY`, `SETTLEMENT` |
-| Output | Exception | Cases | `NullPointerException` |
 
 ### Method: `addRoad(Edge edge)`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `edge` | Pointer | `null`, non-null |
 | Input | Edge occupancy | Cases | Unoccupied, already occupied |
 | Output | Entry in the road collection | Cases | Road added, duplicate ignored |
-| Output | Exception | Cases | `NullPointerException` |
 
 ### Method: `getBuildingCount(Building building)`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `building` | Pointer | `null`, non-null |
 | Input | `building` | Enumeration | `CITY`, `SETTLEMENT`, `ROAD` |
 | Input | Number of cities | Interval (legal game states) [0, 4] | 0, 1, 3, 4 |
 | Input | Number of settlements | Interval (legal game states) [0, 5] | 0, 1, 4, 5 |
 | Output | Number of buildings of the specified type | Integer | 0, 1, multiple |
-| Output | Exception | Cases | `NullPointerException`, `IllegalArgumentException` |
+| Output | Exception | Cases | `IllegalArgumentException` |
 
 ### Method: `getBuildingLocations(Building building)`
 
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `building` | Pointer | `null`, non-null |
 | Input | `building` | Enumeration | `CITY`, `SETTLEMENT`, `ROAD` |
 | Input | Number of matching buildings | Integer | 0, 1, multiple |
 | Output | Locations of buildings of the specified type | Cases | Empty `List<Vertex>`, singleton list, multiple vertices |
-| Output | Exception | Cases | `NullPointerException`, `IllegalArgumentException` |
+| Output | Exception | Cases | `IllegalArgumentException` |
 | Output | Internal representation | Cases | Modifying the returned list does not modify stored buildings |
 
 ### Method: `getRoadCount()`
@@ -141,9 +134,9 @@ the `Location` class; those IDs now refer only to the road test cases below.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 1 | `vertex` is `null`, `building` is `CITY` | `NullPointerException` is thrown | :white_check_mark: |
+| Test Case 1 | Removed: callers never pass `null` | — | — |
 | Test Case 2 | `vertex` is a valid `Vertex` object, `building` is `CITY` | City is added at the specified vertex without exception | :white_check_mark: |
-| Test Case 3 | `vertex` is a valid `Vertex` object, `building` is `null` | `NullPointerException` is thrown | :white_check_mark: |
+| Test Case 3 | Removed: callers never pass `null` | — | — |
 | Test Case 19 | `vertex` is a valid `Vertex` object, `building` is `SETTLEMENT` | Settlement is added at the specified vertex | :white_check_mark: |
 | Test Case 20 | `vertex` is a valid `Vertex` object, `building` is `ROAD` | `IllegalArgumentException` is thrown | :white_check_mark: |
 | Test Case 21 | Vertex contains a `SETTLEMENT`; a `CITY` is added at the same vertex | Settlement is replaced; settlement count is 0 and city count is 1 | :white_check_mark: |
@@ -153,7 +146,7 @@ the `Location` class; those IDs now refer only to the road test cases below.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 4 | `vertex` is `null` | `NullPointerException` is thrown | :white_check_mark: |
+| Test Case 4 | Removed: callers never pass `null` | — | — |
 | Test Case 5 | Vertex contains a `CITY` | `Building.CITY` is returned | :white_check_mark: |
 | Test Case 23 | Vertex is valid and unoccupied | `null` is returned | :white_check_mark: |
 | Test Case 41 | Vertex contains a `SETTLEMENT` | `Building.SETTLEMENT` is returned | :white_check_mark: |
@@ -162,7 +155,7 @@ the `Location` class; those IDs now refer only to the road test cases below.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 36 | `edge` is `null` | `NullPointerException` is thrown | :white_check_mark: |
+| Test Case 36 | Removed: callers never pass `null` | — | — |
 | Test Case 37 | `edge` is a valid, unoccupied `Edge` object | Road is added at the specified edge | :white_check_mark: |
 | Test Case 38 | Edge already contains a road; the same edge is added again | Road count remains 1 | :white_check_mark: |
 
@@ -170,7 +163,7 @@ the `Location` class; those IDs now refer only to the road test cases below.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 13 | `building` is `null` | `NullPointerException` is thrown | :white_check_mark: |
+| Test Case 13 | Removed: callers never pass `null` | — | — |
 | Test Case 24 | `building` is `ROAD` | `IllegalArgumentException` is thrown | :white_check_mark: |
 | Test Case 25 | `building` is `CITY`, player has 0 cities | 0 is returned | :white_check_mark: |
 | Test Case 26 | `building` is `CITY`, player has 1 city | 1 is returned | :white_check_mark: |
@@ -186,7 +179,7 @@ the `Location` class; those IDs now refer only to the road test cases below.
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 16 | `building` is `null` | `NullPointerException` is thrown | :white_check_mark: |
+| Test Case 16 | Removed: callers never pass `null` | — | — |
 | Test Case 29 | `building` is `ROAD` | `IllegalArgumentException` is thrown | :white_check_mark: |
 | Test Case 30 | `building` is `CITY`, player has 0 cities | An empty `List<Vertex>` is returned | :white_check_mark: |
 | Test Case 31 | `building` is `CITY`, player has 1 city | A list containing the city vertex is returned | :white_check_mark: |
