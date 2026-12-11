@@ -542,7 +542,7 @@ The game is built with `keepOrderRandom()`, so the top development card is `MONO
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 46 | The edge has two endpoints | The option text contains both endpoint descriptions separated by ` \| ` | implemented in Test Case 42 |
-| Test Case 128 | Same board as Test Case 40; `A` places the first listed settlement | The first road option line is `1. Forest 3, Hills 4 \| Forest 3, Hills 4, Hills 5 @(-2,0)(-1,-1)`, ending with the two cells beside the road | :x: |
+| Test Case 128 | Same board as Test Case 40; `A` places the first listed settlement | The first road option line is `1. Forest 3, Hills 4 \| Forest 3, Hills 4, Hills 5 @(-2,0)(-1,-1)`, ending with the two cells beside the road | :white_check_mark: |
 
 ### Method under test: `printStatus(Messages messages, Player player)`
 |              | State of the System | Expected output | Implemented? |

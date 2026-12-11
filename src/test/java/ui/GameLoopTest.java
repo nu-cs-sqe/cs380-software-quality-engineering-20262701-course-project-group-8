@@ -530,6 +530,20 @@ public class GameLoopTest {
         assertTrue(roads.contains("1. Forest 3, Hills 4 | Forest 3, Hills 4, Hills 5"));
     }
 
+    // TC128
+    @Test
+    public void runSetup_seededBoard_firstRoadOptionEndsWithCellsBesideRoad() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String roads = output.substring(output.indexOf("A, choose a road:"));
+        assertTrue(roads.lines().anyMatch(line -> line.equals(
+            "1. Forest 3, Hills 4 | Forest 3, Hills 4, Hills 5 @(-2,0)(-1,-1)")));
+    }
+
     // TC43
     @Test
     public void runSetup_firstRoadOfThree_numbersOptionsOneThroughThree() {

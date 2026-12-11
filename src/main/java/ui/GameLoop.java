@@ -113,8 +113,10 @@ public final class GameLoop {
 
     private static String describeEdge(Game game, Messages messages, Edge edge) {
         List<Vertex> ends = edge.getEndpoints();
+        List<HexCoordinate> sides = new ArrayList<>(ends.get(0).getCells());
+        sides.retainAll(ends.get(1).getCells());
         return describeHexesAt(game, messages, ends.get(0)) + " | "
-            + describeHexesAt(game, messages, ends.get(1));
+            + describeHexesAt(game, messages, ends.get(1)) + location(sides);
     }
 
     private static String describeVertex(Game game, Messages messages, Vertex vertex) {
