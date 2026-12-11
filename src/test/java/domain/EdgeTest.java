@@ -93,4 +93,66 @@ public class EdgeTest {
 
         assertThrows(UnsupportedOperationException.class, () -> edge.getEndpoints().clear());
     }
+
+    // TC9
+    @Test
+    public void touches_lowerEndpoint_returnsTrue() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+        Edge edge = new Edge(lower, higher);
+
+        assertTrue(edge.touches(lower));
+    }
+
+    // TC10
+    @Test
+    public void touches_higherEndpoint_returnsTrue() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+        Edge edge = new Edge(lower, higher);
+
+        assertTrue(edge.touches(higher));
+    }
+
+    // TC11
+    @Test
+    public void touches_vertexNotOnEdge_returnsFalse() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+        Vertex elsewhere = vertex(0, 0, 0, 1, -1, 1);
+        Edge edge = new Edge(lower, higher);
+
+        assertFalse(edge.touches(elsewhere));
+    }
+
+    // TC12
+    @Test
+    public void otherEnd_lowerEndpoint_returnsHigherEndpoint() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+        Edge edge = new Edge(lower, higher);
+
+        assertEquals(higher, edge.otherEnd(lower));
+    }
+
+    // TC13
+    @Test
+    public void otherEnd_higherEndpoint_returnsLowerEndpoint() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+        Edge edge = new Edge(lower, higher);
+
+        assertEquals(lower, edge.otherEnd(higher));
+    }
+
+    // TC14
+    @Test
+    public void otherEnd_vertexNotOnEdge_throwsIllegalArgumentException() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+        Vertex elsewhere = vertex(0, 0, 0, 1, -1, 1);
+        Edge edge = new Edge(lower, higher);
+
+        assertThrows(IllegalArgumentException.class, () -> edge.otherEnd(elsewhere));
+    }
 }
