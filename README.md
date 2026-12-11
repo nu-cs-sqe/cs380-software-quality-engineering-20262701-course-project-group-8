@@ -17,6 +17,15 @@
 - PITest 1.15.0
 - JaCoCo
 
+## How to Run
+From the project root, run:
+
+```
+./gradlew run
+```
+
+On Windows, use `gradlew.bat run`. Add `-q --console=plain` to hide Gradle's progress output while you play.
+
 ## Exceptions
 ### Code Coverage
 No exceptions. JaCoCo reports 100% cyclomatic coverage for the domain and localization classes. `Main` is excluded as the program entry point. View classes and enum classes are excluded by the coverage requirement. 
