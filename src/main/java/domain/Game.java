@@ -18,6 +18,7 @@ public final class Game {
     private static final int MAX_ROADS = 15;
     private static final int MAX_SETTLEMENTS = 5;
     private static final int MAX_CITIES = 4;
+    private static final int BUILDING_VICTORY_POINTS = 1;
 
     private final List<Player> players;
     private final Board board;
@@ -33,7 +34,7 @@ public final class Game {
     private final ResourceProduction production;
 
     public Game(List<Player> players) {
-        this(players, new Random()); 
+        this(players, new Random());
     }
 
     public Game(List<Player> players, Random random) {
@@ -168,7 +169,7 @@ public final class Game {
 
     public void tradeWithBank(Player player,
             ResourceType offer, ResourceType request) {
-        
+
         validateTradingPlayer(player);
         tradeActions.tradeWithBank(player, offer, request, bank, board.getHarbors());
     }
@@ -218,7 +219,7 @@ public final class Game {
         Player player = getSetupPlayer();
 
         player.addIntersection(vertex, Building.SETTLEMENT);
-        player.addVictoryPoints(1);
+        player.addVictoryPoints(BUILDING_VICTORY_POINTS);
 
         grantStartingResources(player, vertex);
 
@@ -316,33 +317,6 @@ public final class Game {
         }
     }
 
-    private void validatePurchase(Player player, PurchaseType type) {
-        for (Map.Entry<ResourceType, Integer> cost
-                : GameRules.costOf(type).entrySet()) {
-
-            if (player.getResourceCount(cost.getKey()) < cost.getValue()) {
-                throw new IllegalStateException(
-                    "Error: Player cannot afford " + type);
-            }
-
-            if (bank.getResourceCount(cost.getKey()) + cost.getValue()
-                    > Bank.RESOURCE_SUPPLY) {
-                throw new IllegalStateException(
-                    "Error: Bank cannot receive payment");
-            }
-        }
-    }
-
-    private void payForPurchase(Player player, PurchaseType type) {
-        validatePurchase(player, type);
-
-        for (Map.Entry<ResourceType, Integer> cost
-                : GameRules.costOf(type).entrySet()) {
-
-            pay(player, cost.getKey(), cost.getValue());
-        }
-    }
-        
     public List<Edge> legalRoads() {
         List<Vertex> anchors = roadAnchors(getCurrentPlayer());
         List<Edge> sites = new ArrayList<>();
@@ -464,7 +438,6 @@ public final class Game {
         return ends.get(0).equals(end) ? ends.get(1) : ends.get(0);
     }
 
-
     public void buildSettlement(Vertex vertex) {
         validatePlayingPhase();
 
@@ -483,9 +456,8 @@ public final class Game {
         payForPurchase(player, PurchaseType.SETTLEMENT);
 
         player.addIntersection(vertex, Building.SETTLEMENT);
-        player.addVictoryPoints(1);
+        player.addVictoryPoints(BUILDING_VICTORY_POINTS);
     }
-
 
     private boolean blockedByOpponentBuilding(
             Player player, Vertex vertex) {
@@ -517,7 +489,7 @@ public final class Game {
         payForPurchase(player, PurchaseType.CITY);
 
         player.addIntersection(vertex, Building.CITY);
-        player.addVictoryPoints(1);
+        player.addVictoryPoints(BUILDING_VICTORY_POINTS);
     }
 
     private void validatePlayingPhase() {
@@ -539,6 +511,33 @@ public final class Game {
         DevelopmentCard card = bank.drawDevelopmentCard(turnNumber);
         player.addDevelopmentCard(card);
         return card;
+    }
+
+    private void payForPurchase(Player player, PurchaseType type) {
+        validatePurchase(player, type);
+
+        for (Map.Entry<ResourceType, Integer> cost
+                : GameRules.costOf(type).entrySet()) {
+
+            pay(player, cost.getKey(), cost.getValue());
+        }
+    }
+
+    private void validatePurchase(Player player, PurchaseType type) {
+        for (Map.Entry<ResourceType, Integer> cost
+                : GameRules.costOf(type).entrySet()) {
+
+            if (player.getResourceCount(cost.getKey()) < cost.getValue()) {
+                throw new IllegalStateException(
+                    "Error: Player cannot afford " + type);
+            }
+
+            if (bank.getResourceCount(cost.getKey()) + cost.getValue()
+                    > Bank.RESOURCE_SUPPLY) {
+                throw new IllegalStateException(
+                    "Error: Bank cannot receive payment");
+            }
+        }
     }
 
     private void pay(Player player, ResourceType type, int amount) {
