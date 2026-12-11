@@ -5,7 +5,6 @@ import domain.Edge;
 import domain.Game;
 import domain.GamePhase;
 import domain.GameRules;
-import domain.HarborTradeRates;
 import domain.Hex;
 import domain.Player;
 import domain.PlayerColor;
@@ -273,8 +272,7 @@ public final class GameLoop {
 
         ResourceType offer = readResource(messages);
 
-        int rate = HarborTradeRates.getRate(
-            player, offer, game.getBoard().getHarbors());
+        int rate = game.getBankTradeRate(player, offer);
 
         out.println(messages.format("trade.rate", rate));
 
