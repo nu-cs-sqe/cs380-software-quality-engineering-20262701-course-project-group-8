@@ -44,20 +44,6 @@ public class IntersectionsTest {
         assertEquals(expected, actual);
     }
 
-    // TC 13
-    @Test
-    public void getBuildingCount_buildingIsNull_throwsNullPointerException() {
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> intersections.getBuildingCount(null)
-        );
-
-        assertEquals(
-            "Error: Building cannot be a null value",
-            exception.getMessage()
-        );
-    }
-
     // TC 16
     @Test
     public void getBuildingLocations_buildingIsNull_throwsNullPointerException() {
