@@ -275,4 +275,22 @@ public class GameTradeTest {
         assertEquals(16, bank.getResourceCount(ResourceType.LUMBER));
         assertEquals(19, bank.getResourceCount(ResourceType.GRAIN));
     }
+
+    private static Game playingTradeGame(Player alice) {
+        Game game = new Game(List.of(alice,
+            new Player("Bob", PlayerColor.BLUE),
+            new Player("Charlie", PlayerColor.WHITE)), new Random(42));
+        game.startGame();
+        completeSetupForTest(game);
+        return game;
+    }
+
+    // TC156
+    @Test
+    public void getBankTradeRate_noHarbor_returnsFour() {
+        Player alice = new Player("Alice", PlayerColor.RED);
+        Game game = playingTradeGame(alice);
+
+        assertEquals(4, game.getBankTradeRate(alice, ResourceType.LUMBER));
+    }
 }

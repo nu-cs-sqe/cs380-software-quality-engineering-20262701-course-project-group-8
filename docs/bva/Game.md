@@ -693,7 +693,7 @@ The bank's `Random` keeps the deck in its built order, so the top card is `MONOP
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 156 | `PLAYING`; `A` has no building on a harbor; resource is `LUMBER` | 4 | :x: |
+| Test Case 156 | `PLAYING`; `A` has no building on a harbor; resource is `LUMBER` | 4 | :white_check_mark: |
 | Test Case 157 | `PLAYING`; `A` has a settlement on a general harbor; resource is `LUMBER` | 3 | :x: |
 | Test Case 158 | `PLAYING`; `A` has a settlement on a `LUMBER` harbor; resource is `LUMBER` | 2 | :x: |
 

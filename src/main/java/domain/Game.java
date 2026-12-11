@@ -430,6 +430,10 @@ public final class Game {
         tradeActions.tradeWithBank(player, offer, request, bank, board.getHarbors());
     }
 
+    public int getBankTradeRate(Player player, ResourceType resource) {
+        return HarborTradeRates.getRate(player, resource, board.getHarbors());
+    }
+
     private void validateTradingPlayer(Player player) {
         validatePlayingPhase();
         validateCurrentPlayer(player);
