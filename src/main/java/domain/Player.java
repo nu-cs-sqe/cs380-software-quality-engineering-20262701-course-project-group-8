@@ -41,21 +41,10 @@ public class Player {
     }
 
     public void addResource(ResourceType resourceType, int amount) {
-        if (amount <= 0) {
-            throw new IllegalArgumentException("Error: Amount cannot be a non-positive value");
-        }
-
         resourceHand.add(resourceType, amount);
     }
 
     public void removeResource(ResourceType resource, int amount) {
-        if (amount <= 0) {
-            throw new IllegalArgumentException("Error: Amount cannot be a non-positive value");
-        }
-        
-        if (amount > getResourceCount(resource)) {
-            throw new IllegalStateException("Error: Not enough " + resource + " to remove");
-        }
         resourceHand.remove(resource, amount);
     }
 

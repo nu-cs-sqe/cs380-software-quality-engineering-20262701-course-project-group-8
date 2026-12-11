@@ -48,7 +48,7 @@ public class PlayerTest {
             IllegalArgumentException.class,
             () -> player.addResource(ResourceType.WOOL, -1)
         );
-        assertEquals("Error: Amount cannot be a non-positive value", exception.getMessage());
+        assertEquals("Error: Amount must be at least 1", exception.getMessage());
     }
 
     // TC10
@@ -58,7 +58,7 @@ public class PlayerTest {
             IllegalArgumentException.class,
             () -> player.addResource(ResourceType.WOOL, 0)
         );
-        assertEquals("Error: Amount cannot be a non-positive value", exception.getMessage());
+        assertEquals("Error: Amount must be at least 1", exception.getMessage());
     }
 
     // TC11
@@ -88,7 +88,7 @@ public class PlayerTest {
             IllegalArgumentException.class,
             () -> player.removeResource(ResourceType.WOOL, -1)
         );
-        assertEquals("Error: Amount cannot be a non-positive value", exception.getMessage());
+        assertEquals("Error: Amount must be at least 1", exception.getMessage());
     }
 
     // TC15
@@ -99,7 +99,7 @@ public class PlayerTest {
             IllegalArgumentException.class,
             () -> player.removeResource(ResourceType.WOOL, 0)
         );
-        assertEquals("Error: Amount cannot be a non-positive value", exception.getMessage());
+        assertEquals("Error: Amount must be at least 1", exception.getMessage());
     }
 
     // TC16
