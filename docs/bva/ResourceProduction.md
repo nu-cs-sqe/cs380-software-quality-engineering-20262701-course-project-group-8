@@ -44,7 +44,7 @@ final class ResourceProduction {
 | Test Case 4  | Roll is 7; `A` has a settlement on a productive hex | `A` has no resources; bank unchanged | :white_check_mark: |
 | Test Case 5  | Robber is on the rolled hex; `A` has a city on it | `A` has no resources; bank unchanged | :white_check_mark: |
 | Test Case 6  | `A` has a city and `B` a settlement on the rolled `FORESTS` hex; bank has 19 lumber | `A` has 2 lumber; `B` has 1 lumber; bank has 16 lumber | :white_check_mark: |
-| Test Case 7  | Same as TC6, but bank has 2 lumber | Neither player receives lumber; bank keeps 2 lumber | :x: |
+| Test Case 7  | Same as TC6, but bank has 2 lumber | Neither player receives lumber; bank keeps 2 lumber | :white_check_mark: |
 | Test Case 8  | Only `A` has a city on the rolled `FORESTS` hex; bank has 1 lumber | `A` has 1 lumber; bank has 0 lumber | :x: |
 | Test Case 9  | Only `A` has a settlement on the rolled `FORESTS` hex; bank has 0 lumber | `A` has no lumber; bank has 0 lumber | :x: |
 | Test Case 10 | `A` and `B` claim lumber and brick from two rolled hexes; bank lacks lumber but has enough brick | No lumber paid; brick paid normally | :x: |

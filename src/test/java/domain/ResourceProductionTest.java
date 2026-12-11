@@ -91,6 +91,29 @@ public class ResourceProductionTest {
         assertEquals(16, bank.getResourceCount(ResourceType.LUMBER));
     }
 
+    // TC7
+    @Test
+    public void distribute_twoClaimantsAndShortBank_paysNobody() {
+        Vertex citySite = vertex(0);
+        Vertex settlementSite = vertex(2);
+        Hex forest = hex(TerrainType.FORESTS, ROLL);
+        alice.addIntersection(citySite, Building.CITY);
+        bob.addIntersection(settlementSite, Building.SETTLEMENT);
+        bank.giveResource(ResourceType.LUMBER, 17);
+
+        expect(board.getHexesProducingResource(ROLL))
+            .andReturn(List.of(forest));
+        expect(board.getVerticesAt(forest))
+            .andReturn(List.of(citySite, settlementSite));
+        replay(board);
+
+        production.distribute(ROLL);
+
+        assertEquals(0, alice.getResourceCount(ResourceType.LUMBER));
+        assertEquals(0, bob.getResourceCount(ResourceType.LUMBER));
+        assertEquals(2, bank.getResourceCount(ResourceType.LUMBER));
+    }
+
     // TC3
     @Test
     public void distribute_settlementOnUnrolledHex_paysNothing() {

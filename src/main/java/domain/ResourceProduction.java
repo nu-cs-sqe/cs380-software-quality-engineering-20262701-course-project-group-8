@@ -1,6 +1,9 @@
 package domain;
 
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 final class ResourceProduction {
 
@@ -18,21 +21,37 @@ final class ResourceProduction {
     }
 
     void distribute(int roll) {
+        Map<ResourceType, Map<Player, Integer>> claims =
+            new EnumMap<>(ResourceType.class);
+
         for (Hex hex : board.getHexesProducingResource(roll)) {
-            ResourceType type = hex.getTerrainType().getResource();
-            for (Vertex vertex : board.getVerticesAt(hex)) {
-                payOwner(vertex, type);
-            }
+            collectHexClaims(hex, claims);
+        }
+
+        for (Map.Entry<ResourceType, Map<Player, Integer>> entry
+                : claims.entrySet()) {
+            payClaims(entry.getKey(), entry.getValue());
         }
     }
 
-    private void payOwner(Vertex vertex, ResourceType type) {
+    private void collectHexClaims(Hex hex,
+            Map<ResourceType, Map<Player, Integer>> claims) {
+        ResourceType type = hex.getTerrainType().getResource();
+
+        for (Vertex vertex : board.getVerticesAt(hex)) {
+            collectVertexClaim(vertex, type, claims);
+        }
+    }
+
+    private void collectVertexClaim(Vertex vertex, ResourceType type,
+            Map<ResourceType, Map<Player, Integer>> claims) {
         for (Player player : players) {
             int amount = productionAmount(player, vertex);
 
             if (amount > 0) {
-                bank.giveResource(type, amount);
-                player.addResource(type, amount);
+                claims.computeIfAbsent(type, key -> new LinkedHashMap<>())
+                    .merge(player, amount, Integer::sum);
+                return;
             }
         }
     }
@@ -47,5 +66,24 @@ final class ResourceProduction {
         }
 
         return 0;
+    }
+
+    private void payClaims(ResourceType type, Map<Player, Integer> claims) {
+        int total = claims.values().stream()
+            .mapToInt(Integer::intValue)
+            .sum();
+
+        if (!bank.hasResource(type, total)) {
+            return;
+        }
+
+        for (Map.Entry<Player, Integer> claim : claims.entrySet()) {
+            payResource(claim.getKey(), type, claim.getValue());
+        }
+    }
+
+    private void payResource(Player player, ResourceType type, int amount) {
+        bank.giveResource(type, amount);
+        player.addResource(type, amount);
     }
 }
