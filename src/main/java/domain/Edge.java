@@ -34,6 +34,10 @@ public final class Edge {
         return first.equals(vertex) || second.equals(vertex);
     }
 
+    public Vertex otherEnd(Vertex vertex) {
+        return second;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

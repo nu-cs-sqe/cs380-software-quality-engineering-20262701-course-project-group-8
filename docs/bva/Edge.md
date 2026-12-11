@@ -57,6 +57,6 @@ public final class Edge {
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 12 | `vertex` is the lower endpoint | The higher endpoint |:x:|
+| Test Case 12 | `vertex` is the lower endpoint | The higher endpoint |:white_check_mark:|
 | Test Case 13 | `vertex` is the higher endpoint | The lower endpoint |:x:|
 | Test Case 14 | `vertex` is not an endpoint | `IllegalArgumentException` |:x:|

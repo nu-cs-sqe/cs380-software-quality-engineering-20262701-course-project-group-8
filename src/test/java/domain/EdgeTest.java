@@ -124,4 +124,14 @@ public class EdgeTest {
 
         assertFalse(edge.touches(elsewhere));
     }
+
+    // TC12
+    @Test
+    public void otherEnd_lowerEndpoint_returnsHigherEndpoint() {
+        Vertex lower = vertex(0, 0, 1, 0, 0, 1);
+        Vertex higher = vertex(0, 0, 1, 0, 1, -1);
+        Edge edge = new Edge(lower, higher);
+
+        assertEquals(higher, edge.otherEnd(lower));
+    }
 }
