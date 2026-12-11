@@ -444,6 +444,10 @@ public final class Game {
         return robber.movableHexes();
     }
 
+    public void moveRobber(Hex hex) {
+        robber.moveTo(hex);
+    }
+
     private void validateTradingPlayer(Player player) {
         validatePlayingPhase();
         validateCurrentPlayer(player);

@@ -2,6 +2,8 @@ package domain;
 
 import static domain.GameTestFixtures.completeSetupForTest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,5 +38,20 @@ public class GameRobberTest {
 
         assertEquals(expected, game.robberMovableHexes());
         assertEquals(18, game.robberMovableHexes().size());
+    }
+
+    private Hex firstHexWithoutRobber() {
+        return game.robberMovableHexes().get(0);
+    }
+
+    // TC160
+    @Test
+    public void moveRobber_anotherBoardHex_movesRobberThere() {
+        Hex target = firstHexWithoutRobber();
+
+        game.moveRobber(target);
+
+        assertTrue(target.hasRobber());
+        assertFalse(desert.hasRobber());
     }
 }
