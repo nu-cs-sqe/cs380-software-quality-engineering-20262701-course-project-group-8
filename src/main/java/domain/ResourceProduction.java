@@ -88,8 +88,11 @@ final class ResourceProduction {
     private void payRemainingResources(ResourceType type,
             Map<Player, Integer> claims) {
         int remaining = bank.getResourceCount(type);
-        Player player = claims.keySet().iterator().next();
-        payResource(player, type, remaining);
+
+        if (remaining > 0) {
+            Player player = claims.keySet().iterator().next();
+            payResource(player, type, remaining);
+        }
     }
 
     private void payResource(Player player, ResourceType type, int amount) {
