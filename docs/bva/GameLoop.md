@@ -28,10 +28,10 @@ public final class GameLoop {
     private ResourceType readResource(Messages messages)
     private int readPositiveAmount(Messages messages)
     private void resolveRobber(Game game, Messages messages)
-    private void discardExtraCards(Game game, Messages messages, Robber robber)
-    private void discardOneCard(Messages messages, Robber robber, Player player)
-    private void chooseRobberHex(Game game, Messages messages, Robber robber)
-    private void stealFromNeighbor(Game game, Messages messages, Robber robber)
+    private void discardExtraCards(Game game, Messages messages)
+    private void discardOneCard(Game game, Messages messages, Player player)
+    private void chooseRobberHex(Game game, Messages messages)
+    private void stealFromNeighbor(Game game, Messages messages)
     private void chooseBuyDevelopmentCard(Game game, Messages messages)
     private void printVertices(Game game, Messages messages, List<Vertex> sites)
     private void printEdges(Game game, Messages messages, List<Edge> sites)
@@ -74,11 +74,11 @@ Rules:
 - `chooseBankTrade()` asks for the offered resource and the requested resource, using that same list. The rate is fixed at 4 for 1, so it does not ask for an amount. It calls `game.tradeWithBank(current, offer, request)` through `tryTrade()`.
 - `readOtherPlayer()` and `readResource()` use `readListedChoice()`. `readPositiveAmount()` accepts an integer of at least 1. `0`, a negative number, and a non-numeric line print `setup.invalid` and ask again.
 - `tryTrade()` runs the trade. On success it prints `turn.traded` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves both hands and the bank unchanged.
-- `resolveRobber()` runs only after a roll of 7, and it runs before the turn menu. It creates a `Robber` with the game's board, bank and the loop's `random`, then discards, moves the robber, then steals. `GameLoop` only prints and reads input; every change to hands, the bank and the robber goes through `Robber` (see `Robber.md`).
+- `resolveRobber()` runs only after a roll of 7, and it runs before the turn menu. It discards, moves the robber, then steals. `GameLoop` only prints and reads input; every change to hands, the bank and the robber goes through the `Game` robber methods, which delegate to the `Robber` the game owns (see `Game.md` and `Robber.md`).
 - `discardExtraCards()` walks the players in list order. `GameRules.getDiscardCount` is 0 for a hand of `DISCARD_THRESHOLD` (7) or fewer, and that player is not prompted. A larger hand discards half its cards, rounded down, one card at a time through `discardOneCard()`.
 - `discardOneCard()` uses `readResource()`. A resource the player does not hold prints `setup.invalid` and does not count. An accepted card leaves the player and returns to the bank.
-- `chooseRobberHex()` lists every board hex except the hex that currently holds the robber. Each option is `TERRAIN number`, numbered from 1. `readListedChoice()` selects one, and `Board.moveRobber` moves the robber there. The previous hex no longer has it.
-- `stealFromNeighbor()` lists the other players who have a settlement or city on the new robber hex and at least one card, in player-list order. An empty list skips the prompt. Otherwise `readListedChoice()` selects one victim. The loop's `random` picks one of that player's cards the same way `ResourceHand.removeRandom` does: `nextInt(hand size)` indexes `ResourceType` order. The test random returns `n - 1`, so the stolen card is the last resource type the victim holds. That card moves to the current player.
+- `chooseRobberHex()` lists every board hex except the hex that currently holds the robber. Each option is `TERRAIN number`, numbered from 1. `readListedChoice()` selects one, and `Game.moveRobber` moves the robber there. The previous hex no longer has it.
+- `stealFromNeighbor()` lists the other players who have a settlement or city on the new robber hex and at least one card, in player-list order. An empty list skips the prompt. Otherwise `readListedChoice()` selects one victim. The game's `Random` picks one of that player's cards the same way `ResourceHand.removeRandom` does: `nextInt(hand size)` indexes `ResourceType` order. The test random returns `n - 1`, so the stolen card is the last resource type the victim holds. That card moves to the current player.
 - `chooseBuildRoad()`, `chooseBuildSettlement()`, and `chooseBuildCity()` use `legalRoads()`, `legalSettlements()`, and the current player's `getSettlementLocations()` (any own settlement can become a city). An empty list prints `turn.cannot` and does not read a spot. Otherwise they print the same prompts and options as setup, read a listed choice, and call `tryBuild()`.
 - `chooseBuyDevelopmentCard()` calls `game.buyDevelopmentCard()`. On success it prints `turn.boughtCard` without revealing the card type, then `turn.status`. `IllegalStateException` prints `turn.cannot`. `turn.menu` lists the purchase as option 8.
 - `tryBuild()` runs the build. On success it prints `turn.built` and `turn.status`. `IllegalArgumentException` or `IllegalStateException` prints `turn.cannot` and leaves the pieces unchanged.
@@ -484,7 +484,7 @@ The roll is 7 unless a case says otherwise. The robber starts on the desert. Hex
 ### Method under test: `stealFromNeighbor(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 80 | `B` has a settlement on the chosen hex and holds 1 brick and 1 wool. Input chooses `B`, and `random.nextInt` returns `n - 1` | `A` gains 1 wool. `B` has 1 brick and 0 wool | :white_check_mark: |
+| Test Case 80 | `B` has a settlement on the chosen hex and holds 1 brick and 1 wool. Input chooses `B`, and the game's `random.nextInt` returns `n - 1` | `A` gains 1 wool. `B` has 1 brick and 0 wool | :white_check_mark: |
 | Test Case 81 | `B` has a settlement on the chosen hex and holds no cards | No steal prompt is shown. `B` still has no cards | :white_check_mark: |
 | Test Case 82 | `B` and `C` both have a settlement on the chosen hex and each holds 1 wool. Input chooses player `2` (`C`) | `C` has 0 wool. `A` has 1 wool. `B` still has 1 wool | :white_check_mark: |
 
