@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Random;
 
 public class ResourceHand {
-    private static final String INVALID_AMOUNT_MESSAGE = "Amount must be at least 1";
+    private static final String INVALID_AMOUNT_MESSAGE = "Error: Amount must be at least 1";
 
     private final Map<ResourceType, Integer> counts = new EnumMap<>(ResourceType.class);
 
@@ -34,7 +34,7 @@ public class ResourceHand {
         }
         int current = getCount(type);
         if (amount > current) {
-            throw new IllegalStateException("Not enough " + type + " to remove");
+            throw new IllegalStateException("Error: Not enough " + type + " to remove");
         }
         counts.put(type, current - amount);
     }
@@ -49,7 +49,7 @@ public class ResourceHand {
     public ResourceType removeRandom(Random random) {
         int total = getTotal();
         if (total == 0) {
-            throw new IllegalStateException("Cannot remove from an empty hand");
+            throw new IllegalStateException("Error: Cannot remove from an empty hand");
         }
         ResourceType type = typeAtIndex(random.nextInt(total));
         remove(type, 1);
