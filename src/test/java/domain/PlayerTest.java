@@ -721,4 +721,13 @@ public class PlayerTest {
 
         assertFalse(player.hasBuildingAt(board.getVertices().get(1)));
     }
+
+    // TC70
+    @Test
+    public void hasBuildingAt_settlementAtVertex_returnsTrue() {
+        Vertex vertex = board.getVertices().get(0);
+        player.addIntersection(vertex, Building.SETTLEMENT);
+
+        assertTrue(player.hasBuildingAt(vertex));
+    }
 }

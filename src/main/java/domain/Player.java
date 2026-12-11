@@ -116,7 +116,7 @@ public class Player {
     }
 
     public boolean hasBuildingAt(Vertex vertex) {
-        return false;
+        return getSettlementLocations().contains(vertex);
     }
 
     public void addIntersection(Vertex vertex, Building building) {
