@@ -38,7 +38,7 @@ final class ResourceProduction {
 ### Method under test: `distribute(int roll)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 1  | `A` has a settlement on a `FORESTS` hex; roll matches it | `A` has 1 lumber; bank has 18 lumber | :x: |
+| Test Case 1  | `A` has a settlement on a `FORESTS` hex; roll matches it | `A` has 1 lumber; bank has 18 lumber | :white_check_mark: |
 | Test Case 2  | `A` has a city on a `FORESTS` hex; roll matches it | `A` has 2 lumber; bank has 17 lumber | :x: |
 | Test Case 3  | `A` has a settlement on a hex; roll does not match it | `A` has no resources; bank unchanged | :x: |
 | Test Case 4  | Roll is 7; `A` has a settlement on a productive hex | `A` has no resources; bank unchanged | :x: |
