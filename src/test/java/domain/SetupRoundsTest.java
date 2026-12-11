@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 public class SetupRoundsTest {
 
@@ -68,6 +69,14 @@ public class SetupRoundsTest {
         place(rounds, 6);
 
         assertEquals(alice, rounds.currentPlayer());
+    }
+
+    // TC7
+    @Test
+    public void isFinished_fivePlacements_returnsFalse() {
+        place(rounds, 5);
+
+        assertFalse(rounds.isFinished());
     }
 
     private static void place(SetupRounds rounds, int placements) {

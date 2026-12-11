@@ -20,6 +20,10 @@ final class SetupRounds {
         return roundOrder().get(index);
     }
 
+    boolean isFinished() {
+        return false;
+    }
+
     void settlementPlaced(Vertex vertex) {
     }
 

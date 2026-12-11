@@ -60,7 +60,7 @@ final class SetupRounds {
 ### Method under test: `isFinished()`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 7  | Players `A`, `B`, `C`; 5 placements | `false` |:x:|
+| Test Case 7  | Players `A`, `B`, `C`; 5 placements | `false` |:white_check_mark:|
 | Test Case 8  | Players `A`, `B`, `C`; 6 placements | `true` |:x:|
 
 ### Method under test: `isSecondRound()`
