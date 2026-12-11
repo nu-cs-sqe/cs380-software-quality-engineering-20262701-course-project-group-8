@@ -511,4 +511,11 @@ public class GameRulesTest {
         GameRules rules = new GameRules();
         assertThrows(IllegalArgumentException.class, () -> rules.roadWins(-1));
     }
+
+    // TC 56
+    @Test
+    public void roadWins_four_returnsFalse() {
+        GameRules rules = new GameRules();
+        assertFalse(rules.roadWins(4));
+    }
 }
