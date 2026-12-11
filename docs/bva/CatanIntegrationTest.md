@@ -10,7 +10,7 @@
 - **F6:** Ability to allow players to purchase and play development cards, including Knight, Road Building, Year of Plenty, Monopoly, and Victory Point cards, according to the game's rules.
 - **F7:** Ability to track the number of Knight cards played by each player and award the Largest Army bonus to the player who has played the most Knights, provided they have played at least three.
 - **F8:** Ability to move the robber when a 7 is rolled or a Knight card is played, allowing players to block resource production on a selected terrain tile and steal a random resource from an eligible adjacent opponent.
-- **F9:** Ability to detect when a player wins the game by reaching at least 10 victory points through settlements, cities, development cards, and special awards such as Longest Road and Largest Army.
+- **F9:** Ability to end the game when the current player builds a continuous road of at least 5. Ten stored victory points, Largest Army, and victory-point cards do not end the game.
 
 ## Step 1–3: Boundaries
 
@@ -77,11 +77,14 @@
 
 ### F9 Winning
 
+The only win is a continuous road of at least 5, measured by `Game.longestRoadLength` when `Game.buildRoad` places a road. A route of 4 stays in `PLAYING`. Five roads that are not one continuous route stay in `PLAYING`. Stored victory points do not finish the game.
+
 | | Description | Category | Boundary values |
 |---|---|---|---|
-| Input | Victory points | Interval ending at 10 | 9, 10 |
-| Input | Longest Road length | Interval ending at 5 | 4, 5 |
-| Input | Winner | Cases | Player in the game, player outside the game |
+| Input | Continuous road length | Interval ending at 5 | 4, 5 |
+| Input | Road layout | Cases | One chain, separate chains that total 5 roads |
+| Input | Stored victory points | Integer | 9, 10, with the phase still `PLAYING` |
+| Input | Winner | Cases | Current player in the game, a player outside the game |
 
 ## Step 4: Test cases
 
@@ -137,4 +140,4 @@
 
 | | State of the system | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 9 | A playing game. Longest Road is checked at 4 and at 5. The leader has 9 victory points, then 10. An outsider is named the winner first | 4 roads do not qualify and 5 do. 9 points do not win. An outsider is rejected. 10 points end the game and that player wins | :x: |
+| Test Case 9 | A playing game. The current player builds a continuous route of 4, then extends it to 5. Another line gives that player 5 roads in separate chains. The same player is then given 10 victory points without a route of 5. An outsider is named the winner | A route of 4 leaves the phase `PLAYING`. A route of 5 sets the phase to `FINISHED` and that player is the winner. Five disconnected roads do not win. 10 victory points do not win. An outsider is rejected | :x: |
