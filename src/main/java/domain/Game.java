@@ -184,6 +184,33 @@ public final class Game {
     }
 
     public void placeSettlement(Vertex vertex) {
+        validateSettlementTurn();
+        validateSetupSettlementSite(vertex);
+
+        Player player = getSetupPlayer();
+
+        player.addIntersection(vertex, Building.SETTLEMENT);
+        player.addVictoryPoints(GameRules.BUILDING_VICTORY_POINTS);
+
+        grantStartingResources(player, vertex);
+
+        pendingSettlement = vertex;
+        awaitingRoad = true;
+    }
+
+    public void placeRoad(Edge edge) {
+        validateRoadTurn();
+        validateSetupRoadSite(edge);
+
+        getSetupPlayer().addRoad(edge);
+
+        awaitingRoad = false;
+        pendingSettlement = null;
+
+        advanceSetup();
+    }
+
+    private void validateSettlementTurn() {
         if (phase != GamePhase.SETUP) {
             throw new IllegalStateException(
                 "Error: No setup placement is waiting");
@@ -198,7 +225,9 @@ public final class Game {
             throw new IllegalStateException(
                 "Error: Place a road before placing another settlement");
         }
+    }
 
+    private void validateSetupSettlementSite(Vertex vertex) {
         if (!board.getVertices().contains(vertex)) {
             throw new IllegalArgumentException(
                 "Error: Vertex does not belong to this board");
@@ -208,24 +237,16 @@ public final class Game {
             throw new IllegalArgumentException(
                 "Error: Settlement violates the distance rule");
         }
-
-        Player player = getSetupPlayer();
-
-        player.addIntersection(vertex, Building.SETTLEMENT);
-        player.addVictoryPoints(GameRules.BUILDING_VICTORY_POINTS);
-
-        grantStartingResources(player, vertex);
-
-        pendingSettlement = vertex;
-        awaitingRoad = true;
     }
 
-    public void placeRoad(Edge edge) {
+    private void validateRoadTurn() {
         if (!awaitingRoad) {
             throw new IllegalStateException(
                 "Error: Place a settlement before placing a road");
         }
+    }
 
+    private void validateSetupRoadSite(Edge edge) {
         if (!board.getEdges().contains(edge)) {
             throw new IllegalArgumentException(
                 "Error: Edge does not belong to this board");
@@ -240,13 +261,6 @@ public final class Game {
             throw new IllegalArgumentException(
                 "Error: Road edge is already occupied");
         }
-
-        getSetupPlayer().addRoad(edge);
-
-        awaitingRoad = false;
-        pendingSettlement = null;
-
-        advanceSetup();
     }
 
     private List<Player> roundOrder() {
@@ -372,11 +386,7 @@ public final class Game {
         }
 
         Player player = getCurrentPlayer();
-
-        if (player.getRoadCount() >= GameRules.MAX_ROADS) {
-            throw new IllegalStateException(
-                "Error: Player has reached maximum road count");
-        }
+        validatePieceAvailable(player.getRoadCount(), GameRules.MAX_ROADS, "road");
 
         payForPurchase(player, PurchaseType.ROAD);
 
@@ -425,11 +435,8 @@ public final class Game {
         }
 
         Player player = getCurrentPlayer();
-
-        if (player.getSettlementCount() >= GameRules.MAX_SETTLEMENTS) {
-            throw new IllegalStateException(
-                "Error: Player has reached maximum settlement count");
-        }
+        validatePieceAvailable(
+            player.getSettlementCount(), GameRules.MAX_SETTLEMENTS, "settlement");
 
         payForPurchase(player, PurchaseType.SETTLEMENT);
 
@@ -459,15 +466,19 @@ public final class Game {
                 "Error: Player must own a settlement at this vertex");
         }
 
-        if (player.getCityCount() >= GameRules.MAX_CITIES) {
-            throw new IllegalStateException(
-                "Error: Player has reached maximum city count");
-        }
+        validatePieceAvailable(player.getCityCount(), GameRules.MAX_CITIES, "city");
 
         payForPurchase(player, PurchaseType.CITY);
 
         player.addIntersection(vertex, Building.CITY);
         player.addVictoryPoints(GameRules.BUILDING_VICTORY_POINTS);
+    }
+
+    private static void validatePieceAvailable(int owned, int limit, String piece) {
+        if (owned >= limit) {
+            throw new IllegalStateException(
+                "Error: Player has reached maximum " + piece + " count");
+        }
     }
 
     private void validatePlayingPhase() {
