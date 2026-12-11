@@ -518,4 +518,12 @@ public class GameRulesTest {
         GameRules rules = new GameRules();
         assertFalse(rules.roadWins(4));
     }
+
+
+    // TC 57
+    @Test
+    public void roadWins_five_returnsTrue() {
+        GameRules rules = new GameRules();
+        assertTrue(rules.roadWins(5));
+    }
 }
