@@ -22,6 +22,7 @@ import localization.Messages;
 public final class GameLoop {
 
     private static final int NOT_A_NUMBER = -1;
+    private static final int CANCEL = 0;
     private static final String END_TURN = "1";
     private static final String QUIT = "2";
     private static final String BUILD_ROAD = "3";
@@ -412,8 +413,23 @@ public final class GameLoop {
         Player player = game.getCurrentPlayer();
         out.println(messages.format("setup.road", player.getName()));
         printEdges(game, messages, sites);
-        Edge edge = sites.get(readListedChoice(messages, sites.size()) - 1);
+        int choice = readCancellableChoice(messages, sites.size());
+        if (choice == CANCEL) {
+            return;
+        }
+        Edge edge = sites.get(choice - 1);
         tryBuild(messages, player, () -> game.buildRoad(edge));
+    }
+
+    private int readCancellableChoice(Messages messages, int optionCount) {
+        printOption(messages, CANCEL, messages.get("turn.cancel"));
+        while (true) {
+            int choice = parseNumber(in.nextLine());
+            if (choice >= CANCEL && choice <= optionCount) {
+                return choice;
+            }
+            out.println(messages.get(INVALID_CHOICE));
+        }
     }
 
     private void tryBuild(Messages messages, Player player, Runnable build) {

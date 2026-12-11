@@ -1207,6 +1207,34 @@ public class GameLoopTest {
         assertTrue(keepPlaying);
     }
 
+    // TC110
+    @Test
+    public void playTurn_cancelRoadBuild_keepsRoadsAndHandAndReturnsToMenu() {
+        Game game = playingSeededGame();
+        Player a = game.getCurrentPlayer();
+        giveFromBank(game, a, ResourceType.BRICK, 1);
+        giveFromBank(game, a, ResourceType.LUMBER, 1);
+        int brick = a.getResourceCount(ResourceType.BRICK);
+        int lumber = a.getResourceCount(ResourceType.LUMBER);
+        int lastOption = game.legalRoads().size();
+        GameLoop loop = loopWithInput("3\n0\n1\n");
+
+        boolean keepPlaying = loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        int lastRoad = output.indexOf("\n" + lastOption + ". ", output.indexOf("A, choose a road:"));
+        assertTrue(lastRoad > 0);
+        assertTrue(output.indexOf("0. Cancel") > lastRoad);
+        assertEquals(2, a.getRoadCount());
+        assertEquals(brick, a.getResourceCount(ResourceType.BRICK));
+        assertEquals(lumber, a.getResourceCount(ResourceType.LUMBER));
+        assertFalse(output.contains("Built."));
+        assertFalse(output.contains("That build is not allowed."));
+        assertEquals(2, countOccurrences(output, "1. End turn"));
+        assertTrue(keepPlaying);
+        assertEquals("B", game.getCurrentPlayer().getName());
+    }
+
     // TC32
     @Test
     public void playTurn_buildSettlementWithNoLegalSpots_printsCannotThenQuits() {

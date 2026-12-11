@@ -387,7 +387,7 @@ The three turn-menu build lists end with `0. Cancel` (`turn.cancel`, printed thr
 | Test Case 29 | `legalRoads()` is empty; input `3` then `1` | `turn.cannot` is printed; no road option is read; ending the turn still advances | :white_check_mark: |
 | Test Case 30 | Same board as Test Case 40 after setup with every choice `1`; `A` has a legal road and is given 1 brick and 1 lumber; input `3` then `1` then `1` | The first listed road is added, `turn.built` and then `turn.status` are printed, and the turn advances only after the last `1` | :white_check_mark: |
 | Test Case 31 | A legal road exists, and the player cannot pay; input `3` then `1` | `turn.cannot` is printed; the road count is unchanged | :white_check_mark: |
-| Test Case 110 | Same board as Test Case 40 after setup with every choice `1`; `A` has a legal road and 1 brick and 1 lumber; input `3`, then `0`, then `1` | `0. Cancel` is printed after the last road option; no road is added; `A` still has 1 brick and 1 lumber; neither `turn.built` nor `turn.cannot` is printed; the menu is shown again and the turn advances on `1` | :x: |
+| Test Case 110 | Same board as Test Case 40 after setup with every choice `1`; `A` has a legal road and is given 1 brick and 1 lumber; input `3`, then `0`, then `1` | `0. Cancel` is printed after the last road option; no road is added; `A`'s brick and lumber are unchanged; neither `turn.built` nor `turn.cannot` is printed; the menu is shown again and the turn advances on `1` | :white_check_mark: |
 
 ### Method under test: `chooseBuildSettlement(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
@@ -395,7 +395,7 @@ The three turn-menu build lists end with `0. Cancel` (`turn.cancel`, printed thr
 | Test Case 32 | `legalSettlements()` is empty; input `4` then `2` | `turn.cannot` is printed; the game quits on `2` | :white_check_mark: |
 | Test Case 33 | Same board as Test Case 40 after setup; `A`'s roads are extended until a legal vertex exists, and `A` is given 1 brick, lumber, wool, and grain; input `4`, then `1`, then `2` | The first listed vertex gets a settlement and `turn.built` is printed | :white_check_mark: |
 | Test Case 34 | A legal vertex exists, and the player cannot pay; input `4` then `1` | `turn.cannot` is printed; the settlement count is unchanged | :white_check_mark: |
-| Test Case 111 | Same board as Test Case 33; `A` has a legal vertex and 1 brick, lumber, wool, and grain; input `4`, then `0`, then `2` | `0. Cancel` is printed; the settlement count is still 2; `A` still holds those 4 cards; `turn.built` is not printed; the game quits on `2` | :x: |
+| Test Case 111 | Same board as Test Case 33; `A` has a legal vertex and is given 1 brick, lumber, wool, and grain; input `4`, then `0`, then `2` | `0. Cancel` is printed; the settlement count is still 2; `A`'s hand is unchanged; `turn.built` is not printed; the game quits on `2` | :x: |
 
 ### Method under test: `chooseBuildCity(Game game, Messages messages)`
 |              | State of the System | Expected output | Implemented? |
@@ -403,7 +403,7 @@ The three turn-menu build lists end with `0. Cancel` (`turn.cancel`, printed thr
 | Test Case 35 | The current player has no settlements; input `5` then `2` | `turn.cannot` is printed; the game quits on `2` | :white_check_mark: |
 | Test Case 36 | The player has a settlement and can pay; input `5` then `1` | `turn.cityPrompt` (`A, choose a settlement to upgrade to a city:`) is printed, not `setup.settlement`; that settlement becomes a city and `turn.built` is printed | :white_check_mark: |
 | Test Case 37 | The player has a settlement and cannot pay; input `5` then `1` | `turn.cannot` is printed; the city count is unchanged | :white_check_mark: |
-| Test Case 112 | The player has 2 settlements and 3 ore and 2 grain; input `5`, then `0`, then `2` | `0. Cancel` is printed; the city count is 0 and the settlement count is 2; `A` still has 3 ore and 2 grain; `turn.built` is not printed | :x: |
+| Test Case 112 | The player has 2 settlements and is given 3 ore and 2 grain; input `5`, then `0`, then `2` | `0. Cancel` is printed; the city count is 0 and the settlement count is 2; `A`'s hand is unchanged; `turn.built` is not printed | :x: |
 
 ### Method under test: `readCancellableChoice(Messages messages, int optionCount)`
 Prints `0. Cancel` after the listed options, then accepts an integer in [`0`, `optionCount`]. `0` means cancel. A negative number, a number past the list, and a non-numeric line print `setup.invalid` and ask again.
