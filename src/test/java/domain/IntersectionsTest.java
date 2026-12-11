@@ -19,23 +19,6 @@ public class IntersectionsTest {
         board = new Board(new Random(0));
     }
 
-    // TC 1
-    @Test
-    public void addBuilding_vertexIsNullBuildingIsCity_throwsNullPointerException() {
-        Vertex vertex = null;
-        Building building = Building.CITY;
-
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> intersections.addBuilding(vertex, building)
-        );
-
-        assertEquals(
-            "Error: Vertex cannot be a null value",
-            exception.getMessage()
-        );
-    }
-
     // TC 2
     @Test
     public void addBuilding_vertexIsValidBuildingIsCity_addsCity() {
@@ -49,39 +32,6 @@ public class IntersectionsTest {
         assertEquals(building, actual);
     }
 
-    // TC 3
-    @Test
-    public void addBuilding_vertexIsValidBuildingIsNull_throwsNullPointerException() {
-        Vertex vertex = board.getVertices().get(0);
-        Building building = null;
-
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> intersections.addBuilding(vertex, building)
-        );
-
-        assertEquals(
-            "Error: Building cannot be a null value",
-            exception.getMessage()
-        );
-    }
-
-    // TC 4
-    @Test
-    public void getBuilding_vertexIsNull_throwsNullPointerException() {
-        Vertex vertex = null;
-
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> intersections.getBuilding(vertex)
-        );
-
-        assertEquals(
-            "Error: Vertex cannot be a null value",
-            exception.getMessage()
-        );
-    }
-
     // TC 5
     @Test
     public void getBuilding_vertexContainsCity_returnsCity() {
@@ -92,34 +42,6 @@ public class IntersectionsTest {
         Building actual = intersections.getBuilding(vertex);
 
         assertEquals(expected, actual);
-    }
-
-    // TC 13
-    @Test
-    public void getBuildingCount_buildingIsNull_throwsNullPointerException() {
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> intersections.getBuildingCount(null)
-        );
-
-        assertEquals(
-            "Error: Building cannot be a null value",
-            exception.getMessage()
-        );
-    }
-
-    // TC 16
-    @Test
-    public void getBuildingLocations_buildingIsNull_throwsNullPointerException() {
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> intersections.getBuildingLocations(null)
-        );
-
-        assertEquals(
-            "Error: Building cannot be a null value",
-            exception.getMessage()
-        );
     }
 
     // TC 19
@@ -139,14 +61,6 @@ public class IntersectionsTest {
         int expected = 0;
         int actual = intersections.getRoadCount();
         assertEquals(expected, actual);
-    }
-
-    // TC 36
-    @Test
-    public void addRoad_edgeIsNull_throwsNullPointerException() {
-        NullPointerException exception = assertThrows(NullPointerException.class, () -> intersections.addRoad(null));
-
-        assertEquals("Error: Edge cannot be a null value", exception.getMessage());
     }
 
     // TC 17

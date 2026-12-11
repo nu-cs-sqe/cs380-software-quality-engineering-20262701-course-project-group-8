@@ -20,26 +20,6 @@ public class BankTest {
         assertEquals(19, bank.getResourceCount(type));
     }
 
-    // TC 2
-    @Test
-    public void getResourceCount_nullType_throwsNullPointerException() {
-        Bank bank = new Bank();
-        assertThrows(NullPointerException.class, () -> bank.getResourceCount(null));
-    }
-
-    // TC 3
-    @Test
-    public void constructor_nullRandom_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> new Bank(null));
-    }
-
-    // TC 4
-    @Test
-    public void hasResource_nullType_throwsNullPointerException() {
-        Bank bank = new Bank();
-        assertThrows(NullPointerException.class, () -> bank.hasResource(null, 1));
-    }
-
     // TC 5
     @Test 
     public void hasResource_zeroAmount_throwsIllegalArgumentException() {
@@ -59,13 +39,6 @@ public class BankTest {
     public void hasResource_twentyBrick_returnsFalse() {
         Bank bank = new Bank();
         assertFalse(bank.hasResource(ResourceType.BRICK, 20));
-    }
-
-    // TC 8
-    @Test
-    public void giveResource_nullType_throwsNullPointerException() {
-        Bank bank = new Bank();
-        assertThrows(NullPointerException.class, () -> bank.giveResource(null, 1));
     }
 
     // TC 9
@@ -110,14 +83,6 @@ public class BankTest {
         assertEquals(19, bank.getResourceCount(ResourceType.ORE));
         assertEquals(19, bank.getResourceCount(ResourceType.GRAIN));
         assertEquals(19, bank.getResourceCount(ResourceType.WOOL));
-    }
-
-    // TC 14
-    @Test
-    public void receiveResource_nullType_throwsNullPointerException() {
-        Bank bank = new Bank();
-        bank.giveResource(ResourceType.BRICK, 3);
-        assertThrows(NullPointerException.class, () -> bank.receiveResource(null, 1));
     }
 
     // TC 15

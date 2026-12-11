@@ -2,7 +2,6 @@ package domain;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Random;
 
 public class Player {
@@ -12,17 +11,8 @@ public class Player {
     private int victoryPoints;
     private final Intersections intersections;
     private final List<DevelopmentCard> developmentCards = new ArrayList<>();
-    private static final String NAME_CANNOT_BE_NULL_MESSAGE = 
-                        "Error: Name cannot be a null value";
-    private static final String COLOR_CANNOT_BE_NULL_MESSAGE = 
-                        "Error: Color cannot be a null value";
-    private static final String RESOURCE_CANNOT_BE_NULL_MESSAGE = 
-                        "Error: Resource cannot be a null value";
 
     public Player(String name, PlayerColor color) {
-        Objects.requireNonNull(name, NAME_CANNOT_BE_NULL_MESSAGE);
-        Objects.requireNonNull(color, COLOR_CANNOT_BE_NULL_MESSAGE);
-
         this.name = name;
         this.color = color;
         this.resourceHand = new ResourceHand();
@@ -39,8 +29,6 @@ public class Player {
     }
 
     public int getResourceCount(ResourceType resource) {
-        Objects.requireNonNull(resource, RESOURCE_CANNOT_BE_NULL_MESSAGE);
-
         return resourceHand.getCount(resource);
     }
 
@@ -53,8 +41,6 @@ public class Player {
     }
 
     public void addResource(ResourceType resourceType, int amount) {
-        Objects.requireNonNull(resourceType, RESOURCE_CANNOT_BE_NULL_MESSAGE);
-
         if (amount <= 0) {
             throw new IllegalArgumentException("Error: Amount cannot be a non-positive value");
         }
@@ -63,8 +49,6 @@ public class Player {
     }
 
     public void removeResource(ResourceType resource, int amount) {
-        Objects.requireNonNull(resource, RESOURCE_CANNOT_BE_NULL_MESSAGE);
-
         if (amount <= 0) {
             throw new IllegalArgumentException("Error: Amount cannot be a non-positive value");
         }
@@ -88,7 +72,6 @@ public class Player {
     }
 
     public void addDevelopmentCard(DevelopmentCard card) {
-        Objects.requireNonNull(card, "Error: Development card cannot be a null value");
         developmentCards.add(card);
     }
 

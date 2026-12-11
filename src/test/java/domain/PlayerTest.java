@@ -19,26 +19,6 @@ public class PlayerTest {
         board = new Board(new Random(0));
     }
 
-    // TC1
-    @Test
-    public void constructor_nameIsNullColorIsValid_throwsNullPointerException() {
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> new Player(null, PlayerColor.RED)
-        );
-        assertEquals("Error: Name cannot be a null value", exception.getMessage());
-    }
-
-    // TC4
-    @Test
-    public void constructor_nameIsValidColorIsNull_throwsNullPointerException() {
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> new Player("Alice", null)
-        );
-        assertEquals("Error: Color cannot be a null value", exception.getMessage());
-    }
-
     // TC5
     @Test
     public void constructor_nameIsValidColorIsValid_returnsPlayerObject() {
@@ -59,16 +39,6 @@ public class PlayerTest {
         PlayerColor expected = PlayerColor.RED;
         PlayerColor actual = player.getColor();
         assertEquals(expected, actual);
-    }
-
-    // TC8
-    @Test
-    public void addResource_resourceIsNullAmountIsValid_throwNullPointerException() {
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> player.addResource(null, 1)
-        );
-        assertEquals("Error: Resource cannot be a null value", exception.getMessage());
     }
 
     // TC9
@@ -108,16 +78,6 @@ public class PlayerTest {
         int expected = 2;
         int actual = player.getResourceCount(ResourceType.WOOL);
         assertEquals(expected, actual);
-    }
-
-    // TC13
-    @Test
-    public void removeResource_resourceIsNullAmountIsValid_throwNullPointerException() {
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> player.removeResource(null, 1)
-        );
-        assertEquals("Error: Resource cannot be a null value", exception.getMessage());
     }
 
     // TC14
@@ -183,16 +143,6 @@ public class PlayerTest {
         );
         assertEquals("Not enough " + ResourceType.BRICK + " to remove", exception.getMessage());
         assertEquals(2, player.getResourceCount(ResourceType.BRICK));
-    }
-
-    // TC19
-    @Test
-    public void getResourceCount_resourceIsNull_throwsNullPointerException() {
-        NullPointerException exception = assertThrows(
-            NullPointerException.class,
-            () -> player.getResourceCount(null)
-        );
-        assertEquals("Error: Resource cannot be a null value", exception.getMessage());
     }
 
     // TC20
@@ -487,26 +437,6 @@ public class PlayerTest {
         assertTrue(player.getRoadLocations().contains(edge));
     }
 
-    // TC47
-    @Test
-    public void addRoad_edgeIsNull_throwsNullPointerException() {
-        assertThrows(
-            NullPointerException.class,
-            () -> player.addRoad(null)
-        );
-    }
-
-    // TC48
-    @Test
-    public void addIntersection_nullBuilding_throwsNullPointerException() {
-        Vertex vertex = board.getVertices().get(0);
-
-        assertThrows(
-            NullPointerException.class,
-            () -> player.addIntersection(vertex, null)
-        );
-    }
-
     // TC49
     @Test
     public void addIntersection_validVertexAndCity_updatesPlayer() {
@@ -527,15 +457,6 @@ public class PlayerTest {
 
         assertEquals(1, player.getSettlementCount());
         assertEquals(List.of(vertex), player.getSettlementLocations());
-    }
-
-    // TC51
-    @Test
-    public void addIntersection_nullVertex_throwsNullPointerException() {
-        assertThrows(
-            NullPointerException.class,
-            () -> player.addIntersection(null, Building.CITY)
-        );
     }
 
     // TC52

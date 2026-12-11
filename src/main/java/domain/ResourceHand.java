@@ -2,7 +2,6 @@ package domain;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Random;
 
 public class ResourceHand {
@@ -11,7 +10,6 @@ public class ResourceHand {
     private final Map<ResourceType, Integer> counts = new EnumMap<>(ResourceType.class);
 
     public int getCount(ResourceType type) {
-        Objects.requireNonNull(type);
         return counts.getOrDefault(type, 0);
     }
 
@@ -24,7 +22,6 @@ public class ResourceHand {
     }
 
     public void add(ResourceType type, int amount) {
-        Objects.requireNonNull(type);
         if (amount < 1) {
             throw new IllegalArgumentException(INVALID_AMOUNT_MESSAGE);
         }
@@ -32,7 +29,6 @@ public class ResourceHand {
     }
 
     public void remove(ResourceType type, int amount) {
-        Objects.requireNonNull(type);
         if (amount < 1) {
             throw new IllegalArgumentException(INVALID_AMOUNT_MESSAGE);
         }
@@ -44,7 +40,6 @@ public class ResourceHand {
     }
 
     public boolean has(ResourceType type, int amount) {
-        Objects.requireNonNull(type);
         if (amount < 1) {
             throw new IllegalArgumentException(INVALID_AMOUNT_MESSAGE);
         }

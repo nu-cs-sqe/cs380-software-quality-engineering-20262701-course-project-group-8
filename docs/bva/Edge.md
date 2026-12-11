@@ -13,7 +13,7 @@ public final class Edge {
 }
 ```
 
-- `Edge` is the road slot between two vertices. Endpoints must be non-null and distinct. Input order does not matter; endpoints are stored in `Vertex.compareTo` order.
+- `Edge` is the road slot between two vertices. Endpoints must be distinct. Callers never pass `null`, so there is no null check (Clean Code ch. 7). Input order does not matter; endpoints are stored in `Vertex.compareTo` order.
 - `getEndpoints()` returns the two vertices, lower coordinate first. The list is unmodifiable.
 - `equals` / `hashCode` use both endpoints and ignore construction order.
 - `touches(Vertex vertex)` returns true when `vertex` is one of the two endpoints.
@@ -26,8 +26,8 @@ public final class Edge {
 
 | | State of the System | Expected output | Implemented? |
 |---|---|---|---|
-| Test Case 1 | First endpoint is null | `NullPointerException` |:white_check_mark:|
-| Test Case 2 | Second endpoint is null | `NullPointerException` |:white_check_mark:|
+| Test Case 1 | Removed: callers never pass `null` | — | — |
+| Test Case 2 | Removed: callers never pass `null` | — | — |
 | Test Case 3 | Both endpoints are the same vertex | `IllegalArgumentException` |:white_check_mark:|
 | Test Case 4 | Distinct endpoints, higher vertex passed first | Endpoints stored in coordinate order |:white_check_mark:|
 

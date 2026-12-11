@@ -21,13 +21,6 @@ public class ResourceHandTest {
         assertEquals(0, resourceHand.getCount(type));
     }
 
-    // TC 2
-    @Test
-    public void getCount_nullType_throwsNullPointerException() {
-        ResourceHand resourceHand = new ResourceHand();
-        assertThrows(NullPointerException.class, () -> resourceHand.getCount(null));
-    }
-
     // TC 3
     @Test
     public void getTotal_newHand_returnsZero() {
@@ -42,13 +35,6 @@ public class ResourceHandTest {
         resourceHand.add(ResourceType.BRICK, 2);
         resourceHand.add(ResourceType.ORE, 3);
         assertEquals(5, resourceHand.getTotal());
-    }
-
-    // TC 5
-    @Test
-    public void add_nullType_throwsNullPointerException() {
-        ResourceHand resourceHand = new ResourceHand();
-        assertThrows(NullPointerException.class, () -> resourceHand.add(null, 1));
     }
 
     // TC 6
@@ -83,14 +69,6 @@ public class ResourceHandTest {
         ResourceHand resourceHand = new ResourceHand();
         resourceHand.add(ResourceType.BRICK, 2);
         assertEquals(0, resourceHand.getCount(othertype));
-    }
-
-    // TC 10
-    @Test
-    public void remove_nullType_throwsNullPointerException() {
-        ResourceHand resourceHand = new ResourceHand();
-        resourceHand.add(ResourceType.BRICK, 3);
-        assertThrows(NullPointerException.class, () -> resourceHand.remove(null, 1));
     }
 
     // TC 11
@@ -128,14 +106,6 @@ public class ResourceHandTest {
         resourceHand.add(ResourceType.BRICK, 3);
         assertThrows(IllegalStateException.class, () -> resourceHand.remove(ResourceType.BRICK, 4));
         assertEquals(3, resourceHand.getCount(ResourceType.BRICK));
-    }
-
-    // TC 15
-    @Test
-    public void has_nullType_throwsNullPointerException() {
-        ResourceHand resourceHand = new ResourceHand();
-        resourceHand.add(ResourceType.BRICK, 3);
-        assertThrows(NullPointerException.class, () -> resourceHand.has(null, 1));
     }
 
     // TC 16

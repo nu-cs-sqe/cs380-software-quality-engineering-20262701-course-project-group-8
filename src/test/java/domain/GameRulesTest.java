@@ -70,21 +70,6 @@ public class GameRulesTest {
         assertEquals(4, rules.getDiscardCount(9));
     }
 
-    // TC 10
-    @Test
-    public void canAfford_nullHand_throwsNullPointerException() {
-        GameRules rules = new GameRules();
-        assertThrows(NullPointerException.class, () -> rules.canAfford(null, PurchaseType.ROAD));
-    }
-
-    // TC 11
-    @Test
-    public void canAfford_nullType_throwsNullPointerException() {
-        GameRules rules = new GameRules();
-        ResourceHand hand = new ResourceHand();
-        assertThrows(NullPointerException.class, () -> rules.canAfford(hand, null));
-    }
-
     // TC 12
     @Test
     public void canAfford_roadExactCost_returnsTrue() {
@@ -178,19 +163,6 @@ public class GameRulesTest {
         assertFalse(rules.canAfford(hand, PurchaseType.DEVELOPMENT_CARD));
     }
 
-    // TC 21
-    @Test
-    public void payCost_nullArgument_throwsNullPointerException() {
-        GameRules rules = new GameRules();
-        ResourceHand hand = new ResourceHand();
-        Bank bank = new Bank();
-        assertThrows(NullPointerException.class,
-                () -> rules.payCost(null, bank, PurchaseType.ROAD));
-        assertThrows(NullPointerException.class,
-                () -> rules.payCost(hand, null, PurchaseType.ROAD));
-        assertThrows(NullPointerException.class, () -> rules.payCost(hand, bank, null));
-    }
-
     // TC 22
     @Test
     public void payCost_cityExactCost_movesCostFromHandToBank() {
@@ -253,13 +225,6 @@ public class GameRulesTest {
         assertEquals(18, bank.getResourceCount(ResourceType.WOOL));
     }
 
-    // TC 25
-    @Test
-    public void canMoveRobberTo_nullTarget_throwsNullPointerException() {
-        GameRules rules = new GameRules();
-        assertThrows(NullPointerException.class, () -> rules.canMoveRobberTo(null));
-    }
-
     // TC 26
     @Test
     public void canMoveRobberTo_targetHoldsRobber_returnsFalse() {
@@ -287,13 +252,6 @@ public class GameRulesTest {
         Hex desert = new Hex(TerrainType.DESERTS, 0, coordinate);
         desert.setRobber(false);
         assertTrue(rules.canMoveRobberTo(desert));
-    }
-
-    // TC 29
-    @Test
-    public void canPlayDevelopmentCard_nullCard_throwsNullPointerException() {
-        GameRules rules = new GameRules();
-        assertThrows(NullPointerException.class, () -> rules.canPlayDevelopmentCard(null, 4, 0));
     }
 
     // TC 30
@@ -479,13 +437,6 @@ public class GameRulesTest {
         );
 
         assertEquals(expected, GameRules.costOf(PurchaseType.DEVELOPMENT_CARD));
-    }
-
-    // TC 53
-    @Test
-    public void costOf_nullType_throwsNullPointerException() {
-        assertThrows(NullPointerException.class,
-            () -> GameRules.costOf(null));
     }
 
     // TC 54

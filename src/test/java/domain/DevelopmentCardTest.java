@@ -7,12 +7,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 public class DevelopmentCardTest {
-    // TC1
-    @Test 
-    public void constructor_nullType_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> new DevelopmentCard(null, 0));
-    }
-
     // TC2
     @Test
     public void constructor_negativeTurnPurchased_throwsIllegalArgumentException() {

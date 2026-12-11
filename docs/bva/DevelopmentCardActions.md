@@ -15,8 +15,8 @@ public class DevelopmentCardActions {
 }
 ```
 
-- `null` arguments -> `NullPointerException`.
-- Buying costs 1 ORE, 1 GRAIN, 1 WOOL (from `GameRules`). The payment goes back to the Bank through `GameRules.payCost` and the top card is drawn with `turnPurchased = currentTurn`. `Game.buyDevelopmentCard` uses this method for the current player.
+- Callers never pass `null` to `DevelopmentCardActions`, so it has no null checks (Clean Code ch. 7).
+- Buying costs 1 ORE, 1 GRAIN, 1 WOOL (from `GameRules`). The payment goes back to the Bank and the top card is drawn with `turnPurchased = currentTurn`.
 - `currentTurn` < 0 when buying -> `IllegalArgumentException`.
 - Buying fails without changing anything if the hand cannot afford it (`Hand cannot afford DEVELOPMENT_CARD`), the deck is empty (`Error: No development cards left`, `Bank.NO_DEVELOPMENT_CARDS_MESSAGE`), or the bank cannot hold the payment (`Error: Bank cannot receive payment`) -> `IllegalStateException`.
 - Playing a card of the wrong type -> `IllegalArgumentException`.
@@ -25,46 +25,40 @@ public class DevelopmentCardActions {
 - Year of Plenty: take any 2 resources from the Bank (they may be the same type).
 - Monopoly: take every card of `type` from each other hand and return the total taken. `otherHands` must not contain `hand` -> `IllegalArgumentException`.
 - Knight: move the robber on `board` to `target` and mark the card as played. Moving the robber to the hex it is already on, or to a hex that is not on `board` -> `IllegalArgumentException` (from `Board.moveRobber`). Stealing a card from a player next to `target` is done separately with `ResourceHand.removeRandom`, because choosing the victim needs the board geometry.
-- Victory Point: the card is never played (`DevelopmentCard.canBePlayed` is always false for it). Each `VICTORY_POINT` card in `cards` is worth 1 point, and other card types are worth 0. The Bank holds 5 Victory Point cards, so the count is at most 5. A `null` element in `cards` -> `NullPointerException`.
+- Victory Point: the card is never played (`DevelopmentCard.canBePlayed` is always false for it). Each `VICTORY_POINT` card in `cards` is worth 1 point, and other card types are worth 0. The Bank holds 5 Victory Point cards, so the count is at most 5.
 
 ## Step 1-3: Analysis
 
 ### Method: `DevelopmentCardActions(GameRules rules, Bank bank)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `rules` | Pointer | `null`, non-null |
-| Input | `bank` | Pointer | `null`, non-null |
-| Output | new object, or exception | Cases | created, `NullPointerException` |
+| Output | new object | Cases | created |
 
 ### Method: `buyDevelopmentCard(ResourceHand hand, int currentTurn)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `hand` | Pointer | `null`, non-null |
 | Input | `currentTurn` | Interval [0, ∞) | -1, 0 |
 | Input | hand resources | Cases | one short of the cost, exactly the cost, more than the cost |
 | Input | deck size | Interval [0, 25] | 0, 1 |
-| Input | bank stock of a cost resource | Interval [0, 19] | 18, 19 |
-| Output | | Cases | card returned, `NullPointerException`, `IllegalArgumentException`, `IllegalStateException` |
+| Output | | Cases | card returned, `IllegalArgumentException`, `IllegalStateException` |
 
 ### Method: `playYearOfPlenty(DevelopmentCard card, int currentTurn, ResourceHand hand, ResourceType first, ResourceType second)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `card`, `hand`, `first`, `second` | Pointer | `null`, non-null |
 | Input | `card` type | Cases | `YEAR_OF_PLENTY`, other |
 | Input | card playable | Boolean | playable, not playable (same turn as purchase) |
 | Input | `first`, `second` | Cases | same type, different types |
 | Input | Bank count of the requested type | Interval [needed, 19] | needed - 1, needed |
-| Output | | Cases | hand +2, `NullPointerException`, `IllegalArgumentException`, `IllegalStateException` |
+| Output | | Cases | hand +2, `IllegalArgumentException`, `IllegalStateException` |
 
 ### Method: `playMonopoly(DevelopmentCard card, int currentTurn, ResourceHand hand, List<ResourceHand> otherHands, ResourceType type)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `card`, `hand`, `otherHands`, `type` | Pointer | `null`, non-null |
 | Input | `card` type | Cases | `MONOPOLY`, other |
 | Input | card playable | Boolean | playable, not playable (same turn as purchase) |
 | Input | `otherHands` | Collection | empty, 1 hand, many hands, contains `hand` |
 | Input | other hands' count of `type` | Interval [0, ∞) | 0, 1, many |
-| Output | total taken | Interval [0, ∞) / exception | 0, 1, many, `NullPointerException`, `IllegalArgumentException`, `IllegalStateException` |
+| Output | total taken | Interval [0, ∞) / exception | 0, 1, many, `IllegalArgumentException`, `IllegalStateException` |
 
 ### Method: `playKnight(DevelopmentCard card, int currentTurn, Board board, Hex target)`
 | | Description | Category | Boundary Values |
@@ -77,23 +71,22 @@ public class DevelopmentCardActions {
 ### Method: `countVictoryPoints(List<DevelopmentCard> cards)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `cards` | Pointer | `null`, non-null |
-| Input | `cards` | Collection | empty, 1 card, many cards, contains a `null` element |
+| Input | `cards` | Collection | empty, 1 card, many cards |
 | Input | card types in `cards` | Cases | only `VICTORY_POINT`, no `VICTORY_POINT`, mixed |
 | Input | number of `VICTORY_POINT` cards | Interval [0, 5] | 0, 1, 5 |
-| Output | points | Interval [0, 5] / exception | 0, 1, many, 5, `NullPointerException` |
+| Output | points | Interval [0, 5] | 0, 1, many, 5 |
 
 ## Step 4: Test Cases
 
 ### Method under test: `DevelopmentCardActions(GameRules rules, Bank bank)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 1  | `rules = null` or `bank = null` | `NullPointerException` | :white_check_mark: |
+| Test Case 1  | Removed: callers never pass `null` | — | — |
 
 ### Method under test: `buyDevelopmentCard(ResourceHand hand, int currentTurn)` (unless a case says otherwise, the Bank first gives the hand its resources, so the Bank can accept the payment)
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 2  | `hand = null`, `currentTurn = 0` | `NullPointerException` | :white_check_mark: |
+| Test Case 2  | Removed: callers never pass `null` | — | — |
 | Test Case 3  | Hand has 1 ORE, 1 GRAIN, 1 WOOL, `currentTurn = -1` | `IllegalArgumentException`, hand and deck unchanged | :white_check_mark: |
 | Test Case 4  | Hand has 1 ORE, 1 GRAIN, 0 WOOL, `currentTurn = 0` | `IllegalStateException` with `Hand cannot afford DEVELOPMENT_CARD`, hand unchanged, deck still 25 | :white_check_mark: |
 | Test Case 5  | Hand has 1 ORE, 1 GRAIN, 1 WOOL, `currentTurn = 0` | Returns a card with `turnPurchased = 0`; hand empty; Bank back to 19 of each; deck 24 | :white_check_mark: |
@@ -105,7 +98,7 @@ public class DevelopmentCardActions {
 ### Method under test: `playYearOfPlenty(DevelopmentCard card, int currentTurn, ResourceHand hand, ResourceType first, ResourceType second)` (card bought on turn 3, `currentTurn = 4`, full Bank, empty hand unless stated)
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 9  | Any one of `card`, `hand`, `first`, `second` is `null` | `NullPointerException` | :white_check_mark: |
+| Test Case 9  | Removed: callers never pass `null` | — | — |
 | Test Case 10 | `card` is `MONOPOLY` | `IllegalArgumentException`, nothing changes | :white_check_mark: |
 | Test Case 11 | `YEAR_OF_PLENTY`, `currentTurn = 3` | `IllegalStateException`, nothing changes, card not played | :white_check_mark: |
 | Test Case 12 | `YEAR_OF_PLENTY`, `BRICK` + `ORE` | Hand 1 BRICK, 1 ORE; Bank 18 BRICK, 18 ORE; card played | :white_check_mark: |
@@ -117,7 +110,7 @@ public class DevelopmentCardActions {
 ### Method under test: `playMonopoly(DevelopmentCard card, int currentTurn, ResourceHand hand, List<ResourceHand> otherHands, ResourceType type)` (card bought on turn 3, `currentTurn = 4`, `type = WOOL`, empty hand unless stated)
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 17 | Any one of `card`, `hand`, `otherHands`, `type` is `null` | `NullPointerException` | :white_check_mark: |
+| Test Case 17 | Removed: callers never pass `null` | — | — |
 | Test Case 18 | `card` is `YEAR_OF_PLENTY` | `IllegalArgumentException`, nothing moves | :white_check_mark: |
 | Test Case 19 | `MONOPOLY`, `currentTurn = 3` | `IllegalStateException`, nothing moves, card not played | :white_check_mark: |
 | Test Case 20 | `MONOPOLY`, `otherHands` contains `hand` | `IllegalArgumentException`, nothing moves, card not played | :white_check_mark: |
@@ -139,10 +132,10 @@ public class DevelopmentCardActions {
 ### Method under test: `countVictoryPoints(List<DevelopmentCard> cards)` (every card bought on turn 3 unless stated)
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 31 | `cards = null` | `NullPointerException` | :white_check_mark: |
+| Test Case 31 | Removed: callers never pass `null` | — | — |
 | Test Case 32 | `cards` is empty | Returns 0 | :white_check_mark: |
 | Test Case 33 | `cards` has 1 `VICTORY_POINT` | Returns 1 | :white_check_mark: |
 | Test Case 34 | `cards` has 1 `KNIGHT` and 1 `MONOPOLY`, no `VICTORY_POINT` | Returns 0 | :white_check_mark: |
 | Test Case 35 | `cards` has 2 `VICTORY_POINT`, 1 `KNIGHT` already played on turn 4, and 1 `YEAR_OF_PLENTY` | Returns 2, the played `KNIGHT` adds nothing | :white_check_mark: |
 | Test Case 36 | `cards` has all 5 `VICTORY_POINT` cards | Returns 5 | :white_check_mark: |
-| Test Case 37 | `cards` has 1 `VICTORY_POINT` and 1 `null` element | `NullPointerException` | :x: |
+| Test Case 37 | Removed: callers never pass `null` | — | — |

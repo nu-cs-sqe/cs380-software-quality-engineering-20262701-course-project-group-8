@@ -22,8 +22,8 @@ public class Bank {
 
 - A new `Bank` holds 19 cards of each `ResourceType` and a shuffled deck of 25 development cards:
   14 `KNIGHT`, 5 `VICTORY_POINT`, 2 `ROAD_BUILDING`, 2 `YEAR_OF_PLENTY`, 2 `MONOPOLY`.
-- `Bank(Random random)` uses `random` to shuffle the deck so tests can control the order. `random` must not be `null` -> `NullPointerException`
-- `type` must not be `null` in any method -> `NullPointerException`
+- `Bank(Random random)` uses `random` to shuffle the deck so tests can control the order.
+- Callers never pass `null` to `Bank`, so it has no null checks (Clean Code ch. 7).
 - `amount` must be >= 1 in `hasResource`, `giveResource` and `receiveResource` -> `IllegalArgumentException`
 - `giveResource()` moves cards out of the bank. If the bank holds fewer than `amount` -> `IllegalStateException`, and the count does not change.
 - `receiveResource()` moves cards back into the bank. The bank can never hold more than 19 of a type -> `IllegalStateException`, and the count does not change.
@@ -35,36 +35,31 @@ public class Bank {
 ### Method: `Bank()`, `Bank(Random random)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `random` | Pointer | `null`, non-null |
-| Output | new bank | Cases | 19 of every resource type, 25 development cards, `NullPointerException` |
+| Output | new bank | Cases | 19 of every resource type, 25 development cards |
 
 ### Method: `getResourceCount(ResourceType type)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `type` | Pointer | `null`, non-null |
 | Input | `type` | Cases | `BRICK`, `LUMBER`, `ORE`, `GRAIN`, `WOOL` |
-| Output | count of that type | Interval [0, 19] / exception | 19, `NullPointerException` |
+| Output | count of that type | Interval [0, 19] | 19 |
 
 ### Method: `hasResource(ResourceType type, int amount)` (new bank, 19 `BRICK`)
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `type` | Pointer | `null`, non-null |
 | Input | `amount` | Interval [1, 19] | 0, 19, 20 |
-| Output | | Boolean / exception | `true`, `false`, `NullPointerException`, `IllegalArgumentException` |
+| Output | | Boolean / exception | `true`, `false`, `IllegalArgumentException` |
 
 ### Method: `giveResource(ResourceType type, int amount)` (new bank, 19 `BRICK`)
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `type` | Pointer | `null`, non-null |
 | Input | `amount` | Interval [1, 19] | 0, 1, 19, 20 |
-| Output | state change or exception | Cases | count decreases by `amount`, `NullPointerException`, `IllegalArgumentException`, `IllegalStateException` |
+| Output | state change or exception | Cases | count decreases by `amount`, `IllegalArgumentException`, `IllegalStateException` |
 
 ### Method: `receiveResource(ResourceType type, int amount)` (bank has given out 3 `BRICK`, holds 16)
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `type` | Pointer | `null`, non-null |
 | Input | `amount` | Interval [1, 3] | 0, 1, 3, 4 |
-| Output | state change or exception | Cases | count increases by `amount`, `NullPointerException`, `IllegalArgumentException`, `IllegalStateException` |
+| Output | state change or exception | Cases | count increases by `amount`, `IllegalArgumentException`, `IllegalStateException` |
 
 ### Method: `getDevelopmentCardCount()`
 | | Description | Category | Boundary Values |
@@ -85,13 +80,13 @@ public class Bank {
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 1  | New bank, `getResourceCount` called with each of the 5 types | `19` | :white_check_mark: |
-| Test Case 2  | New bank, `getResourceCount(null)` | `NullPointerException` | :white_check_mark: |
-| Test Case 3  | `new Bank(null)` | `NullPointerException` | :white_check_mark: |
+| Test Case 2  | Removed: callers never pass `null` | — | — |
+| Test Case 3  | Removed: callers never pass `null` | — | — |
 
 ### Method under test: `hasResource(ResourceType type, int amount)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 4  | New bank, `hasResource(null, 1)` | `NullPointerException` | :white_check_mark: |
+| Test Case 4  | Removed: callers never pass `null` | — | — |
 | Test Case 5  | New bank, `hasResource(BRICK, 0)` | `IllegalArgumentException` | :white_check_mark: |
 | Test Case 6  | New bank, `hasResource(BRICK, 19)` | `true` | :white_check_mark: |
 | Test Case 7  | New bank, `hasResource(BRICK, 20)` | `false` | :white_check_mark: |
@@ -99,7 +94,7 @@ public class Bank {
 ### Method under test: `giveResource(ResourceType type, int amount)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 8  | New bank, `giveResource(null, 1)` | `NullPointerException` | :white_check_mark: |
+| Test Case 8  | Removed: callers never pass `null` | — | — |
 | Test Case 9  | New bank, `giveResource(BRICK, 0)` | `IllegalArgumentException`, `getResourceCount(BRICK)` stays `19` | :white_check_mark: |
 | Test Case 10 | New bank, `giveResource(BRICK, 1)` | `getResourceCount(BRICK)` is `18` | :white_check_mark: |
 | Test Case 11 | New bank, `giveResource(BRICK, 19)` | `getResourceCount(BRICK)` is `0` | :white_check_mark: |
@@ -109,7 +104,7 @@ public class Bank {
 ### Method under test: `receiveResource(ResourceType type, int amount)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 14 | Bank holds 16 `BRICK`, `receiveResource(null, 1)` | `NullPointerException` | :white_check_mark: |
+| Test Case 14 | Removed: callers never pass `null` | — | — |
 | Test Case 15 | Bank holds 16 `BRICK`, `receiveResource(BRICK, 0)` | `IllegalArgumentException`, `getResourceCount(BRICK)` stays `16` | :white_check_mark: |
 | Test Case 16 | Bank holds 16 `BRICK`, `receiveResource(BRICK, 1)` | `getResourceCount(BRICK)` is `17` | :white_check_mark: |
 | Test Case 17 | Bank holds 16 `BRICK`, `receiveResource(BRICK, 3)` | `getResourceCount(BRICK)` is `19` | :white_check_mark: |

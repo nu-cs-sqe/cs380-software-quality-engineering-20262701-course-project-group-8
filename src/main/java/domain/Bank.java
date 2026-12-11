@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Random;
 
 public class Bank {
@@ -27,7 +26,6 @@ public class Bank {
     }
 
     public Bank(Random random) {
-        Objects.requireNonNull(random);
         for (ResourceType type : ResourceType.values()) {
             resources.put(type, RESOURCE_SUPPLY);
         }
@@ -46,12 +44,10 @@ public class Bank {
     }
 
     public int getResourceCount(ResourceType type) {
-        Objects.requireNonNull(type);
         return resources.get(type);
     }
 
     public boolean hasResource(ResourceType type, int amount) {
-        Objects.requireNonNull(type);
         if (amount < 1) {
             throw new IllegalArgumentException(INVALID_AMOUNT_MESSAGE);
         }
@@ -59,7 +55,6 @@ public class Bank {
     }
 
     public void giveResource(ResourceType type, int amount) {
-        Objects.requireNonNull(type);
         if (amount < 1) {
             throw new IllegalArgumentException(INVALID_AMOUNT_MESSAGE);
         }
@@ -71,7 +66,6 @@ public class Bank {
     }
 
     public void receiveResource(ResourceType type, int amount) {
-        Objects.requireNonNull(type);
         if (amount < 1) {
             throw new IllegalArgumentException(INVALID_AMOUNT_MESSAGE);
         }

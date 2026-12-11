@@ -41,7 +41,7 @@ public class GameRules {
 
 Rules are taken from the official CATAN base rules (2020), see `docs/requirements/game-rules.md`.
 
-- Any object or enum argument must not be `null` -> `NullPointerException`.
+- Callers never pass `null` to `GameRules`, so it has no null checks (Clean Code ch. 7).
 - `isValidPlayerCount()`: a game needs 3 to 4 players. Any other count returns `false`.
 - Rule constants live only in `GameRules`; `Game` and `GameLoop` read them from here instead of keeping their own copies (Clean Code ch. 17, G5 Duplication / G25 Replace Magic Numbers with Named Constants):
   - `MIN_PLAYERS` / `MAX_PLAYERS`: 3 and 4 players, the base game limits.
@@ -83,35 +83,29 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 ### Method: `canAfford(ResourceHand hand, PurchaseType type)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `hand` | Pointer | `null`, non-null |
-| Input | `type` | Pointer | `null`, non-null |
 | Input | `type` | Cases | `ROAD`, `SETTLEMENT`, `CITY`, `DEVELOPMENT_CARD` |
 | Input | count of each required resource | Interval [cost, ∞) | cost - 1, cost |
-| Output | | Boolean / exception | `true`, `false`, `NullPointerException` |
+| Output | | Boolean | `true`, `false` |
 
 ### Method: `payCost(ResourceHand hand, Bank bank, PurchaseType type)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `hand`, `bank`, `type` | Pointer | `null`, non-null |
 | Input | `hand` | Cases | cannot afford, exactly the cost, more than the cost |
-| Input | bank stock of a cost resource | Interval [0, 19] | 19 - cost, 20 - cost |
-| Output | state change or exception | Cases | hand decreases by the cost and bank increases by the cost, `NullPointerException`, `IllegalStateException` |
+| Output | state change or exception | Cases | hand decreases by the cost and bank increases by the cost, `IllegalStateException` |
 
 ### Method: `canMoveRobberTo(Hex target)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `target` | Pointer | `null`, non-null |
 | Input | `target` holds the robber | Boolean | `true`, `false` |
 | Input | `target` terrain | Cases | desert, other terrain |
-| Output | | Boolean / exception | `true`, `false`, `NullPointerException` |
+| Output | | Boolean | `true`, `false` |
 
 ### Method: `canPlayDevelopmentCard(DevelopmentCard card, int currentTurn, int cardsPlayedThisTurn)` (`KNIGHT` bought on turn 3)
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `card` | Pointer | `null`, non-null |
 | Input | `cardsPlayedThisTurn` | Interval [0, 0] | -1, 0, 1 |
 | Input | `card.canBePlayed(currentTurn)` | Boolean | `true` (turn 4), `false` (turn 3) |
-| Output | | Boolean / exception | `true`, `false`, `NullPointerException`, `IllegalArgumentException` |
+| Output | | Boolean / exception | `true`, `false`, `IllegalArgumentException` |
 
 ### Method: `roadWins(int length)`
 | | Description | Category | Boundary Values |
@@ -132,10 +126,8 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 ### Method: `costOf(PurchaseType type)`
 | | Description | Category | Boundary Values |
 |---|---|---|---|
-| Input | `type` | Pointer | `null`, non-null |
 | Input | `type` | Cases | `ROAD`, `SETTLEMENT`, `CITY`, `DEVELOPMENT_CARD` |
 | Output | Resource costs | Cases | Correct immutable map for each purchase type |
-| Output | Invalid argument | Exception | `NullPointerException` |
 | Output | Attempt to modify returned map | Exception | `UnsupportedOperationException` |
 
 ### Method: `qualifiesForLargestArmy(int knightCount, int holderKnightCount)`
@@ -176,8 +168,8 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 ### Method under test: `canAfford(ResourceHand hand, PurchaseType type)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 10 | `canAfford(null, ROAD)` | `NullPointerException` | :white_check_mark: |
-| Test Case 11 | Empty hand, `canAfford(hand, null)` | `NullPointerException` | :white_check_mark: |
+| Test Case 10 | Removed: callers never pass `null` | — | — |
+| Test Case 11 | Removed: callers never pass `null` | — | — |
 | Test Case 12 | Hand: 1 `BRICK`, 1 `LUMBER`; `canAfford(hand, ROAD)` | `true` | :white_check_mark: |
 | Test Case 13 | Hand: 1 `BRICK`; `canAfford(hand, ROAD)` | `false` | :white_check_mark: |
 | Test Case 14 | Hand: 1 `BRICK`, 1 `LUMBER`, 1 `WOOL`, 1 `GRAIN`; `canAfford(hand, SETTLEMENT)` | `true` | :white_check_mark: |
@@ -191,7 +183,7 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 ### Method under test: `payCost(ResourceHand hand, Bank bank, PurchaseType type)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 21 | `payCost` called with `hand = null`, `bank = null`, or `type = null` (one at a time) | `NullPointerException` | :white_check_mark: |
+| Test Case 21 | Removed: callers never pass `null` | — | — |
 | Test Case 22 | Bank gave out 3 `ORE` and 2 `GRAIN` (holds 16 `ORE`, 17 `GRAIN`); hand: 3 `ORE`, 2 `GRAIN`; `payCost(hand, bank, CITY)` | Hand has 0 `ORE`, 0 `GRAIN`; bank has 19 `ORE`, 19 `GRAIN` | :white_check_mark: |
 | Test Case 23 | Bank gave out 2 `BRICK` and 2 `LUMBER`; hand: 2 `BRICK`, 2 `LUMBER`; `payCost(hand, bank, ROAD)` | Hand has 1 `BRICK`, 1 `LUMBER`; bank has 18 `BRICK`, 18 `LUMBER` | :white_check_mark: |
 | Test Case 24 | Bank gave out 1 `BRICK`, 1 `LUMBER`, 1 `WOOL`; hand: 1 `BRICK`, 1 `LUMBER`, 1 `WOOL`; `payCost(hand, bank, SETTLEMENT)` | `IllegalStateException`; hand and bank counts do not change | :white_check_mark: |
@@ -199,7 +191,7 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 ### Method under test: `canMoveRobberTo(Hex target)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 25 | `canMoveRobberTo(null)` | `NullPointerException` | :white_check_mark: |
+| Test Case 25 | Removed: callers never pass `null` | — | — |
 | Test Case 26 | Target is a `FORESTS` hex that holds the robber | `false` | :white_check_mark: |
 | Test Case 27 | Target is a `HILLS` hex without the robber | `true` | :white_check_mark: |
 | Test Case 28 | Target is the `DESERTS` hex after the robber left it | `true` | :white_check_mark: |
@@ -207,7 +199,7 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 ### Method under test: `canPlayDevelopmentCard(DevelopmentCard card, int currentTurn, int cardsPlayedThisTurn)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 29 | `canPlayDevelopmentCard(null, 4, 0)` | `NullPointerException` | :white_check_mark: |
+| Test Case 29 | Removed: callers never pass `null` | — | — |
 | Test Case 30 | `KNIGHT` bought on turn 3; `canPlayDevelopmentCard(card, 4, -1)` | `IllegalArgumentException` | :white_check_mark: |
 | Test Case 31 | `KNIGHT` bought on turn 3; `canPlayDevelopmentCard(card, 4, 0)` | `true` | :white_check_mark: |
 | Test Case 32 | `KNIGHT` bought on turn 3; `canPlayDevelopmentCard(card, 4, 1)` | `false` | :white_check_mark: |
@@ -248,7 +240,7 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 | Test Case 50 | `costOf(SETTLEMENT)` | Map containing 1 BRICK, 1 LUMBER, 1 WOOL, and 1 GRAIN | :white_check_mark: |
 | Test Case 51 | `costOf(CITY)` | Map containing 3 ORE and 2 GRAIN | :white_check_mark: |
 | Test Case 52 | `costOf(DEVELOPMENT_CARD)` | Map containing 1 ORE, 1 WOOL, and 1 GRAIN | :white_check_mark: |
-| Test Case 53 | `costOf(null)` | `NullPointerException` | :white_check_mark: |
+| Test Case 53 | Removed: callers never pass `null` | — | — |
 | Test Case 54 | Caller attempts to modify returned cost map | `UnsupportedOperationException`; original cost remains unchanged | :white_check_mark: |
 
 ### Method under test: `roadWins(int length)`

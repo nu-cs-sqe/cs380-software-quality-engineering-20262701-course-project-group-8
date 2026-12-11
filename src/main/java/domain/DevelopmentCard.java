@@ -1,14 +1,12 @@
 package domain;
 
-import java.util.Objects;
-
 public final class DevelopmentCard {
     private final DevelopmentCardType type;
     private final int turnPurchased;
     private boolean played;
 
     public DevelopmentCard(DevelopmentCardType type, int turnPurchased) {
-        this.type = Objects.requireNonNull(type);
+        this.type = type;
         this.turnPurchased = turnPurchased;
         if (turnPurchased < 0) {
             throw new IllegalArgumentException("turnPurchased must be >= 0");
