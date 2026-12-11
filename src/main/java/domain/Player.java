@@ -72,7 +72,6 @@ public class Player {
     }
 
     public void addDevelopmentCard(DevelopmentCard card) {
-        Objects.requireNonNull(card, "Error: Development card cannot be a null value");
         developmentCards.add(card);
     }
 
