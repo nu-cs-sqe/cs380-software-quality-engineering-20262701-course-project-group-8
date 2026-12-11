@@ -1,7 +1,6 @@
 package domain;
 
 import java.util.Map;
-import java.util.Objects;
 
 public class GameRules {
     public static final int MIN_PLAYERS = 3;
@@ -43,7 +42,6 @@ public class GameRules {
     }
 
     static Map<ResourceType, Integer> costOf(PurchaseType type) {
-        Objects.requireNonNull(type);
         return COSTS.get(type);
     }
 
