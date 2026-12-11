@@ -54,4 +54,21 @@ public class GameRobberTest {
         assertTrue(target.hasRobber());
         assertFalse(desert.hasRobber());
     }
+
+    private Hex robberOnSettlementOfB() {
+        Hex target = firstHexWithoutRobber();
+        game.moveRobber(target);
+        b.addIntersection(
+            game.getBoard().getVerticesAt(target).get(0), Building.SETTLEMENT);
+        b.addResource(ResourceType.WOOL, 1);
+        return target;
+    }
+
+    // TC161
+    @Test
+    public void robberVictims_opponentOnRobberHexWithOneCard_returnsOpponent() {
+        robberOnSettlementOfB();
+
+        assertEquals(List.of(b), game.robberVictims());
+    }
 }

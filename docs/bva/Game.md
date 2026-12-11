@@ -705,6 +705,6 @@ Players are `A` (current), `B`, `C`, in `PLAYING`.
 |---|---|---|---|
 | Test Case 159 | New game; robber on the desert | `robberMovableHexes()` returns the 18 other hexes in board order | :white_check_mark: |
 | Test Case 160 | Robber on the desert; `moveRobber(X)` for another board hex `X` | `X` has the robber; the desert does not | :white_check_mark: |
-| Test Case 161 | Robber moved to `X`; `B` has a settlement on `X` and 1 wool | `robberVictims()` returns `[B]` | :x: |
+| Test Case 161 | Robber moved to `X`; `B` has a settlement on `X` and 1 wool | `robberVictims()` returns `[B]` | :white_check_mark: |
 | Test Case 162 | Robber moved to `X`; `B` has a settlement on `X` and 1 wool; `stealFrom(B)` | Returns `WOOL`; `A` has 1 wool; `B` has 0 cards | :x: |
 | Test Case 163 | `A` has 1 lumber taken from the bank (bank has 18); `discardToBank(A, LUMBER)` | `A` has 0 lumber; bank has 19 lumber | :x: |

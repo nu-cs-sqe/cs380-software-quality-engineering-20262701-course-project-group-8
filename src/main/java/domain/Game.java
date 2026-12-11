@@ -448,6 +448,10 @@ public final class Game {
         robber.moveTo(hex);
     }
 
+    public List<Player> robberVictims() {
+        return robber.victims(getCurrentPlayer(), players);
+    }
+
     private void validateTradingPlayer(Player player) {
         validatePlayingPhase();
         validateCurrentPlayer(player);
