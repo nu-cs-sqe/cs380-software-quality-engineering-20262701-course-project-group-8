@@ -452,6 +452,10 @@ public final class Game {
         return robber.victims(getCurrentPlayer(), players);
     }
 
+    public ResourceType stealFrom(Player victim) {
+        return robber.steal(getCurrentPlayer(), victim);
+    }
+
     private void validateTradingPlayer(Player player) {
         validatePlayingPhase();
         validateCurrentPlayer(player);

@@ -71,4 +71,16 @@ public class GameRobberTest {
 
         assertEquals(List.of(b), game.robberVictims());
     }
+
+    // TC162
+    @Test
+    public void stealFrom_opponentWithOneWool_movesWoolToCurrentPlayer() {
+        robberOnSettlementOfB();
+
+        ResourceType stolen = game.stealFrom(b);
+
+        assertEquals(ResourceType.WOOL, stolen);
+        assertEquals(1, a.getResourceCount(ResourceType.WOOL));
+        assertEquals(0, b.getResourceTotal());
+    }
 }
