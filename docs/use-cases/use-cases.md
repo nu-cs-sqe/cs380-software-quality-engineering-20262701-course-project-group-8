@@ -6,16 +6,16 @@
 | UC-02 | Select Language | Implemented in console game loop |
 | UC-03 | Place Initial Settlements and Roads | Implemented |
 | UC-04 | Roll Dice and Collect Resources | Implemented in the console game loop |
-| UC-05 | Build Road | Implemented in the console game loop; Longest Road is not awarded |
+| UC-05 | Build Road | Implemented in the console game loop; a continuous road of 5 ends the game instead of awarding 2 points |
 | UC-06 | Build Settlement | Implemented in the console game loop |
 | UC-07 | Upgrade Settlement to City | Implemented in the console game loop |
 | UC-08 | Handle a Roll of Seven and Move Robber | Implemented in the console game loop |
 | UC-09 | Trade Resources | Implemented in the console game loop |
 | UC-10 | Buy Development Card | Implemented in the console game loop |
 | UC-11 | Play Development Card | Partial: domain implementation only |
-| UC-12 | Earn Special Victory Point Awards | Partial: qualification rules only |
-| UC-13 | End Turn | Implemented in console game loop |
-| UC-14 | Win Game | Implemented in console game loop; scoring sources incomplete |
+| UC-12 | Earn Special Victory Point Awards | Partial: continuous road length is computed; the 2-point award, ties, and Largest Army are not |
+| UC-13 | End Turn | Implemented in the console game loop; ending a turn does not check for 10 victory points |
+| UC-14 | Win Game | Partial: the game ends when a player builds a continuous road of 5, not at 10 victory points |
 | UC-15 | Quit Game | Implemented in console game loop |
 
 # User Story: Initialize a New Catan Game
@@ -89,7 +89,7 @@ Acceptance Criteria:
 - Alternate Flows:
   - 2.a If the input is blank, nonnumeric, or outside the available choices, the system displays an error and accepts another choice.
 - Postconditions: The selected language is used for subsequent console prompts.
-- Implementation Notes: Implemented by `GameLoop`, `LanguageSelector`, `LanguageCatalog`, and `Messages`. The current console prompts, including setup, building, and trading, use the selected language.
+- Implementation Notes: Implemented by `GameLoop`, `LanguageSelector`, `LanguageCatalog`, and `Messages`. The current console prompts, including setup, building, trading, harbors, development-card purchases, and the roll of 7, use the selected language.
 - Related tests: `GameLoopTest`, `LanguageSelectorTest`, `LanguageCatalogTest`, `MessagesTest`.
 
 # User Story: Place Starting Pieces
@@ -191,8 +191,8 @@ Acceptance Criteria:
   - 3.a Invalid, occupied, or disconnected edge: reject the selection without changing state.
   - 4.a Insufficient resources or no road pieces remaining: reject the purchase without deducting resources.
 - Postconditions: One road is added, the appropriate resources are paid, and the turn continues.
-- Implementation Notes: `Game.buildRoad` checks the playing phase, `legalRoads()`, the 15-road limit, and the full cost before paying 1 brick and 1 lumber and recording the road. Menu choice 3 lists those edges and builds the selected one. A rejected build prints `turn.cannot` and leaves the hand unchanged. Longest Road (UC-12) is not reevaluated.
-- Related tests: `GameTest`, `GameLoopTest`, `GameRulesTest`, `PlayerTest`, `IntersectionsTest`.
+- Implementation Notes: `Game.buildRoad` checks the playing phase, `legalRoads()`, the 15-road limit, and the full cost before paying 1 brick and 1 lumber and recording the road. Menu choice 3 lists those edges and builds the selected one. A rejected build prints `turn.cannot` and leaves the hand unchanged. After the road is placed, `Game.longestRoadLength` measures that player's longest continuous route. A route of 5 or more calls `endGame`. The console then prints `game.longestRoadWinner` and stops. This does not award 2 victory points and does not compare the route with another player's road.
+- Related tests: `GameTest`, `GameLoopTest`, `LongestRoadTest`, `GameRulesTest`, `PlayerTest`, `IntersectionsTest`.
 
 ## Use Case 6: Build Settlement
 
@@ -397,8 +397,8 @@ Acceptance Criteria:
   - 2.a Qualification threshold not met: no new award.
   - 2.b A challenger ties the current holder: no transfer if the holder remains eligible.
 - Postconditions: Award ownership and associated points reflect the game state.
-- Implementation Notes: `GameRules` provides threshold and strict-exceedance checks only. Continuous road computation, played Knight tracking, award ownership, tie handling, and point removal are not implemented.
-- Related tests: `GameRulesTest`.
+- Implementation Notes: `Game.longestRoadLength` walks one player's own roads and returns the longest continuous route. `Game.buildRoad` ends the game when that length reaches 5. An opponent's settlement does not break the route. `GameRules` still only answers whether one length or knight count beats a holder. Award ownership, the 2 victory points, tie handling, and Largest Army are not implemented.
+- Related tests: `LongestRoadTest`, `GameRulesTest`.
 
 # User Story: Manage Turns and Game Completion
 
@@ -425,7 +425,7 @@ Acceptance Criteria:
   - 1.a Invalid or unsupported menu input: display an error and show the menu again without advancing.
   - 2.a The player has at least ten points: invoke UC-14 instead of advancing.
 - Postconditions: The next player is current or the game is finished.
-- Implementation Notes: Implemented in `GameLoop.playTurn`, `GameRules.isWinner`, and `Game.advanceTurn`.
+- Implementation Notes: Menu choice 1 calls `Game.advanceTurn`, which moves to the next player and wraps after the last player. It does not check victory points. A player with 10 points stays in `PLAYING`, and the turn advances. An invalid menu choice prints `turn.invalid` and does not advance.
 - Related tests: `GameLoopTest`, `GameTest`, `GameRulesTest`.
 
 ## Use Case 14: Win Game
@@ -441,8 +441,8 @@ Acceptance Criteria:
   - 1.a Fewer than ten points: gameplay continues.
   - 1.b The threshold is reached outside the player's own turn: do not declare that player the winner until their turn.
 - Postconditions: The winner is recorded, the phase is `FINISHED`, and no further turns are played.
-- Implementation Notes: `GameLoop.endTurn` checks the stored victory-point total only when End turn is selected. Settlements and cities contribute to that total. Longest Road, Largest Army, and victory-point cards do not. `Game.endGame` records a participant as the winner and does not check the score itself.
-- Related tests: `GameLoopTest`, `GameTest`, `GameRulesTest`.
+- Implementation Notes: The console does not declare a winner from the stored victory-point total. Settlements and cities still add to that total, but End turn does not read it. `Game.buildRoad` ends the game when the current player's longest continuous road reaches 5. `GameLoop` then prints `game.longestRoadWinner` with that length and stops. Longest Road is not a separate award of 2 points. Largest Army and victory-point cards are not included. `Game.endGame` records a participant as the winner and does not check the score itself.
+- Related tests: `GameLoopTest`, `LongestRoadTest`, `GameTest`, `GameRulesTest`.
 
 ## Use Case 15: Quit Game
 
