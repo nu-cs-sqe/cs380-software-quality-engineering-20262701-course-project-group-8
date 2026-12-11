@@ -252,7 +252,7 @@ The original test numbers are retained. TC 2–3 were absent from the existing t
 | Test Case 16 | Player has 2 wool; remove 1 wool | Wool quantity becomes 1 | :white_check_mark: |
 | Test Case 17 | Player has 2 wool; remove 2 wool | Wool quantity becomes 0 | :white_check_mark: |
 | Test Case 18 | Player has 2 wool; remove 3 wool | `IllegalStateException` | :white_check_mark: |
-| Test Case 68 | Player has 2 brick; remove 3 brick | `IllegalStateException` with message "Not enough BRICK to remove" | :white_check_mark: |
+| Test Case 68 | Player has 2 brick; remove 3 brick | `IllegalStateException` with message "Error: Not enough BRICK to remove" | :white_check_mark: |
 
 ### Method under test: `getResourceCount(ResourceType resource)`
 
