@@ -124,6 +124,11 @@ public class Player {
         return intersections.getRoadLocations();
     }
 
+    public boolean hasBuildingAt(Vertex vertex) {
+        return getSettlementLocations().contains(vertex)
+            || getCityLocations().contains(vertex);
+    }
+
     public void addIntersection(Vertex vertex, Building building) {
         intersections.addBuilding(vertex, building);
     }

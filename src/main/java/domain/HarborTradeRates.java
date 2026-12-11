@@ -32,8 +32,7 @@ public final class HarborTradeRates {
 
     private static boolean hasAccess(Player player, Harbor harbor) {
         for (Vertex vertex : harbor.getEdge().getEndpoints()) {
-            if (player.getSettlementLocations().contains(vertex)
-                || player.getCityLocations().contains(vertex)) {
+            if (player.hasBuildingAt(vertex)) {
                 return true;
             }
         }

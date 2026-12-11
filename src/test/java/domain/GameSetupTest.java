@@ -407,6 +407,8 @@ public class GameSetupTest {
         expect(bob.getCityLocations())
             .andStubReturn(List.of());
 
+        GameTestFixtures.stubBuildingQuery(bob);
+
         expect(bob.getRoadLocations())
             .andStubReturn(List.of(occupiedRoad));
 
@@ -645,6 +647,8 @@ public class GameSetupTest {
 
         expect(player.getCityLocations())
             .andStubReturn(List.of());
+
+        GameTestFixtures.stubBuildingQuery(player);
 
         expect(player.getSettlementCount())
             .andStubAnswer(settlements::size);

@@ -30,6 +30,17 @@ public final class Edge {
         return List.of(first, second);
     }
 
+    public boolean touches(Vertex vertex) {
+        return first.equals(vertex) || second.equals(vertex);
+    }
+
+    public Vertex otherEnd(Vertex vertex) {
+        if (!touches(vertex)) {
+            throw new IllegalArgumentException("Error: Vertex is not an endpoint of this edge");
+        }
+        return first.equals(vertex) ? second : first;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

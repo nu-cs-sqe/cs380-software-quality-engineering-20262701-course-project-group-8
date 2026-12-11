@@ -11,6 +11,11 @@ public class GameRules {
     public static final int MIN_LONGEST_ROAD = 5;
     public static final int MIN_LARGEST_ARMY = 3;
     public static final int WINNING_POINTS = 10;
+    public static final int ROBBER_ROLL = 7;
+    public static final int MAX_ROADS = 15;
+    public static final int MAX_SETTLEMENTS = 5;
+    public static final int MAX_CITIES = 4;
+    public static final int BUILDING_VICTORY_POINTS = 1;
 
     private static final Map<PurchaseType, Map<ResourceType, Integer>> COSTS = Map.of(
             PurchaseType.ROAD,

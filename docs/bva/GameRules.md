@@ -20,6 +20,11 @@ public class GameRules {
     public static final int MIN_LONGEST_ROAD = 5;
     public static final int MIN_LARGEST_ARMY = 3;
     public static final int WINNING_POINTS = 10;
+    public static final int ROBBER_ROLL = 7;
+    public static final int MAX_ROADS = 15;
+    public static final int MAX_SETTLEMENTS = 5;
+    public static final int MAX_CITIES = 4;
+    public static final int BUILDING_VICTORY_POINTS = 1;
 
     public boolean isValidPlayerCount(int playerCount)
     public int getDiscardCount(int handSize)
@@ -37,6 +42,12 @@ Rules are taken from the official CATAN base rules (2020), see `docs/requirement
 
 - Any object or enum argument must not be `null` -> `NullPointerException`.
 - `isValidPlayerCount()`: a game needs 3 to 4 players. Any other count returns `false`.
+- Rule constants live only in `GameRules`; `Game` and `GameLoop` read them from here instead of keeping their own copies (Clean Code ch. 17, G5 Duplication / G25 Replace Magic Numbers with Named Constants):
+  - `MIN_PLAYERS` / `MAX_PLAYERS`: 3 and 4 players, the base game limits.
+  - `ROBBER_ROLL`: a roll of 7 produces nothing and activates the robber.
+  - `MAX_ROADS` / `MAX_SETTLEMENTS` / `MAX_CITIES`: each player's supply of 15 roads, 5 settlements, and 4 cities.
+  - `BUILDING_VICTORY_POINTS`: a settlement is worth 1 point, and upgrading it to a city adds 1 more.
+  - Constants have no behavior of their own; the existing `Game` piece-limit, player-count, and production tests cover them.
 - `getDiscardCount()`: when a 7 is rolled, a player with more than 7 cards discards half, rounded down (p11). A player with 7 or fewer discards 0. `handSize` < 0 -> `IllegalArgumentException`.
 - Building costs (p4-5):
   - `ROAD` = 1 `BRICK` + 1 `LUMBER`

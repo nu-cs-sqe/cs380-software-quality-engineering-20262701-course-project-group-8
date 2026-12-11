@@ -34,6 +34,8 @@ public class HarborTradeRatesTest {
         expect(alice.getCityLocations())
             .andStubReturn(List.of());
 
+        GameTestFixtures.stubBuildingQuery(alice);
+
         replay(alice);
 
         assertEquals(3, HarborTradeRates.getRate(
@@ -79,6 +81,8 @@ public class HarborTradeRatesTest {
         expect(alice.getCityLocations())
             .andStubReturn(List.of());
 
+        GameTestFixtures.stubBuildingQuery(alice);
+
         replay(alice);
 
         assertEquals(4, HarborTradeRates.getRate(
@@ -110,6 +114,8 @@ public class HarborTradeRatesTest {
 
         expect(alice.getCityLocations())
             .andStubReturn(List.of(edge.getEndpoints().get(1)));
+
+        GameTestFixtures.stubBuildingQuery(alice);
 
         replay(alice);
 
@@ -143,6 +149,8 @@ public class HarborTradeRatesTest {
         expect(alice.getCityLocations())
             .andStubReturn(List.of());
 
+        GameTestFixtures.stubBuildingQuery(alice);
+
         replay(alice);
 
         assertEquals(2, HarborTradeRates.getRate(
@@ -174,6 +182,8 @@ public class HarborTradeRatesTest {
 
         expect(alice.getCityLocations())
             .andStubReturn(List.of());
+
+        GameTestFixtures.stubBuildingQuery(alice);
 
         replay(alice);
 
@@ -208,6 +218,8 @@ public class HarborTradeRatesTest {
 
         expect(alice.getCityLocations())
             .andStubReturn(List.of());
+
+        GameTestFixtures.stubBuildingQuery(alice);
 
         replay(alice);
 
@@ -245,6 +257,8 @@ public class HarborTradeRatesTest {
 
         expect(alice.getCityLocations())
             .andStubReturn(List.of());
+
+        GameTestFixtures.stubBuildingQuery(alice);
 
         replay(alice);
 
