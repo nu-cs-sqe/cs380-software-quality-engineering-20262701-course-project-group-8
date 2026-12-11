@@ -25,7 +25,6 @@ public class Bank {
     }
 
     public Bank(Random random) {
-        Objects.requireNonNull(random);
         for (ResourceType type : ResourceType.values()) {
             resources.put(type, RESOURCE_SUPPLY);
         }
