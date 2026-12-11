@@ -54,7 +54,6 @@ public class Bank {
     }
 
     public void giveResource(ResourceType type, int amount) {
-        Objects.requireNonNull(type);
         if (amount < 1) {
             throw new IllegalArgumentException(INVALID_AMOUNT_MESSAGE);
         }

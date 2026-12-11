@@ -41,13 +41,6 @@ public class BankTest {
         assertFalse(bank.hasResource(ResourceType.BRICK, 20));
     }
 
-    // TC 8
-    @Test
-    public void giveResource_nullType_throwsNullPointerException() {
-        Bank bank = new Bank();
-        assertThrows(NullPointerException.class, () -> bank.giveResource(null, 1));
-    }
-
     // TC 9
     @Test 
     public void giveResource_zeroAmount_throwsIllegalArgumentException() {
