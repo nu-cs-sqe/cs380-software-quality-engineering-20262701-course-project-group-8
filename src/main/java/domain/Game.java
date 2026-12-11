@@ -1,15 +1,12 @@
 package domain;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
 public final class Game {
 
-    private static final int SECOND_SETUP_ROUND = 1;
-    private static final int SETUP_ROUNDS = 2;
 
     private final List<Player> players;
     private final Board board;
@@ -17,12 +14,9 @@ public final class Game {
     private GamePhase phase;
     private int currentPlayerIndex;
     private int turnNumber;
-    private int setupIndex;
-    private int setupRound;
-    private boolean awaitingRoad;
-    private Vertex pendingSettlement;
     private final TradeActions tradeActions;
     private final ResourceProduction production;
+    private final SetupRounds setup;
 
     public Game(List<Player> players) {
         this(players, new Random());
@@ -41,6 +35,7 @@ public final class Game {
         this.currentPlayerIndex = 0;
         this.tradeActions = new TradeActions(this.players);
         this.production = new ResourceProduction(board, bank, this.players);
+        this.setup = new SetupRounds(this.players);
     }
 
     private static void validatePlayerCount(List<Player> players) {
@@ -125,15 +120,15 @@ public final class Game {
     }
 
     public Player getSetupPlayer() {
-        return roundOrder().get(setupIndex);
+        return setup.currentPlayer();
     }
 
     public boolean isSetupFinished() {
-        return phase == GamePhase.SETUP && setupRound >= SETUP_ROUNDS;
+        return phase == GamePhase.SETUP && setup.isFinished();
     }
 
     public List<Vertex> legalSetupSettlements() {
-        if (!canPlaceSetupPieces() || awaitingRoad) {
+        if (!canPlaceSetupPieces() || setup.isAwaitingRoad()) {
             return List.of();
         }
 
@@ -166,14 +161,14 @@ public final class Game {
     }
 
     public List<Edge> legalSetupRoads() {
-        if (!canPlaceSetupPieces() || !awaitingRoad) {
+        if (!canPlaceSetupPieces() || !setup.isAwaitingRoad()) {
             return List.of();
         }
 
         List<Edge> sites = new ArrayList<>();
 
         for (Edge edge : board.getEdges()) {
-            if (edge.touches(pendingSettlement) && !roadTaken(edge)) {
+            if (edge.touches(setup.pendingSettlement()) && !roadTaken(edge)) {
                 sites.add(edge);
             }
         }
@@ -192,8 +187,7 @@ public final class Game {
 
         grantStartingResources(player, vertex);
 
-        pendingSettlement = vertex;
-        awaitingRoad = true;
+        setup.settlementPlaced(vertex);
     }
 
     public void placeRoad(Edge edge) {
@@ -202,10 +196,7 @@ public final class Game {
 
         getSetupPlayer().addRoad(edge);
 
-        awaitingRoad = false;
-        pendingSettlement = null;
-
-        advanceSetup();
+        setup.roadPlaced();
     }
 
     private void validateSettlementTurn() {
@@ -219,7 +210,7 @@ public final class Game {
                 "Error: Setup placements are already finished");
         }
 
-        if (awaitingRoad) {
+        if (setup.isAwaitingRoad()) {
             throw new IllegalStateException(
                 "Error: Place a road before placing another settlement");
         }
@@ -238,7 +229,7 @@ public final class Game {
     }
 
     private void validateRoadTurn() {
-        if (!awaitingRoad) {
+        if (!setup.isAwaitingRoad()) {
             throw new IllegalStateException(
                 "Error: Place a settlement before placing a road");
         }
@@ -250,7 +241,7 @@ public final class Game {
                 "Error: Edge does not belong to this board");
         }
 
-        if (!edge.touches(pendingSettlement)) {
+        if (!edge.touches(setup.pendingSettlement())) {
             throw new IllegalArgumentException(
                 "Error: Road must connect to the new settlement");
         }
@@ -261,25 +252,8 @@ public final class Game {
         }
     }
 
-    private List<Player> roundOrder() {
-        if (setupRound != SECOND_SETUP_ROUND) {
-            return players;
-        }
-        List<Player> reverse = new ArrayList<>(players);
-        Collections.reverse(reverse);
-        return reverse;
-    }
-
-    private void advanceSetup() {
-        setupIndex = setupIndex + 1;
-        if (setupIndex >= players.size()) {
-            setupRound = setupRound + 1;
-            setupIndex = 0;
-        }
-    }
-
     private void grantStartingResources(Player player, Vertex vertex) {
-        if (setupRound == SECOND_SETUP_ROUND) {
+        if (setup.isSecondRound()) {
             production.grantStartingResources(player, vertex);
         }
     }
