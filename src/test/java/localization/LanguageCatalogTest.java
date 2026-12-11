@@ -122,7 +122,7 @@ public class LanguageCatalogTest {
     }
 
     @Test
-    public void readProperties_unreadableStream_throwsUncheckedIOException() {
+    public void readProperties_unreadableStream_throwsUncheckedIoException() {
         InputStream broken = new InputStream() {
             @Override
             public int read() throws IOException {
