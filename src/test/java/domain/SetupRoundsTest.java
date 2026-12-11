@@ -1,0 +1,44 @@
+package domain;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class SetupRoundsTest {
+
+    private Player alice;
+    private Player bob;
+    private Player cara;
+    private SetupRounds rounds;
+
+    @BeforeEach
+    public void setUp() {
+        alice = new Player("Alice", PlayerColor.RED);
+        bob = new Player("Bob", PlayerColor.BLUE);
+        cara = new Player("Cara", PlayerColor.ORANGE);
+        rounds = new SetupRounds(List.of(alice, bob, cara));
+    }
+
+    // TC1
+    @Test
+    public void currentPlayer_noPlacements_returnsFirstPlayer() {
+        assertEquals(alice, rounds.currentPlayer());
+    }
+
+    private static void place(SetupRounds rounds, int placements) {
+        for (int i = 0; i < placements; i++) {
+            rounds.settlementPlaced(vertex(i));
+            rounds.roadPlaced();
+        }
+    }
+
+    private static Vertex vertex(int n) {
+        return new Vertex(
+            new HexCoordinate(n, 0),
+            new HexCoordinate(n, 1),
+            new HexCoordinate(n + 1, 0));
+    }
+}

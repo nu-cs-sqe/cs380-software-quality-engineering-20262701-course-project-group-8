@@ -50,7 +50,7 @@ final class SetupRounds {
 ### Method under test: `currentPlayer()`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 1  | Players `A`, `B`, `C`; no placements | `A` |:x:|
+| Test Case 1  | Players `A`, `B`, `C`; no placements | `A` |:white_check_mark:|
 | Test Case 2  | Players `A`, `B`, `C`; 1 placement | `B` |:x:|
 | Test Case 3  | Players `A`, `B`, `C`; 3 placements (first round done) | `C` |:x:|
 | Test Case 4  | Players `A`, `B`, `C`; 4 placements | `B` |:x:|
