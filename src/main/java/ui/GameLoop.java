@@ -447,7 +447,7 @@ public final class GameLoop {
             out.println(messages.get(CANNOT_BUILD));
             return;
         }
-        out.println(messages.format(SETTLEMENT_PROMPT, player.getName()));
+        out.println(messages.format("turn.cityPrompt", player.getName()));
         printVertices(game, messages, sites);
         Vertex vertex = sites.get(readListedChoice(messages, sites.size()) - 1);
         tryBuild(messages, player, () -> game.buildCity(vertex));

@@ -401,7 +401,7 @@ The three turn-menu build lists end with `0. Cancel` (`turn.cancel`, printed thr
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
 | Test Case 35 | The current player has no settlements; input `5` then `2` | `turn.cannot` is printed; the game quits on `2` | :white_check_mark: |
-| Test Case 36 | The player has a settlement and can pay; input `5` then `1` | `turn.cityPrompt` (`A, choose a settlement to upgrade to a city:`) is printed, not `setup.settlement`; that settlement becomes a city and `turn.built` is printed | :x: |
+| Test Case 36 | The player has a settlement and can pay; input `5` then `1` | `turn.cityPrompt` (`A, choose a settlement to upgrade to a city:`) is printed, not `setup.settlement`; that settlement becomes a city and `turn.built` is printed | :white_check_mark: |
 | Test Case 37 | The player has a settlement and cannot pay; input `5` then `1` | `turn.cannot` is printed; the city count is unchanged | :white_check_mark: |
 | Test Case 112 | The player has 2 settlements and 3 ore and 2 grain; input `5`, then `0`, then `2` | `0. Cancel` is printed; the city count is 0 and the settlement count is 2; `A` still has 3 ore and 2 grain; `turn.built` is not printed | :x: |
 

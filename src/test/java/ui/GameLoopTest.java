@@ -1289,7 +1289,8 @@ public class GameLoopTest {
         loop.playTurn(game, english());
 
         String output = out.toString(StandardCharsets.UTF_8);
-        assertTrue(output.contains("A, choose a corner for your settlement:"));
+        assertTrue(output.contains("A, choose a settlement to upgrade to a city:"));
+        assertFalse(output.contains("choose a corner for your settlement:"));
         assertTrue(output.contains("Built."));
         assertEquals(1, a.getCityCount());
         assertEquals(1, a.getSettlementCount());
