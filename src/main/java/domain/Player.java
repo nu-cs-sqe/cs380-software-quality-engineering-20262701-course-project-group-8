@@ -70,7 +70,7 @@ public class Player {
         }
         
         if (amount > getResourceCount(resource)) {
-            throw new IllegalStateException("Not enough " + ResourceType.WOOL + " to remove");
+            throw new IllegalStateException("Not enough " + resource + " to remove");
         }
         resourceHand.remove(resource, amount);
     }
@@ -92,19 +92,19 @@ public class Player {
     }
     
     public int getCityCount() {
-        return intersections.getVertexBuildingCount(Building.CITY);
+        return intersections.getBuildingCount(Building.CITY);
     }
 
     public List<Vertex> getCityLocations() {
-        return intersections.getVertexBuildingLocations(Building.CITY);
+        return intersections.getBuildingLocations(Building.CITY);
     }
 
     public int getSettlementCount() {
-        return intersections.getVertexBuildingCount(Building.SETTLEMENT);
+        return intersections.getBuildingCount(Building.SETTLEMENT);
     }
 
     public List<Vertex> getSettlementLocations() {
-        return intersections.getVertexBuildingLocations(Building.SETTLEMENT);
+        return intersections.getBuildingLocations(Building.SETTLEMENT);
     }
 
     public int getRoadCount() {

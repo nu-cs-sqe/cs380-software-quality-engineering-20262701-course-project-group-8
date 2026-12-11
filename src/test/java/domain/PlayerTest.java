@@ -173,6 +173,18 @@ public class PlayerTest {
         assertEquals("Not enough " + ResourceType.WOOL + " to remove", exception.getMessage());
     }
 
+    // TC68
+    @Test
+    public void removeResource_threeBrickFromTwo_throwsWithBrickMessage() {
+        player.addResource(ResourceType.BRICK, 2);
+        IllegalStateException exception = assertThrows(
+            IllegalStateException.class,
+            () -> player.removeResource(ResourceType.BRICK, 3)
+        );
+        assertEquals("Not enough " + ResourceType.BRICK + " to remove", exception.getMessage());
+        assertEquals(2, player.getResourceCount(ResourceType.BRICK));
+    }
+
     // TC19
     @Test
     public void getResourceCount_resourceIsNull_throwsNullPointerException() {
