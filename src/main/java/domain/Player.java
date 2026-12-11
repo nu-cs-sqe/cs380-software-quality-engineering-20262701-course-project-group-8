@@ -71,6 +71,15 @@ public class Player {
         intersections.addRoad(edge);
     }
 
+    public void addDevelopmentCard(DevelopmentCard card) {
+        Objects.requireNonNull(card, "Error: Development card cannot be a null value");
+        developmentCards.add(card);
+    }
+
+    public int getDevelopmentCardCount() {
+        return developmentCards.size();
+    }
+
     public int getVictoryPoints() {
         return victoryPoints;
     }
@@ -106,10 +115,6 @@ public class Player {
 
     public void addIntersection(Vertex vertex, Building building) {
         intersections.addBuilding(vertex, building);
-    }
-
-    public void addDevelopmentCard(DevelopmentCard card) {
-        developmentCards.add(card);
     }
 
     public List<DevelopmentCard> getDevelopmentCards() {
