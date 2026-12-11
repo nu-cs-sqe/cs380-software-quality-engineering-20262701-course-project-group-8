@@ -124,10 +124,17 @@ public final class GameLoop {
     private static String describeHexesAt(Game game, Messages messages, Vertex vertex) {
         List<String> parts = new ArrayList<>();
         for (Hex hex : game.getBoard().getHexesAt(vertex)) {
-            parts.add(messages.get("terrain." + hex.getTerrainType().name())
-                + " " + hex.getNumberDisc());
+            parts.add(describeHex(messages, hex));
         }
         return String.join(", ", parts);
+    }
+
+    private static String describeHex(Messages messages, Hex hex) {
+        String name = messages.get("terrain." + hex.getTerrainType().name());
+        if (!hex.getTerrainType().producesResource()) {
+            return name;
+        }
+        return name + " " + hex.getNumberDisc();
     }
 
     private static String location(List<HexCoordinate> cells) {

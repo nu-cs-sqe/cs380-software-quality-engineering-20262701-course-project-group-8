@@ -589,6 +589,19 @@ public class GameLoopTest {
         assertEquals("Forest 3 @(-3,0)(-3,1)(-2,0) [Harbor 3:1]", options.get(3));
     }
 
+    // TC127
+    @Test
+    public void runSetup_cornerTouchingOnlyDesert_optionShowsDesertWithoutNumber() {
+        Game game = seededSetupGame();
+        GameLoop loop = loopWithInput("1\n".repeat(12));
+
+        loop.runSetup(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertTrue(output.lines()
+            .anyMatch(line -> line.equals("51. Desert @(2,-1)(3,-2)(3,-1)")));
+    }
+
     // TC51
     @Test
     public void playTurn_rollMatchesForestBesideSettlement_paysLumberBeforeStatus() {
