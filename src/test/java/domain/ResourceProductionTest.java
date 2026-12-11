@@ -97,6 +97,22 @@ public class ResourceProductionTest {
         assertBankFull();
     }
 
+    // TC5
+    @Test
+    public void distribute_robberOnRolledHex_paysNothing() {
+        Board realBoard = new Board(new Random(0));
+        Hex blocked = productiveHex(realBoard);
+        Vertex site = isolatedSite(realBoard, blocked);
+        alice.addIntersection(site, Building.CITY);
+        realBoard.moveRobber(blocked);
+
+        new ResourceProduction(realBoard, bank, List.of(alice, bob, cara))
+            .distribute(blocked.getNumberDisc());
+
+        assertEquals(0, alice.getResourceTotal());
+        assertBankFull();
+    }
+
     private static Hex productiveHex(Board realBoard) {
         for (Hex tile : realBoard.getHexes()) {
             if (tile.getTerrainType().producesResource()) {
