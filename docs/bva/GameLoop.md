@@ -466,7 +466,7 @@ Players `A`, `B`, `C` are in `PLAYING`, and `A` is the current player. Resource 
 ### Method under test: `readListedResource(Messages messages)`
 |              | State of the System | Expected output | Implemented? |
 |--------------|---------------------|-----------------|--------------|
-| Test Case 131 | English; `A` has no cards. Input is `7`, `2`, `4`, then `1` | The resource options are `1. Brick`, `2. Lumber`, `3. Ore`, `4. Grain`, `5. Wool` | :x: |
+| Test Case 131 | English; `A` has no cards. Input is `7`, `2`, `4`, then `1` | The resource options are `1. Brick`, `2. Lumber`, `3. Ore`, `4. Grain`, `5. Wool` | :white_check_mark: |
 | Test Case 132 | Japanese; `A` has no cards. Input is `7`, `2`, `4`, then `1` | The resource options are `1. レンガ`, `2. 木材`, `3. 鉱石`, `4. 穀物`, `5. 羊毛` | :x: |
 
 ### Method under test: `readPositiveAmount(Messages messages)`

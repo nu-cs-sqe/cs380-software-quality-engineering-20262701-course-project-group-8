@@ -356,7 +356,7 @@ public final class GameLoop {
     private ResourceType readListedResource(Messages messages) {
         ResourceType[] types = ResourceType.values();
         for (int i = 0; i < types.length; i++) {
-            printOption(messages, i + 1, types[i].toString());
+            printOption(messages, i + 1, messages.get("resource." + types[i].name()));
         }
         return types[readListedChoice(messages, types.length) - 1];
     }

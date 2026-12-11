@@ -949,6 +949,21 @@ public class GameLoopTest {
         assertEquals(Bank.RESOURCE_SUPPLY - 1, game.getBank().getResourceCount(ResourceType.GRAIN));
     }
 
+    // TC131
+    @Test
+    public void playTurn_bankTradeInEnglish_listsResourceNames() {
+        Game game = playingGame(new Player("A", PlayerColor.RED),
+            new Player("B", PlayerColor.BLUE), new Player("C", PlayerColor.ORANGE));
+        GameLoop loop = loopWithInput("7\n2\n4\n1\n");
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        String list = String.join(System.lineSeparator(),
+            "1. Brick", "2. Lumber", "3. Ore", "4. Grain", "5. Wool");
+        assertTrue(output.contains(list));
+    }
+
     // TC71
     @Test
     public void playTurn_invalidAmountThenTwo_printsInvalidThreeTimesAndGivesTwoWool() {
