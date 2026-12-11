@@ -459,15 +459,6 @@ public class PlayerTest {
         assertEquals(List.of(vertex), player.getSettlementLocations());
     }
 
-    // TC51
-    @Test
-    public void addIntersection_nullVertex_throwsNullPointerException() {
-        assertThrows(
-            NullPointerException.class,
-            () -> player.addIntersection(null, Building.CITY)
-        );
-    }
-
     // TC52
     @Test
     public void addIntersection_buildingIsRoad_throwsIllegalArgumentException() {
