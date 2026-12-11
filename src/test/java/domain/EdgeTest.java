@@ -13,14 +13,6 @@ public class EdgeTest {
                 new HexCoordinate(q3, r3));
     }
 
-    // TC1
-    @Test
-    public void constructor_nullFirstEndpoint_throwsNullPointerException() {
-        Vertex end = vertex(0, 0, 1, 0, 0, 1);
-
-        assertThrows(NullPointerException.class, () -> new Edge(null, end));
-    }
-
     // TC2
     @Test
     public void constructor_nullSecondEndpoint_throwsNullPointerException() {

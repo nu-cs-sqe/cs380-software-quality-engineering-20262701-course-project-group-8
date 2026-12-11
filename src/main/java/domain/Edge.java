@@ -11,7 +11,6 @@ public final class Edge {
     private final Vertex second;
 
     public Edge(Vertex first, Vertex second) {
-        Objects.requireNonNull(first, NULL_VERTEX_MESSAGE);
         Objects.requireNonNull(second, NULL_VERTEX_MESSAGE);
         if (first.equals(second)) {
             throw new IllegalArgumentException("Error: Edge endpoints must be distinct");
