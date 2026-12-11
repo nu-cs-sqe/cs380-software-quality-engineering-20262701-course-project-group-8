@@ -1046,6 +1046,22 @@ public class GameLoopTest {
         assertEquals(7, a.getResourceCount(ResourceType.LUMBER));
     }
 
+    // TC98
+    @Test
+    public void playTurn_rejectedDiscard_repeatsPromptWithSameCount() {
+        Player a = new Player("A", PlayerColor.RED);
+        Game game = playingGame(a, new Player("B", PlayerColor.BLUE),
+            new Player("C", PlayerColor.ORANGE));
+        giveFromBank(game, a, ResourceType.LUMBER, 8);
+        GameLoop loop = loopWithInput("1\n2\n2\n2\n2\n1\n1\n", diceRollingSeven());
+
+        loop.playTurn(game, english());
+
+        String output = out.toString(StandardCharsets.UTF_8);
+        assertEquals(2, countOccurrences(output, "A, discard a card (4 left):"));
+        assertEquals(1, countOccurrences(output, "A, discard a card (3 left):"));
+    }
+
     // TC78
     @Test
     public void playTurn_invalidHexThenFirst_printsInvalidThreeTimesAndMovesRobber() {
