@@ -1558,11 +1558,17 @@ public class GameTest {
         expect(alice.getCityLocations())
             .andStubReturn(List.of(site));
 
+        GameTestFixtures.stubBuildingQuery(alice);
+
         expect(bob.getCityLocations())
             .andStubReturn(List.of());
 
+        GameTestFixtures.stubBuildingQuery(bob);
+
         expect(cara.getCityLocations())
             .andStubReturn(List.of());
+
+        GameTestFixtures.stubBuildingQuery(cara);
 
         expect(bank.hasResource(ResourceType.LUMBER, 2))
             .andReturn(true);
@@ -1599,11 +1605,17 @@ public class GameTest {
         expect(alice.getCityLocations())
             .andStubReturn(List.of(site));
 
+        GameTestFixtures.stubBuildingQuery(alice);
+
         expect(bob.getCityLocations())
             .andStubReturn(List.of());
 
+        GameTestFixtures.stubBuildingQuery(bob);
+
         expect(cara.getCityLocations())
             .andStubReturn(List.of());
+
+        GameTestFixtures.stubBuildingQuery(cara);
 
         expect(board.getHexesProducingResource(8))
             .andReturn(List.of());
@@ -1678,11 +1690,17 @@ public class GameTest {
         expect(alice.getCityLocations())
             .andStubReturn(List.of(citySite));
 
+        GameTestFixtures.stubBuildingQuery(alice);
+
         expect(bob.getCityLocations())
             .andStubReturn(List.of());
 
+        GameTestFixtures.stubBuildingQuery(bob);
+
         expect(cara.getCityLocations())
             .andStubReturn(List.of());
+
+        GameTestFixtures.stubBuildingQuery(cara);
 
         expect(bank.hasResource(ResourceType.LUMBER, 3))
             .andReturn(true);
@@ -3223,6 +3241,8 @@ public class GameTest {
 
         expect(player.getCityLocations())
             .andStubReturn(cities);
+
+        GameTestFixtures.stubBuildingQuery(player);
     }
 
     private static void stubPlayingPieces(
@@ -3309,6 +3329,8 @@ public class GameTest {
 
         expect(player.getCityLocations())
             .andStubReturn(List.of());
+
+        GameTestFixtures.stubBuildingQuery(player);
 
         expect(player.getRoadCount())
             .andStubAnswer(() -> roads[0]);

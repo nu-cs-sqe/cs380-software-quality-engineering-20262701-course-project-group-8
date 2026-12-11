@@ -293,17 +293,12 @@ public final class Game {
 
     private boolean occupied(Vertex vertex) {
         for (Player player : players) {
-            if (hasBuildingAt(player, vertex)) {
+            if (player.hasBuildingAt(vertex)) {
                 return true;
             }
         }
 
         return false;
-    }
-
-    private static boolean hasBuildingAt(Player player, Vertex vertex) {
-        return player.getSettlementLocations().contains(vertex)
-            || player.getCityLocations().contains(vertex);
     }
 
     public void distributeResources(int roll) {
@@ -453,7 +448,7 @@ public final class Game {
             Player player, Vertex vertex) {
 
         for (Player opponent : players) {
-            if (opponent != player && hasBuildingAt(opponent, vertex)) {
+            if (opponent != player && opponent.hasBuildingAt(vertex)) {
                 return true;
             }
         }

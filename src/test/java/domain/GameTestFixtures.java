@@ -1,5 +1,9 @@
 package domain;
 
+import static org.easymock.EasyMock.anyObject;
+import static org.easymock.EasyMock.expect;
+import static org.easymock.EasyMock.getCurrentArgument;
+
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +28,15 @@ public final class GameTestFixtures {
         }
 
         game.completeSetup();
+    }
+
+    public static void stubBuildingQuery(Player player) {
+        expect(player.hasBuildingAt(anyObject(Vertex.class)))
+            .andStubAnswer(() -> {
+                Vertex vertex = getCurrentArgument(0);
+                return player.getSettlementLocations().contains(vertex)
+                    || player.getCityLocations().contains(vertex);
+            });
     }
 
     public static List<Vertex> boardPath(Board board, int roads) {
